@@ -284,12 +284,12 @@ export function EmptyState(props: {
 }) {
   return (
     <div
-      class={`flex flex-col items-center justify-center rounded-[20px] border border-dashed border-border-strong bg-surface/60 px-6 py-10 text-center ${
+      class={`flex flex-col items-center justify-center rounded-[20px] bg-surface-calm/80 px-6 py-10 text-center ${
         props.class ?? ""
       }`}
     >
       <Show when={props.icon}>
-        <div class="mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-surface-elevated text-text-secondary">
+        <div class="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-surface-elevated text-text-secondary">
           {props.icon}
         </div>
       </Show>
@@ -308,11 +308,9 @@ export function PageSkeleton(props: { rows?: number; class?: string }) {
   const count = () => Array.from({ length: props.rows ?? 3 }, (_, i) => i);
   return (
     <div class={`flex flex-col gap-4 ${props.class ?? ""}`}>
-      <div class="h-32 animate-pulse rounded-[20px] border border-border bg-surface-elevated/70" />
+      <div class="h-32 animate-pulse rounded-[20px] bg-surface-elevated/70" />
       <For each={count()}>
-        {() => (
-          <div class="h-24 animate-pulse rounded-[20px] border border-border bg-surface/80" />
-        )}
+        {() => <div class="h-24 animate-pulse rounded-[20px] bg-surface/80" />}
       </For>
     </div>
   );

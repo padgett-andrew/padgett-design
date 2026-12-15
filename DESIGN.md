@@ -29,7 +29,19 @@ Set `data-accent` on `<html>`:
 ## Rules for Contributors & AI Agents
 1. **Never hardcode Tailwind zinc/slate/sky colors** for surfaces, borders, or body text. Always use semantic tokens (`bg-bg`, `bg-surface`, `bg-surface-elevated`, `text-text`, `text-text-secondary`, `text-muted`, `border-border`, `border-border-strong`, `text-accent`, `bg-accent-soft`).
 2. **Use mineral tones** (`blue`, `sage`, `plum`, `teal`, `amber`, `violet`, `rose`, `terracotta`, `cerulean`) for charts, status indicators, and category chips.
-3. **Reuse `@apadgett/design/solid` primitives** (`Button`, `Badge`, `Card`, `Sheet`, `SegmentedControl`, `Field`/`Input`/`Select`/`Textarea`, `ConfirmButton`, `ThemeProvider`, `ToastProvider`) in SolidJS 2 apps (`personal-finance`, `macros`, `weather`) instead of duplicating them per repo.
-4. **Preserve >=44px mobile touch targets** on interactive controls (`Button`, `.btn-primary`/`.btn-secondary`, `Input`/`Select`, `SegmentedControl`, `Sheet` close button, `ConfirmButton`).
-5. **Prefer minimal-border tonal hierarchy** on mobile: use `.tonal-panel` (`<Card tonal>`) and borderless `.tonal-tile` / `.sanctuary-subcard` (`--color-surface-calm`) instead of stacking nested borders inside cards; use `.scroll-strip` for horizontal pill/filter strips on narrow screens.
-6. **Apply `.num`** to any currency, macro count, temperature, percentage, or timestamp column.
+3. **Reuse `@apadgett/design/solid` primitives** (`Button`, `Badge`, `Card`, `Sheet`, `SegmentedControl`, `Field`/`Input`/`Select`/`Textarea`, `ConfirmButton`, `ThemeProvider`, `ToastProvider`, `createChartWidth`, `createChartTouchScrub`) in SolidJS 2 apps (`personal-finance`, `macros`, `weather`) instead of duplicating them per repo.
+4. **Apply `.num`** to any currency, macro count, temperature, percentage, or timestamp column.
+
+## Mobile & Surface Hierarchy Standards
+- **Minimal-border tonal depth (max 1 containment level):** Never stack bordered boxes inside bordered cards. Use `.tonal-panel` (`<Card tonal>`), borderless `.tonal-tile` / `.sanctuary-subcard` (`--color-surface-calm`), subtle horizontal dividers (`divide-y divide-border/50`), and whitespace to separate hierarchy instead of wireframe boxes.
+- **Touch targets & inputs:** Maintain `>=44px` mobile touch targets on interactive controls (`Button`, `.btn-primary`/`.btn-secondary`, `Input`/`Select`, `SegmentedControl`, `Sheet` close button, `ConfirmButton`) and `16px` (`text-base sm:text-sm`) font size on mobile inputs to prevent iOS auto-zoom.
+- **Horizontal control strips:** Wrap filter chips, layer toggles, and pill rows in `.scroll-strip` so narrow viewports scroll smoothly without ugly multi-row wrapping.
+- **Edge-to-edge media & responsive lists:** Use `.bleed-mobile` (`-mx-4 sm:mx-0`) for mobile maps and dense visualizations where horizontal room matters. Replace wide multi-column tables with stacked mobile rows (`sm:hidden` / `hidden sm:table`) instead of forcing horizontal page overflow.
+- **Hide desktop-only affordances on touch viewports:** Hide keyboard shortcut hints (`.kbd-badge`, `⌘K` pills) below `640px`.
+
+## Chart & Data Visualization Standards
+- **Open-canvas charts:** Do not wrap an `<svg>` chart in nested bordered sub-cards; place charts directly on the page or inside a borderless `.chart-card` / `.tonal-panel`.
+- **1:1 CSS-pixel responsive `viewBox`:** Never render a fixed desktop `viewBox="0 0 800 300"` scaled down with CSS on mobile — that shrinks axis text below readable sizes. Measure container width via `createChartWidth()` (`ResizeObserver`) and set `viewBox={`0 0 ${width()} ${height}`}` so text renders at true CSS pixels.
+- **Readable axes & collision-free ticks:** Keep axis labels at `>=12px` (`text-xs` / `font-size="12"`), compute dynamic left padding with `computeChartLeftPad(...)`, and pick evenly spaced, non-overlapping X-axis ticks with `computeXTickIndices(n, plotW)`.
+- **Touch-safe scrubbing without layout shift:** Use `createChartTouchScrub(...)` with `touch-pan-y` on the `<svg>` so vertical page scrolling is never trapped while horizontal drags scrub cleanly. Render the legend / scrubbed readout in a fixed-height row above the plot so hovering never shifts layout.
+- **Safe SVG `<defs>` & label contrast:** Generate unique gradient/clip IDs per chart instance (`createUniqueId()`), and give reference-line labels an opaque `bg-bg` stroke halo (`paint-order="stroke"`) so they stay legible across gridlines.

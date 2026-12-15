@@ -87,12 +87,24 @@
 
   .chart-card {
     background: var(--pd-gradient-surface);
-    border: 1px solid var(--pd-color-border);
     border-radius: var(--pd-radius-xl);
+    box-shadow: var(--pd-shadow-card-sm);
   }
 
   html.light .chart-card {
     box-shadow: 0 4px 18px rgba(28, 25, 23, 0.035);
+  }
+
+  .bleed-mobile {
+    margin-inline: -1rem;
+    border-radius: 0;
+  }
+
+  @media (min-width: 640px) {
+    .bleed-mobile {
+      margin-inline: 0;
+      border-radius: var(--pd-radius-xl);
+    }
   }
 
   .reflection-card {

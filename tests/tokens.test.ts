@@ -91,6 +91,7 @@ describe("@apadgett/design package integrity", () => {
     expect(css).toContain(".tonal-panel");
     expect(css).toContain(".tonal-tile");
     expect(css).toContain(".scroll-strip");
+    expect(css).toContain(".bleed-mobile");
     expect(css).toContain(".safe-pb");
     expect(css).toContain("min-height: 44px");
   });

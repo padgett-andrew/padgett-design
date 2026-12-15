@@ -1,7 +1,7 @@
 {
   "name": "@apadgett/design",
-  "version": "1.1.0",
-  "description": "Warm Midnight Sanctuary & Warm Alabaster Linen design system — tokens, Tailwind v4 bridge, self-hosted fonts, CSP-safe theme init, and SolidJS 2 UI kit.",
+  "version": "1.2.0",
+  "description": "Warm Midnight Sanctuary & Warm Alabaster Linen design system — tokens, Tailwind v4 bridge, self-hosted fonts, CSP-safe theme init, chart ergonomics, and SolidJS 2 UI kit.",
   "type": "module",
   "license": "MIT",
   "repository": {
@@ -9,6 +9,7 @@
     "url": "https://github.com/padgett-andrew/padgett-design.git"
   },
   "files": [
+    "src/charts.ts",
     "src/css",
     "src/solid",
     "src/theme-init.js",
@@ -17,6 +18,7 @@
     "README.md"
   ],
   "exports": {
+    "./charts": "./src/charts.ts",
     "./tokens.css": "./src/css/tokens.css",
     "./accents.css": "./src/css/accents.css",
     "./base.css": "./src/css/base.css",

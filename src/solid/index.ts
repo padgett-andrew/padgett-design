@@ -1,3 +1,14 @@
+export {
+  buildChartAreaPath,
+  buildChartBandPath,
+  buildChartLinePath,
+  classifyTouchScrubAxis,
+  computeChartLeftPad,
+  computeXTickIndices,
+  formatChartTick,
+  type TouchAxisLock,
+} from "../charts";
+export { createChartTouchScrub, createChartWidth } from "./charts";
 export { ConfirmButton, type ConfirmButtonProps } from "./ConfirmButton";
 export {
   Badge,

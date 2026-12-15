@@ -9,7 +9,7 @@ Pin to a release tag in `package.json`:
 ```json
 {
   "dependencies": {
-    "@apadgett/design": "github:padgett-andrew/padgett-design#v1.0.0"
+    "@apadgett/design": "github:padgett-andrew/padgett-design#v1.2.0"
   }
 }
 ```
@@ -38,6 +38,10 @@ import {
   Card,
   ConfirmButton,
   ConfirmDialog,
+  createChartTouchScrub,
+  createChartWidth,
+  computeChartLeftPad,
+  computeXTickIndices,
   EmptyState,
   Field,
   Input,
@@ -50,6 +54,19 @@ import {
   ThemeProvider,
   ToastProvider,
 } from "@apadgett/design/solid";
+```
+
+### Framework-Agnostic Chart Helpers (Astro, SolidJS, Plain TS)
+```ts
+import {
+  buildChartAreaPath,
+  buildChartBandPath,
+  buildChartLinePath,
+  classifyTouchScrubAxis,
+  computeChartLeftPad,
+  computeXTickIndices,
+  formatChartTick,
+} from "@apadgett/design/charts";
 ```
 
 ## Development & Release Workflow

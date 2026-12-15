@@ -6,6 +6,8 @@ import {
   Button,
   Card,
   ConfirmButton,
+  EmptyState,
+  PageSkeleton,
   SegmentedControl,
   ThemeProvider,
   ThemeToggleButton,
@@ -78,11 +80,19 @@ describe("@apadgett/design/solid components", () => {
     expect(window.localStorage.getItem("test-theme")).toBe("light");
   });
 
-  it("renders tonal Card variant without wireframe borders", () => {
-    const { getByText } = render(() => <Card tonal>Clean Panel</Card>);
+  it("renders tonal Card, EmptyState, and PageSkeleton without wireframe borders", () => {
+    const { getByText, container } = render(() => (
+      <>
+        <Card tonal>Clean Panel</Card>
+        <EmptyState title="No data yet" description="Nothing to show" />
+        <PageSkeleton rows={2} />
+      </>
+    ));
     const card = getByText("Clean Panel");
     expect(card.className).toContain("tonal-panel");
     expect(card.className).not.toContain("border-border");
+    expect(container.innerHTML).not.toContain("border-dashed");
+    expect(container.innerHTML).not.toContain("border-border");
   });
 
   it("shows and dismisses Toast notifications", () => {

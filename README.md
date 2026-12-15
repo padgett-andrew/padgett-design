@@ -1,10 +1,22 @@
 # `@apadgett/design`
 
-Shared CSS-first design system and SolidJS 2 UI kit for `apadgett-com`, `padgett-home`, `personal-finance`, `macrome`, and `weather`.
+Shared CSS-first design system and SolidJS 2 UI kit for `apadgett-com`, `padgett-home`, `personal-finance`, `macros`, and `weather`.
+
+## Installation
+
+Pin to a release tag in `package.json`:
+
+```json
+{
+  "dependencies": {
+    "@apadgett/design": "github:padgett-andrew/padgett-design#v1.0.0"
+  }
+}
+```
 
 ## Usage
 
-### Tailwind CSS v4 Apps (Astro, SolidJS/Vite)
+### Tailwind CSS v4 Apps (Astro, SolidJS / Vite)
 ```css
 @import "tailwindcss";
 @import "@apadgett/design/fonts.css";
@@ -13,20 +25,49 @@ Shared CSS-first design system and SolidJS 2 UI kit for `apadgett-com`, `padgett
 @import "@apadgett/design/primitives.css";
 ```
 
-Set `<html lang="en" data-accent="blue">` (or `sage`, `plum`, `teal`, `amber`, `violet`).
+Set `<html lang="en" data-accent="blue">` using your app's signature accent (`blue`, `sage`, `plum`, `terracotta`, `cerulean`, plus optional `teal`, `amber`, `violet`).
 
 ### Plain CSS Apps (`padgett-home`)
-Copy `tokens.css`, `accents.css`, `base.css`, `theme-init.js`, and `fonts/*.woff2` during `build:assets` and link them directly—zero bundler required.
+Copy `tokens.css`, `accents.css`, and `fonts/*.woff2` during `npm run build:assets` and link them directly—zero frontend bundler required.
 
-### SolidJS 2 UI Kit
+### SolidJS 2 UI Kit (`personal-finance`, `macros`, `weather`)
 ```tsx
-import { Button, Card, Sheet, ThemeProvider, ToastProvider } from "@apadgett/design/solid";
+import {
+  Badge,
+  Button,
+  Card,
+  ConfirmButton,
+  ConfirmDialog,
+  EmptyState,
+  Field,
+  Input,
+  PageSkeleton,
+  ProgressBar,
+  SegmentedControl,
+  Select,
+  Sheet,
+  Textarea,
+  ThemeProvider,
+  ToastProvider,
+} from "@apadgett/design/solid";
 ```
 
-## Development
+## Development & Release Workflow
+
 ```bash
 npm install
-npm run build:fonts   # Refresh self-hosted woff2 subsets from @fontsource-variable/*
-npm run dev           # Launch interactive multi-accent preview page
-npm run check         # Typecheck + unit tests + preview production build
+npm run build:fonts   # Refresh >8 KB self-hosted woff2 subsets from @fontsource-variable/*
+npm run dev           # Launch interactive multi-accent dark/light preview
+npm run check         # Typecheck + WCAG contrast/component tests + preview production build
 ```
+
+To roll out a design update across all five apps:
+1. Update tokens, primitives, or SolidJS components in this repo and verify with `npm run check`.
+2. Bump `"version"` in `package.json`, commit, tag, and push:
+   ```bash
+   git tag -a v1.1.0 -m "v1.1.0 — Describe update"
+   git push origin main v1.1.0
+   ```
+3. Bump `#v1.0.0` → `#v1.1.0` in each consuming app's `package.json` and run `npm install` (plus `npm run build:assets` in `padgett-home` and refreshing `public/theme-init.js` if `src/theme-init.js` changed).
+
+See [DESIGN.md](./DESIGN.md) for the canonical design tokens, accent matrix, and agent rules.

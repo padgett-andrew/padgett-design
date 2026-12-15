@@ -1,6 +1,6 @@
 # `@apadgett/design` — Canonical Design System Spec
 
-This document defines the shared visual language for `apadgett-com`, `padgett-home`, `personal-finance`, `macrome`, and `weather`.
+This document defines the shared visual language for `apadgett-com`, `padgett-home`, `personal-finance`, `macros`, and `weather`.
 
 ## Aesthetic Pillars
 - **Dark Mode (Default):** *Warm Midnight Sanctuary* — deep blue-charcoal canvas (`#0d1016`), layered slate surfaces (`#151922` → `#1d2330` → `#252c3b`), hairline translucent borders (`rgba(235, 240, 250, 0.07)`), and soft off-white ink (`#edf0f5`).
@@ -28,6 +28,7 @@ Set `data-accent` on `<html>`:
 
 ## Rules for Contributors & AI Agents
 1. **Never hardcode Tailwind zinc/slate/sky colors** for surfaces, borders, or body text. Always use semantic tokens (`bg-bg`, `bg-surface`, `bg-surface-elevated`, `text-text`, `text-text-secondary`, `text-muted`, `border-border`, `border-border-strong`, `text-accent`, `bg-accent-soft`).
-2. **Use mineral tones** (`blue`, `sage`, `plum`, `teal`, `amber`, `violet`, `rose`) for charts, status indicators, and category chips.
-3. **Preserve >=44px mobile touch targets** on interactive controls (`Button`, `SegmentedControl`, `Sheet` close button, `ConfirmButton`).
-4. **Apply `.num`** to any currency, macro count, temperature, percentage, or timestamp column.
+2. **Use mineral tones** (`blue`, `sage`, `plum`, `teal`, `amber`, `violet`, `rose`, `terracotta`, `cerulean`) for charts, status indicators, and category chips.
+3. **Reuse `@apadgett/design/solid` primitives** (`Button`, `Badge`, `Card`, `Sheet`, `SegmentedControl`, `Field`/`Input`/`Select`/`Textarea`, `ConfirmButton`, `ThemeProvider`, `ToastProvider`) in SolidJS 2 apps (`personal-finance`, `macros`, `weather`) instead of duplicating them per repo.
+4. **Preserve >=44px mobile touch targets** on interactive controls (`Button`, `SegmentedControl`, `Sheet` close button, `ConfirmButton`).
+5. **Apply `.num`** to any currency, macro count, temperature, percentage, or timestamp column.

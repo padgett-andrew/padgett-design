@@ -42,6 +42,7 @@
   ],
   "scripts": {
     "build:fonts": "node scripts/copy-fonts.mjs",
+    "bump:consumers": "node scripts/bump-consumers.mjs",
     "dev": "vite",
     "preview:build": "vite build",
     "typecheck": "tsc --noEmit",

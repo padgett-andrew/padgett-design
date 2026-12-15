@@ -68,6 +68,11 @@ To roll out a design update across all five apps:
    git tag -a v1.1.0 -m "v1.1.0 — Describe update"
    git push origin main v1.1.0
    ```
-3. Bump `#v1.0.0` → `#v1.1.0` in each consuming app's `package.json` and run `npm install` (plus `npm run build:assets` in `padgett-home` and refreshing `public/theme-init.js` if `src/theme-init.js` changed).
+3. Bump all five consumer repos in one step (updates `package.json`, installs lockfiles, syncs `public/theme-init.js` and `padgett-home` assets, and runs each repo's checks):
+   ```bash
+   npm run bump:consumers -- v1.1.0 --dry-run
+   npm run bump:consumers -- v1.1.0
+   ```
+   Review `git diff` in each consumer repo, then commit and push.
 
 See [DESIGN.md](./DESIGN.md) for the canonical design tokens, accent matrix, and agent rules.

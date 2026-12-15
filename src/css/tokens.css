@@ -1,0 +1,314 @@
+/*
+ * @apadgett/design — Canonical Design Tokens
+ * Warm Midnight Sanctuary (dark default) & Warm Alabaster & Stone Linen (html.light)
+ *
+ * Internal `--pd-*` custom properties allow Tailwind CSS v4 `@theme inline` to
+ * bind utilities without circular custom-property references, while `--color-*`,
+ * `--font-*`, `--radius-*`, and `--shadow-*` remain directly usable in plain CSS.
+ */
+
+:root,
+html.dark {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --pd-color-bg: #0d1016;
+  --pd-color-bg-outer: #0d1016;
+  --pd-color-surface: #151922;
+  --pd-color-surface-elevated: #1d2330;
+  --pd-color-surface-hover: #252c3b;
+  --pd-color-surface-calm: #181e2a;
+  --pd-color-surface-glass: rgba(13, 16, 22, 0.84);
+  --pd-color-surface-sheet: #131720;
+
+  /* Hairline Borders */
+  --pd-color-border: rgba(235, 240, 250, 0.07);
+  --pd-color-border-strong: rgba(235, 240, 250, 0.13);
+
+  /* Text Hierarchy */
+  --pd-color-text: #edf0f5;
+  --pd-color-text-secondary: #b6bfce;
+  --pd-color-muted: #8e99ad;
+
+  /* Mineral Palette */
+  --pd-color-blue: #7bbbe3;
+  --pd-color-blue-bright: #a3d2ee;
+  --pd-color-blue-soft: rgba(123, 187, 227, 0.14);
+  --pd-color-on-blue: #071520;
+
+  --pd-color-sage: #58a484;
+  --pd-color-sage-bright: #83c6a7;
+  --pd-color-sage-soft: rgba(88, 164, 132, 0.13);
+  --pd-color-on-sage: #071a12;
+
+  --pd-color-plum: #b87aa8;
+  --pd-color-plum-bright: #cf99c1;
+  --pd-color-plum-soft: rgba(184, 122, 168, 0.14);
+  --pd-color-on-plum: #1a0d17;
+
+  --pd-color-violet: #afa2e8;
+  --pd-color-violet-bright: #c7bef1;
+  --pd-color-violet-soft: rgba(175, 162, 232, 0.13);
+  --pd-color-on-violet: #120d22;
+
+  --pd-color-amber: #dfb267;
+  --pd-color-amber-bright: #ecc98e;
+  --pd-color-amber-soft: rgba(223, 178, 103, 0.13);
+  --pd-color-on-amber: #1c1205;
+
+  --pd-color-rose: #e5929a;
+  --pd-color-rose-bright: #f0b2b8;
+  --pd-color-rose-soft: rgba(229, 146, 154, 0.13);
+  --pd-color-on-danger: #1a0709;
+
+  --pd-color-teal: #6ec2b9;
+  --pd-color-teal-bright: #95d5ce;
+  --pd-color-teal-soft: rgba(110, 194, 185, 0.13);
+  --pd-color-on-teal: #061816;
+
+  --pd-color-terracotta: #d88464;
+  --pd-color-terracotta-bright: #ebb098;
+  --pd-color-terracotta-soft: rgba(216, 132, 100, 0.14);
+  --pd-color-on-terracotta: #1c0c06;
+
+  --pd-color-cerulean: #6aa0cc;
+  --pd-color-cerulean-bright: #8cc0ea;
+  --pd-color-cerulean-soft: rgba(106, 160, 204, 0.14);
+  --pd-color-on-cerulean: #09131d;
+
+  /* Default Brand Accent (Mineral Blue; override via data-accent="...") */
+  --pd-color-accent: var(--pd-color-blue);
+  --pd-color-accent-bright: var(--pd-color-blue-bright);
+  --pd-color-accent-soft: var(--pd-color-blue-soft);
+  --pd-color-on-accent: var(--pd-color-on-blue);
+
+  /* Semantic Status */
+  --pd-color-status-up: var(--pd-color-sage);
+  --pd-color-status-up-soft: var(--pd-color-sage-soft);
+  --pd-color-status-down: var(--pd-color-rose);
+  --pd-color-status-down-soft: var(--pd-color-rose-soft);
+  --pd-color-status-checking: var(--pd-color-amber);
+  --pd-color-status-checking-soft: var(--pd-color-amber-soft);
+
+  /* Track, Handle, Toast & Chart Tokens */
+  --pd-color-track: rgba(235, 240, 250, 0.09);
+  --pd-color-handle: rgba(235, 240, 250, 0.2);
+  --pd-color-toast-success-bg: rgba(18, 36, 31, 0.96);
+  --pd-color-toast-error-bg: rgba(42, 22, 26, 0.96);
+  --pd-color-chart-grid: rgba(235, 240, 250, 0.06);
+  --pd-color-chart-axis: #96a1b4;
+  --pd-color-chart-crosshair: rgba(235, 240, 250, 0.26);
+  --pd-color-chart-dot-stroke: #151922;
+  --pd-color-chart-hover-band: rgba(235, 240, 250, 0.04);
+
+  /* Gradients & Shadows */
+  --pd-gradient-hero: linear-gradient(160deg, #19202d 0%, #131822 55%, #11151e 100%);
+  --pd-gradient-surface: linear-gradient(180deg, #161b25 0%, #131720 100%);
+  --pd-shadow-card: 0 20px 50px rgba(4, 7, 14, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --pd-shadow-card-sm: 0 10px 28px rgba(4, 7, 14, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --pd-shadow-card-hover: 0 16px 38px rgba(4, 7, 14, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --pd-shadow-sheet: 0 28px 70px rgba(2, 4, 8, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+
+  /* Ambient Horizon Glow */
+  --pd-glow-primary: rgba(123, 187, 227, 0.11);
+  --pd-glow-secondary: rgba(88, 164, 132, 0.05);
+
+  /* Typography */
+  --pd-font-display: "Fraunces Variable", "New York", "Iowan Old Style", "Palatino Linotype",
+    Georgia, ui-serif, serif;
+  --pd-font-sans: "Plus Jakarta Sans Variable", -apple-system, BlinkMacSystemFont, "SF Pro Text",
+    system-ui, sans-serif;
+  --pd-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Border Radii */
+  --pd-radius-hero: 24px;
+  --pd-radius-xl: 22px;
+  --pd-radius-lg: 18px;
+  --pd-radius-md: 14px;
+  --pd-radius-sm: 10px;
+
+  /* iOS Safe Area */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* Public Plain-CSS Aliases */
+  --color-bg: var(--pd-color-bg);
+  --color-bg-outer: var(--pd-color-bg-outer);
+  --color-surface: var(--pd-color-surface);
+  --color-surface-elevated: var(--pd-color-surface-elevated);
+  --color-surface-hover: var(--pd-color-surface-hover);
+  --color-surface-calm: var(--pd-color-surface-calm);
+  --color-surface-glass: var(--pd-color-surface-glass);
+  --color-surface-sheet: var(--pd-color-surface-sheet);
+
+  --color-border: var(--pd-color-border);
+  --color-border-strong: var(--pd-color-border-strong);
+
+  --color-text: var(--pd-color-text);
+  --color-text-secondary: var(--pd-color-text-secondary);
+  --color-muted: var(--pd-color-muted);
+
+  --color-accent: var(--pd-color-accent);
+  --color-accent-bright: var(--pd-color-accent-bright);
+  --color-accent-soft: var(--pd-color-accent-soft);
+  --color-on-accent: var(--pd-color-on-accent);
+
+  --color-blue: var(--pd-color-blue);
+  --color-blue-bright: var(--pd-color-blue-bright);
+  --color-blue-soft: var(--pd-color-blue-soft);
+  --color-sage: var(--pd-color-sage);
+  --color-sage-bright: var(--pd-color-sage-bright);
+  --color-sage-soft: var(--pd-color-sage-soft);
+  --color-plum: var(--pd-color-plum);
+  --color-plum-bright: var(--pd-color-plum-bright);
+  --color-plum-soft: var(--pd-color-plum-soft);
+  --color-violet: var(--pd-color-violet);
+  --color-violet-bright: var(--pd-color-violet-bright);
+  --color-violet-soft: var(--pd-color-violet-soft);
+  --color-amber: var(--pd-color-amber);
+  --color-amber-bright: var(--pd-color-amber-bright);
+  --color-amber-soft: var(--pd-color-amber-soft);
+  --color-rose: var(--pd-color-rose);
+  --color-rose-bright: var(--pd-color-rose-bright);
+  --color-rose-soft: var(--pd-color-rose-soft);
+  --color-on-danger: var(--pd-color-on-danger);
+  --color-teal: var(--pd-color-teal);
+  --color-teal-bright: var(--pd-color-teal-bright);
+  --color-teal-soft: var(--pd-color-teal-soft);
+  --color-terracotta: var(--pd-color-terracotta);
+  --color-terracotta-bright: var(--pd-color-terracotta-bright);
+  --color-terracotta-soft: var(--pd-color-terracotta-soft);
+  --color-cerulean: var(--pd-color-cerulean);
+  --color-cerulean-bright: var(--pd-color-cerulean-bright);
+  --color-cerulean-soft: var(--pd-color-cerulean-soft);
+
+  --color-status-up: var(--pd-color-status-up);
+  --color-status-up-soft: var(--pd-color-status-up-soft);
+  --color-status-down: var(--pd-color-status-down);
+  --color-status-down-soft: var(--pd-color-status-down-soft);
+  --color-status-checking: var(--pd-color-status-checking);
+  --color-status-checking-soft: var(--pd-color-status-checking-soft);
+
+  --color-track: var(--pd-color-track);
+  --color-handle: var(--pd-color-handle);
+  --color-toast-success-bg: var(--pd-color-toast-success-bg);
+  --color-toast-error-bg: var(--pd-color-toast-error-bg);
+  --color-chart-grid: var(--pd-color-chart-grid);
+  --color-chart-axis: var(--pd-color-chart-axis);
+  --color-chart-crosshair: var(--pd-color-chart-crosshair);
+  --color-chart-dot-stroke: var(--pd-color-chart-dot-stroke);
+  --color-chart-hover-band: var(--pd-color-chart-hover-band);
+
+  --shadow-card: var(--pd-shadow-card);
+  --shadow-card-sm: var(--pd-shadow-card-sm);
+  --shadow-card-hover: var(--pd-shadow-card-hover);
+  --shadow-sheet: var(--pd-shadow-sheet);
+
+  --font-display: var(--pd-font-display);
+  --font-sans: var(--pd-font-sans);
+  --font-mono: var(--pd-font-mono);
+
+  --radius-hero: var(--pd-radius-hero);
+  --radius-xl: var(--pd-radius-xl);
+  --radius-lg: var(--pd-radius-lg);
+  --radius-md: var(--pd-radius-md);
+  --radius-sm: var(--pd-radius-sm);
+}
+
+/* Warm Alabaster & Stone Linen Light Mode Palette (WCAG AA contrast calibrated) */
+html.light {
+  color-scheme: light;
+
+  --pd-color-bg: #f6f4ef;
+  --pd-color-bg-outer: #f6f4ef;
+  --pd-color-surface: #fcfbf9;
+  --pd-color-surface-elevated: #efece5;
+  --pd-color-surface-hover: #e6e2d9;
+  --pd-color-surface-calm: #f2efe8;
+  --pd-color-surface-glass: rgba(246, 244, 239, 0.86);
+  --pd-color-surface-sheet: #fcfbf9;
+
+  --pd-color-border: rgba(28, 25, 23, 0.08);
+  --pd-color-border-strong: rgba(28, 25, 23, 0.14);
+
+  --pd-color-text: #1c1e22;
+  --pd-color-text-secondary: #474c54;
+  --pd-color-muted: #5d626b;
+
+  --pd-color-blue: #276084;
+  --pd-color-blue-bright: #1d4a66;
+  --pd-color-blue-soft: rgba(39, 96, 132, 0.11);
+  --pd-color-on-blue: #fcfbf9;
+
+  --pd-color-sage: #376a54;
+  --pd-color-sage-bright: #2a5543;
+  --pd-color-sage-soft: rgba(55, 106, 84, 0.1);
+  --pd-color-on-sage: #fcfbf9;
+
+  --pd-color-plum: #6b3a5e;
+  --pd-color-plum-bright: #542b49;
+  --pd-color-plum-soft: rgba(107, 58, 94, 0.11);
+  --pd-color-on-plum: #fcfbf9;
+
+  --pd-color-violet: #5c4a97;
+  --pd-color-violet-bright: #48387c;
+  --pd-color-violet-soft: rgba(92, 74, 151, 0.1);
+  --pd-color-on-violet: #fcfbf9;
+
+  --pd-color-amber: #7a4d10;
+  --pd-color-amber-bright: #603b0a;
+  --pd-color-amber-soft: rgba(162, 108, 30, 0.11);
+  --pd-color-on-amber: #fcfbf9;
+
+  --pd-color-rose: #983241;
+  --pd-color-rose-bright: #7d2533;
+  --pd-color-rose-soft: rgba(152, 50, 65, 0.1);
+  --pd-color-on-danger: #fcfbf9;
+
+  --pd-color-teal: #1d605d;
+  --pd-color-teal-bright: #154b48;
+  --pd-color-teal-soft: rgba(29, 96, 93, 0.1);
+  --pd-color-on-teal: #fcfbf9;
+
+  --pd-color-terracotta: #a85134;
+  --pd-color-terracotta-bright: #8a3f26;
+  --pd-color-terracotta-soft: rgba(168, 81, 52, 0.11);
+  --pd-color-on-terracotta: #fcfbf9;
+
+  --pd-color-cerulean: #2f6b99;
+  --pd-color-cerulean-bright: #22547c;
+  --pd-color-cerulean-soft: rgba(47, 107, 153, 0.12);
+  --pd-color-on-cerulean: #fafaf8;
+
+  --pd-color-track: rgba(28, 25, 23, 0.08);
+  --pd-color-handle: rgba(28, 25, 23, 0.18);
+  --pd-color-toast-success-bg: rgba(238, 245, 241, 0.98);
+  --pd-color-toast-error-bg: rgba(250, 239, 240, 0.98);
+  --pd-color-chart-grid: rgba(28, 25, 23, 0.07);
+  --pd-color-chart-axis: #555a63;
+  --pd-color-chart-crosshair: rgba(28, 25, 23, 0.26);
+  --pd-color-chart-dot-stroke: #fcfbf9;
+  --pd-color-chart-hover-band: rgba(28, 25, 23, 0.04);
+
+  --pd-gradient-hero: linear-gradient(160deg, #fefdfb 0%, #f8f5ee 100%);
+  --pd-gradient-surface: #fcfbf9;
+  --pd-shadow-card: 0 12px 34px rgba(28, 25, 23, 0.05), 0 1px 2px rgba(28, 25, 23, 0.03);
+  --pd-shadow-card-sm: 0 4px 16px rgba(28, 25, 23, 0.04), 0 1px 2px rgba(28, 25, 23, 0.03);
+  --pd-shadow-card-hover: 0 12px 28px rgba(28, 25, 23, 0.08), 0 2px 4px rgba(28, 25, 23, 0.04);
+  --pd-shadow-sheet: 0 24px 60px rgba(28, 25, 23, 0.16), 0 2px 6px rgba(28, 25, 23, 0.07);
+
+  --pd-glow-primary: rgba(39, 96, 132, 0.08);
+  --pd-glow-secondary: rgba(55, 106, 84, 0.04);
+}
+
+html.is-ios-standalone {
+  --safe-top: max(env(safe-area-inset-top, 0px), 20px);
+}
+
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: standalone), (display-mode: fullscreen) {
+    :root {
+      --safe-top: max(env(safe-area-inset-top, 0px), 20px);
+    }
+  }
+}

@@ -1,0 +1,53 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const rootDir = path.resolve(__dirname, "..");
+const outDir = path.join(rootDir, "fonts");
+
+// Only include >8 KB subsets so Vite always emits separate /assets/*.woff2
+// files instead of inlining data: URLs (preserving strict `font-src 'self'` CSP).
+const FONT_ASSETS = [
+  {
+    pkg: "@fontsource-variable/fraunces",
+    src: "files/fraunces-latin-opsz-normal.woff2",
+    dest: "fraunces-latin.woff2",
+  },
+  {
+    pkg: "@fontsource-variable/fraunces",
+    src: "files/fraunces-latin-ext-opsz-normal.woff2",
+    dest: "fraunces-latin-ext.woff2",
+  },
+  {
+    pkg: "@fontsource-variable/plus-jakarta-sans",
+    src: "files/plus-jakarta-sans-latin-wght-normal.woff2",
+    dest: "plus-jakarta-sans-latin.woff2",
+  },
+  {
+    pkg: "@fontsource-variable/plus-jakarta-sans",
+    src: "files/plus-jakarta-sans-latin-ext-wght-normal.woff2",
+    dest: "plus-jakarta-sans-latin-ext.woff2",
+  },
+  {
+    pkg: "@fontsource-variable/plus-jakarta-sans",
+    src: "files/plus-jakarta-sans-vietnamese-wght-normal.woff2",
+    dest: "plus-jakarta-sans-vietnamese.woff2",
+  },
+];
+
+fs.mkdirSync(outDir, { recursive: true });
+
+for (const asset of FONT_ASSETS) {
+  const srcPath = path.join(rootDir, "node_modules", ...asset.pkg.split("/"), asset.src);
+  if (!fs.existsSync(srcPath)) {
+    throw new Error(`Missing font asset: ${srcPath}`);
+  }
+  const destPath = path.join(outDir, asset.dest);
+  fs.copyFileSync(srcPath, destPath);
+  const { size } = fs.statSync(destPath);
+  if (size < 8192) {
+    throw new Error(`Font subset ${asset.dest} is smaller than 8 KB (${size} B), risking data-URL inlining.`);
+  }
+  console.log(`Copied ${asset.dest} (${(size / 1024).toFixed(1)} KB)`);
+}

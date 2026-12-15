@@ -1,0 +1,140 @@
+/*
+ * @apadgett/design — Per-App Signature Accent Presets
+ * Usage: <html data-accent="sage"> (or blue | plum | teal | amber | violet)
+ * Also works on any nested element for multi-accent previews.
+ */
+
+[data-accent] {
+  --color-accent: var(--pd-color-accent);
+  --color-accent-bright: var(--pd-color-accent-bright);
+  --color-accent-soft: var(--pd-color-accent-soft);
+  --color-on-accent: var(--pd-color-on-accent);
+}
+
+/* Mineral Blue — apadgett.com */
+[data-accent="blue"] {
+  --pd-color-accent: var(--pd-color-blue);
+  --pd-color-accent-bright: var(--pd-color-blue-bright);
+  --pd-color-accent-soft: var(--pd-color-blue-soft);
+  --pd-color-on-accent: var(--pd-color-on-blue);
+  --pd-glow-primary: rgba(123, 187, 227, 0.11);
+  --pd-glow-secondary: rgba(88, 164, 132, 0.05);
+}
+
+html.light[data-accent="blue"],
+html.light [data-accent="blue"] {
+  --pd-glow-primary: rgba(39, 96, 132, 0.08);
+  --pd-glow-secondary: rgba(55, 106, 84, 0.04);
+}
+
+/* Botanical Sage — personal-finance */
+[data-accent="sage"] {
+  --pd-color-accent: var(--pd-color-sage);
+  --pd-color-accent-bright: var(--pd-color-sage-bright);
+  --pd-color-accent-soft: var(--pd-color-sage-soft);
+  --pd-color-on-accent: var(--pd-color-on-sage);
+  --pd-glow-primary: rgba(88, 164, 132, 0.1);
+  --pd-glow-secondary: rgba(123, 187, 227, 0.05);
+}
+
+html.light[data-accent="sage"],
+html.light [data-accent="sage"] {
+  --pd-glow-primary: rgba(55, 106, 84, 0.065);
+  --pd-glow-secondary: rgba(168, 114, 34, 0.035);
+}
+
+/* Mineral Plum — padgett-home */
+[data-accent="plum"] {
+  --pd-color-accent: var(--pd-color-plum);
+  --pd-color-accent-bright: var(--pd-color-plum-bright);
+  --pd-color-accent-soft: var(--pd-color-plum-soft);
+  --pd-color-on-accent: var(--pd-color-on-plum);
+  --pd-glow-primary: rgba(184, 122, 168, 0.1);
+  --pd-glow-secondary: rgba(123, 187, 227, 0.05);
+}
+
+html.light[data-accent="plum"],
+html.light [data-accent="plum"] {
+  --pd-glow-primary: rgba(107, 58, 94, 0.08);
+  --pd-glow-secondary: rgba(92, 74, 151, 0.04);
+}
+
+/* Atmospheric Teal — weather */
+[data-accent="teal"] {
+  --pd-color-accent: var(--pd-color-teal);
+  --pd-color-accent-bright: var(--pd-color-teal-bright);
+  --pd-color-accent-soft: var(--pd-color-teal-soft);
+  --pd-color-on-accent: var(--pd-color-on-teal);
+  --pd-glow-primary: rgba(110, 194, 185, 0.11);
+  --pd-glow-secondary: rgba(123, 187, 227, 0.05);
+}
+
+html.light[data-accent="teal"],
+html.light [data-accent="teal"] {
+  --pd-glow-primary: rgba(29, 96, 93, 0.075);
+  --pd-glow-secondary: rgba(39, 96, 132, 0.04);
+}
+
+/* Warm Amber — macrome */
+[data-accent="amber"] {
+  --pd-color-accent: var(--pd-color-amber);
+  --pd-color-accent-bright: var(--pd-color-amber-bright);
+  --pd-color-accent-soft: var(--pd-color-amber-soft);
+  --pd-color-on-accent: var(--pd-color-on-amber);
+  --pd-glow-primary: rgba(223, 178, 103, 0.1);
+  --pd-glow-secondary: rgba(88, 164, 132, 0.05);
+}
+
+html.light[data-accent="amber"],
+html.light [data-accent="amber"] {
+  --pd-glow-primary: rgba(162, 108, 30, 0.075);
+  --pd-glow-secondary: rgba(55, 106, 84, 0.035);
+}
+
+/* Warm Terracotta / Clay — macros */
+[data-accent="terracotta"] {
+  --pd-color-accent: var(--pd-color-terracotta);
+  --pd-color-accent-bright: var(--pd-color-terracotta-bright);
+  --pd-color-accent-soft: var(--pd-color-terracotta-soft);
+  --pd-color-on-accent: var(--pd-color-on-terracotta);
+  --pd-glow-primary: rgba(216, 132, 100, 0.11);
+  --pd-glow-secondary: rgba(88, 164, 132, 0.05);
+}
+
+html.light[data-accent="terracotta"],
+html.light [data-accent="terracotta"] {
+  --pd-glow-primary: rgba(168, 81, 52, 0.065);
+  --pd-glow-secondary: rgba(55, 106, 84, 0.035);
+}
+
+/* Atmospheric Cerulean / Slate Blue — weather */
+[data-accent="cerulean"] {
+  --pd-color-accent: var(--pd-color-cerulean);
+  --pd-color-accent-bright: var(--pd-color-cerulean-bright);
+  --pd-color-accent-soft: var(--pd-color-cerulean-soft);
+  --pd-color-on-accent: var(--pd-color-on-cerulean);
+  --pd-glow-primary: rgba(106, 160, 204, 0.13);
+  --pd-glow-secondary: rgba(110, 194, 185, 0.07);
+}
+
+html.light[data-accent="cerulean"],
+html.light [data-accent="cerulean"] {
+  --pd-glow-primary: rgba(47, 107, 153, 0.09);
+  --pd-glow-secondary: rgba(29, 96, 93, 0.05);
+}
+
+/* Soft Violet */
+[data-accent="violet"] {
+  --pd-color-accent: var(--pd-color-violet);
+  --pd-color-accent-bright: var(--pd-color-violet-bright);
+  --pd-color-accent-soft: var(--pd-color-violet-soft);
+  --pd-color-on-accent: var(--pd-color-on-violet);
+  --pd-glow-primary: rgba(175, 162, 232, 0.1);
+  --pd-glow-secondary: rgba(123, 187, 227, 0.05);
+}
+
+html.light[data-accent="violet"],
+html.light [data-accent="violet"] {
+  --pd-glow-primary: rgba(92, 74, 151, 0.075);
+  --pd-glow-secondary: rgba(39, 96, 132, 0.04);
+}

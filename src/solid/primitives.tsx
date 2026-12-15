@@ -1,0 +1,304 @@
+import type { JSX } from "@solidjs/web";
+import { For, omit, Show, type ParentProps } from "solid-js";
+
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
+export type ButtonSize = "sm" | "md" | "lg";
+
+export type ButtonProps = JSX.ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  loading?: boolean;
+  children?: JSX.Element;
+};
+
+const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
+  primary:
+    "bg-accent text-on-accent font-semibold hover:bg-accent-bright border border-transparent shadow-sm",
+  secondary:
+    "bg-surface-elevated text-text border border-border-strong hover:bg-surface-hover font-medium",
+  ghost:
+    "bg-transparent text-text-secondary border border-transparent hover:bg-surface-elevated hover:text-text font-medium",
+  danger:
+    "bg-rose-soft text-rose border border-rose/30 hover:bg-rose hover:text-on-danger font-semibold",
+};
+
+const BUTTON_SIZES: Record<ButtonSize, string> = {
+  sm: "min-h-[44px] sm:min-h-[34px] px-3 py-2 sm:px-2.5 sm:py-1.5 text-xs rounded-lg gap-1.5",
+  md: "min-h-[44px] sm:min-h-[38px] px-3.5 py-2 text-sm rounded-xl gap-2",
+  lg: "min-h-[44px] px-4 py-2.5 text-sm rounded-xl gap-2",
+};
+
+export function Button(props: ButtonProps) {
+  const rest = omit(props, "variant", "size", "loading", "class", "type", "children", "disabled");
+  return (
+    <button
+      type={props.type ?? "button"}
+      disabled={Boolean(props.disabled || props.loading)}
+      class={`inline-flex cursor-pointer items-center justify-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 ${
+        BUTTON_VARIANTS[props.variant ?? "secondary"]
+      } ${BUTTON_SIZES[props.size ?? "md"]} ${props.class ?? ""}`}
+      {...rest}
+    >
+      <Show when={props.loading}>
+        <span
+          aria-hidden="true"
+          class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent"
+        />
+      </Show>
+      {props.children}
+    </button>
+  );
+}
+
+export type BadgeTone =
+  | "neutral"
+  | "accent"
+  | "blue"
+  | "sage"
+  | "plum"
+  | "violet"
+  | "amber"
+  | "rose"
+  | "teal";
+
+const BADGE_TONES: Record<BadgeTone, string> = {
+  neutral: "bg-surface-elevated text-text-secondary border-border",
+  accent: "bg-accent-soft text-accent-bright border-accent/20",
+  blue: "bg-blue-soft text-blue border-blue/20",
+  sage: "bg-sage-soft text-sage border-sage/20",
+  plum: "bg-plum-soft text-plum border-plum/20",
+  violet: "bg-violet-soft text-violet border-violet/20",
+  amber: "bg-amber-soft text-amber border-amber/20",
+  rose: "bg-rose-soft text-rose border-rose/20",
+  teal: "bg-teal-soft text-teal border-teal/20",
+};
+
+export function Badge(props: ParentProps<{ tone?: BadgeTone; class?: string }>) {
+  return (
+    <span
+      class={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tracking-wide ${
+        BADGE_TONES[props.tone ?? "neutral"]
+      } ${props.class ?? ""}`}
+    >
+      {props.children}
+    </span>
+  );
+}
+
+export type CardPadding = "none" | "sm" | "md" | "lg";
+
+const CARD_PADDING: Record<CardPadding, string> = {
+  none: "",
+  sm: "p-3.5 sm:p-4",
+  md: "p-4 sm:p-5",
+  lg: "p-5 sm:p-6",
+};
+
+export type CardProps = JSX.HTMLAttributes<HTMLDivElement> & {
+  hero?: boolean;
+  calm?: boolean;
+  chart?: boolean;
+  interactive?: boolean;
+  padding?: CardPadding;
+  children?: JSX.Element;
+};
+
+export function Card(props: CardProps) {
+  const rest = omit(props, "hero", "calm", "chart", "interactive", "padding", "class", "children");
+  const variantClass = () => {
+    if (props.hero) return `hero-card ${props.padding ? CARD_PADDING[props.padding] : "p-6"}`;
+    if (props.calm) return `reflection-card ${CARD_PADDING[props.padding ?? "lg"]}`;
+    if (props.chart) return `chart-card ${CARD_PADDING[props.padding ?? "md"]}`;
+    const pad = CARD_PADDING[props.padding ?? "md"];
+    const hover = props.interactive
+      ? "cursor-pointer transition hover:border-border-strong hover:-translate-y-0.5 hover:bg-surface-elevated/70"
+      : "";
+    return `rounded-[20px] border border-border bg-surface ${pad} ${hover}`;
+  };
+
+  return (
+    <div class={`${variantClass()} ${props.class ?? ""}`} {...rest}>
+      {props.children}
+    </div>
+  );
+}
+
+export interface SegmentedOption<T extends string> {
+  value: T;
+  label: string;
+  badge?: number;
+}
+
+export function SegmentedControl<T extends string>(props: {
+  options: SegmentedOption<T>[];
+  value: T;
+  onChange: (value: T) => void;
+  class?: string;
+  ariaLabel?: string;
+}) {
+  return (
+    <div
+      role="group"
+      aria-label={props.ariaLabel}
+      class={`inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-border bg-surface p-1 ${
+        props.class ?? ""
+      }`}
+    >
+      <For each={props.options}>
+        {(opt) => {
+          const active = () => props.value === opt.value;
+          return (
+            <button
+              type="button"
+              onClick={() => props.onChange(opt.value)}
+              aria-pressed={active() ? "true" : "false"}
+              class={`inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 sm:min-h-[34px] sm:px-3 ${
+                active()
+                  ? "bg-surface-elevated text-text shadow-sm ring-1 ring-border"
+                  : "text-muted hover:text-text-secondary"
+              }`}
+            >
+              <span>{opt.label}</span>
+              <Show when={typeof opt.badge === "number" && opt.badge > 0}>
+                <span class="num rounded-full bg-accent-soft px-1.5 py-0.2 text-[10px] font-semibold text-accent-bright">
+                  {opt.badge}
+                </span>
+              </Show>
+            </button>
+          );
+        }}
+      </For>
+    </div>
+  );
+}
+
+const BASE_FIELD_CLASS =
+  "w-full rounded-xl border border-border-strong bg-surface-elevated px-3 py-2 text-base text-text placeholder:text-muted outline-none transition focus:border-accent/60 focus:ring-2 focus:ring-accent/20 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm";
+
+export function Field(props: {
+  label?: string;
+  hint?: string;
+  error?: string;
+  children: JSX.Element;
+  class?: string;
+}) {
+  return (
+    <div class={`flex flex-col gap-1.5 ${props.class ?? ""}`}>
+      <Show when={props.label}>
+        <label class="text-xs font-medium tracking-wide text-text-secondary">{props.label}</label>
+      </Show>
+      {props.children}
+      <Show when={props.hint && !props.error}>
+        <p class="text-xs text-muted">{props.hint}</p>
+      </Show>
+      <Show when={props.error}>
+        <p class="text-xs text-rose">{props.error}</p>
+      </Show>
+    </div>
+  );
+}
+
+export function Input(props: JSX.InputHTMLAttributes<HTMLInputElement>) {
+  const rest = omit(props, "class");
+  return <input class={`${BASE_FIELD_CLASS} ${props.class ?? ""}`} {...rest} />;
+}
+
+export function Select(
+  props: JSX.SelectHTMLAttributes<HTMLSelectElement> & { children?: JSX.Element }
+) {
+  const rest = omit(props, "class", "children");
+  return (
+    <select class={`${BASE_FIELD_CLASS} cursor-pointer ${props.class ?? ""}`} {...rest}>
+      {props.children}
+    </select>
+  );
+}
+
+export function Textarea(props: JSX.TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  const rest = omit(props, "class");
+  return (
+    <textarea class={`${BASE_FIELD_CLASS} min-h-[88px] resize-y ${props.class ?? ""}`} {...rest} />
+  );
+}
+
+export function ProgressBar(props: {
+  pct: number;
+  tone?: "accent" | "amber" | "rose" | "blue" | "violet" | "sage" | "teal";
+  bandRange?: [number, number];
+  class?: string;
+}) {
+  const fill = () => {
+    const t = props.tone ?? "accent";
+    if (t === "rose") return "bg-rose";
+    if (t === "amber") return "bg-amber";
+    if (t === "blue") return "bg-blue";
+    if (t === "violet") return "bg-violet";
+    if (t === "sage") return "bg-sage";
+    if (t === "teal") return "bg-teal";
+    return "bg-accent";
+  };
+  const clamped = () => Math.max(0, Math.min(100, props.pct));
+  return (
+    <div class={`relative h-1.5 w-full overflow-hidden rounded-full bg-track ${props.class ?? ""}`}>
+      <Show when={props.bandRange}>
+        {(range) => (
+          <div
+            aria-hidden="true"
+            class="pointer-events-none absolute top-0 bottom-0 border-x border-text/20 bg-text/[0.06]"
+            style={{
+              left: `${Math.max(0, Math.min(100, range()[0]))}%`,
+              width: `${Math.max(0, Math.min(100, range()[1] - range()[0]))}%`,
+            }}
+          />
+        )}
+      </Show>
+      <div
+        class={`h-full rounded-full transition-all duration-300 ${fill()}`}
+        style={{ width: `${clamped()}%` }}
+      />
+    </div>
+  );
+}
+
+export function EmptyState(props: {
+  icon?: JSX.Element;
+  title: string;
+  description?: string;
+  action?: JSX.Element;
+  class?: string;
+}) {
+  return (
+    <div
+      class={`flex flex-col items-center justify-center rounded-[20px] border border-dashed border-border-strong bg-surface/60 px-6 py-10 text-center ${
+        props.class ?? ""
+      }`}
+    >
+      <Show when={props.icon}>
+        <div class="mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-surface-elevated text-text-secondary">
+          {props.icon}
+        </div>
+      </Show>
+      <div class="font-display text-base font-medium tracking-tight text-text">{props.title}</div>
+      <Show when={props.description}>
+        <p class="mt-1.5 max-w-sm text-sm leading-relaxed text-muted">{props.description}</p>
+      </Show>
+      <Show when={props.action}>
+        <div class="mt-4">{props.action}</div>
+      </Show>
+    </div>
+  );
+}
+
+export function PageSkeleton(props: { rows?: number; class?: string }) {
+  const count = () => Array.from({ length: props.rows ?? 3 }, (_, i) => i);
+  return (
+    <div class={`flex flex-col gap-4 ${props.class ?? ""}`}>
+      <div class="h-32 animate-pulse rounded-[20px] border border-border bg-surface-elevated/70" />
+      <For each={count()}>
+        {() => (
+          <div class="h-24 animate-pulse rounded-[20px] border border-border bg-surface/80" />
+        )}
+      </For>
+    </div>
+  );
+}

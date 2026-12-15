@@ -15,7 +15,7 @@ const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
   primary:
     "bg-accent text-on-accent font-semibold hover:bg-accent-bright border border-transparent shadow-sm",
   secondary:
-    "bg-surface-elevated text-text border border-border-strong hover:bg-surface-hover font-medium",
+    "bg-surface-elevated text-text border border-border hover:bg-surface-hover hover:border-border-strong font-medium",
   ghost:
     "bg-transparent text-text-secondary border border-transparent hover:bg-surface-elevated hover:text-text font-medium",
   danger:
@@ -62,21 +62,21 @@ export type BadgeTone =
   | "teal";
 
 const BADGE_TONES: Record<BadgeTone, string> = {
-  neutral: "bg-surface-elevated text-text-secondary border-border",
-  accent: "bg-accent-soft text-accent-bright border-accent/20",
-  blue: "bg-blue-soft text-blue border-blue/20",
-  sage: "bg-sage-soft text-sage border-sage/20",
-  plum: "bg-plum-soft text-plum border-plum/20",
-  violet: "bg-violet-soft text-violet border-violet/20",
-  amber: "bg-amber-soft text-amber border-amber/20",
-  rose: "bg-rose-soft text-rose border-rose/20",
-  teal: "bg-teal-soft text-teal border-teal/20",
+  neutral: "bg-surface-elevated text-text-secondary border-transparent",
+  accent: "bg-accent-soft text-accent-bright border-transparent",
+  blue: "bg-blue-soft text-blue border-transparent",
+  sage: "bg-sage-soft text-sage border-transparent",
+  plum: "bg-plum-soft text-plum border-transparent",
+  violet: "bg-violet-soft text-violet border-transparent",
+  amber: "bg-amber-soft text-amber border-transparent",
+  rose: "bg-rose-soft text-rose border-transparent",
+  teal: "bg-teal-soft text-teal border-transparent",
 };
 
 export function Badge(props: ParentProps<{ tone?: BadgeTone; class?: string }>) {
   return (
     <span
-      class={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tracking-wide ${
+      class={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium tracking-wide ${
         BADGE_TONES[props.tone ?? "neutral"]
       } ${props.class ?? ""}`}
     >
@@ -98,18 +98,33 @@ export type CardProps = JSX.HTMLAttributes<HTMLDivElement> & {
   hero?: boolean;
   calm?: boolean;
   chart?: boolean;
+  tonal?: boolean;
   interactive?: boolean;
   padding?: CardPadding;
   children?: JSX.Element;
 };
 
 export function Card(props: CardProps) {
-  const rest = omit(props, "hero", "calm", "chart", "interactive", "padding", "class", "children");
+  const rest = omit(
+    props,
+    "hero",
+    "calm",
+    "chart",
+    "tonal",
+    "interactive",
+    "padding",
+    "class",
+    "children"
+  );
   const variantClass = () => {
     if (props.hero) return `hero-card ${props.padding ? CARD_PADDING[props.padding] : "p-6"}`;
     if (props.calm) return `reflection-card ${CARD_PADDING[props.padding ?? "lg"]}`;
     if (props.chart) return `chart-card ${CARD_PADDING[props.padding ?? "md"]}`;
     const pad = CARD_PADDING[props.padding ?? "md"];
+    if (props.tonal) {
+      const hover = props.interactive ? "cursor-pointer tonal-panel-interactive" : "";
+      return `tonal-panel ${pad} ${hover}`;
+    }
     const hover = props.interactive
       ? "cursor-pointer transition hover:border-border-strong hover:-translate-y-0.5 hover:bg-surface-elevated/70"
       : "";
@@ -140,7 +155,7 @@ export function SegmentedControl<T extends string>(props: {
     <div
       role="group"
       aria-label={props.ariaLabel}
-      class={`inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-border bg-surface p-1 ${
+      class={`inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full bg-surface-calm p-1 ${
         props.class ?? ""
       }`}
     >
@@ -173,7 +188,7 @@ export function SegmentedControl<T extends string>(props: {
 }
 
 const BASE_FIELD_CLASS =
-  "w-full rounded-xl border border-border-strong bg-surface-elevated px-3 py-2 text-base text-text placeholder:text-muted outline-none transition focus:border-accent/60 focus:ring-2 focus:ring-accent/20 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm";
+  "min-h-[44px] sm:min-h-[38px] w-full rounded-xl border border-border bg-surface-elevated px-3 py-2 text-base text-text placeholder:text-muted outline-none transition focus:border-accent/60 focus:ring-2 focus:ring-accent/20 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm";
 
 export function Field(props: {
   label?: string;

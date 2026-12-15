@@ -30,5 +30,6 @@ Set `data-accent` on `<html>`:
 1. **Never hardcode Tailwind zinc/slate/sky colors** for surfaces, borders, or body text. Always use semantic tokens (`bg-bg`, `bg-surface`, `bg-surface-elevated`, `text-text`, `text-text-secondary`, `text-muted`, `border-border`, `border-border-strong`, `text-accent`, `bg-accent-soft`).
 2. **Use mineral tones** (`blue`, `sage`, `plum`, `teal`, `amber`, `violet`, `rose`, `terracotta`, `cerulean`) for charts, status indicators, and category chips.
 3. **Reuse `@apadgett/design/solid` primitives** (`Button`, `Badge`, `Card`, `Sheet`, `SegmentedControl`, `Field`/`Input`/`Select`/`Textarea`, `ConfirmButton`, `ThemeProvider`, `ToastProvider`) in SolidJS 2 apps (`personal-finance`, `macros`, `weather`) instead of duplicating them per repo.
-4. **Preserve >=44px mobile touch targets** on interactive controls (`Button`, `SegmentedControl`, `Sheet` close button, `ConfirmButton`).
-5. **Apply `.num`** to any currency, macro count, temperature, percentage, or timestamp column.
+4. **Preserve >=44px mobile touch targets** on interactive controls (`Button`, `.btn-primary`/`.btn-secondary`, `Input`/`Select`, `SegmentedControl`, `Sheet` close button, `ConfirmButton`).
+5. **Prefer minimal-border tonal hierarchy** on mobile: use `.tonal-panel` (`<Card tonal>`) and borderless `.tonal-tile` / `.sanctuary-subcard` (`--color-surface-calm`) instead of stacking nested borders inside cards; use `.scroll-strip` for horizontal pill/filter strips on narrow screens.
+6. **Apply `.num`** to any currency, macro count, temperature, percentage, or timestamp column.

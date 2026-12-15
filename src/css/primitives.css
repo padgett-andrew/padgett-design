@@ -29,6 +29,50 @@
     box-shadow: var(--pd-shadow-card-hover);
   }
 
+  .tonal-panel {
+    background: var(--pd-gradient-surface);
+    border-radius: var(--pd-radius-xl);
+    box-shadow: var(--pd-shadow-card-sm);
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .tonal-panel-interactive:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--pd-shadow-card-hover);
+  }
+
+  .tonal-tile {
+    background-color: var(--pd-color-surface-calm);
+    border-radius: var(--pd-radius-md);
+  }
+
+  .scroll-strip {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .scroll-strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  @media (min-width: 640px) {
+    .scroll-strip {
+      flex-wrap: wrap;
+      overflow-x: visible;
+    }
+  }
+
+  .safe-pb {
+    padding-bottom: calc(1.5rem + var(--safe-bottom));
+  }
+
   .sanctuary-card {
     border-radius: 1.25rem;
     border: 1px solid var(--pd-color-border);
@@ -38,7 +82,6 @@
 
   .sanctuary-subcard {
     border-radius: 0.95rem;
-    border: 1px solid var(--pd-color-border);
     background-color: var(--pd-color-surface-calm);
   }
 
@@ -82,7 +125,7 @@
     font-size: 0.75rem;
     font-weight: 500;
     letter-spacing: 0.01em;
-    border: 1px solid var(--pd-color-border);
+    border: 1px solid transparent;
     background: var(--pd-color-surface-elevated);
     color: var(--pd-color-text-secondary);
   }
@@ -140,6 +183,7 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
+    min-height: 44px;
     padding: 0.625rem 1.125rem;
     border-radius: var(--pd-radius-sm);
     font-size: 0.875rem;
@@ -160,13 +204,14 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
+    min-height: 44px;
     padding: 0.625rem 1.125rem;
     border-radius: var(--pd-radius-sm);
     font-size: 0.875rem;
     font-weight: 500;
     background: var(--pd-color-surface-elevated);
     color: var(--pd-color-text);
-    border: 1px solid var(--pd-color-border-strong);
+    border: 1px solid var(--pd-color-border);
     transition:
       background-color 0.18s ease,
       border-color 0.18s ease;
@@ -174,6 +219,14 @@
 
   .btn-secondary:hover {
     background: var(--pd-color-surface-hover);
+    border-color: var(--pd-color-border-strong);
+  }
+
+  @media (min-width: 640px) {
+    .btn-primary,
+    .btn-secondary {
+      min-height: 40px;
+    }
   }
 }
 

@@ -85,4 +85,13 @@ describe("@apadgett/design package integrity", () => {
       expect(contrastRatio(fg, bg), `Light button ${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
     }
   });
+
+  it("provides minimal-border tonal primitives and >=44px mobile button touch targets", () => {
+    const css = fs.readFileSync(path.join(rootDir, "src", "css", "primitives.css"), "utf8");
+    expect(css).toContain(".tonal-panel");
+    expect(css).toContain(".tonal-tile");
+    expect(css).toContain(".scroll-strip");
+    expect(css).toContain(".safe-pb");
+    expect(css).toContain("min-height: 44px");
+  });
 });

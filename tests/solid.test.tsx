@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   Badge,
   Button,
+  Card,
   ConfirmButton,
   SegmentedControl,
   ThemeProvider,
@@ -75,6 +76,13 @@ describe("@apadgett/design/solid components", () => {
     flush();
     expect(document.documentElement.classList.contains("light")).toBe(true);
     expect(window.localStorage.getItem("test-theme")).toBe("light");
+  });
+
+  it("renders tonal Card variant without wireframe borders", () => {
+    const { getByText } = render(() => <Card tonal>Clean Panel</Card>);
+    const card = getByText("Clean Panel");
+    expect(card.className).toContain("tonal-panel");
+    expect(card.className).not.toContain("border-border");
   });
 
   it("shows and dismisses Toast notifications", () => {

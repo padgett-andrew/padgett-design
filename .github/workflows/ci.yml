@@ -1,18 +1,21 @@
 name: CI
 
 on:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
-  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
-  check:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run check
+  verify:
+    name: Verify
+    uses: padgett-andrew/workflows/.github/workflows/cf-verify.yml@v1
+    with:
+      size-check-command: ""
+      build-command: npm run preview:build
+      dry-run-command: ""
+      timeout-minutes: 10

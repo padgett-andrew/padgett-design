@@ -79,11 +79,11 @@
     "@solidjs/vite-plugin": "^3.0.1",
     "@solidjs/web": "^2.0.3",
     "@tailwindcss/vite": "^4.1.0",
-    "@types/node": "^24.0.0",
-    "jsdom": "^26.1.0",
+    "@types/node": "^26.6.12",
+    "jsdom": "^31.3.0",
     "solid-js": "^2.0.3",
     "tailwindcss": "^4.1.0",
-    "typescript": "^5.8.3",
+    "typescript": "^7.0.2",
     "vite": "^8.3.8",
     "vitest": "^5.1.1"
   }

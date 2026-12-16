@@ -9,7 +9,7 @@ Pin to a release tag in `package.json`:
 ```json
 {
   "dependencies": {
-    "@apadgett/design": "github:padgett-andrew/padgett-design#v1.2.0"
+    "@apadgett/design": "github:padgett-andrew/padgett-design#v1.3.0"
   }
 }
 ```

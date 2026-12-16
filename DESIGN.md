@@ -6,7 +6,7 @@ This document defines the shared visual language for `apadgett-com`, `padgett-ho
 - **Dark Mode (Default):** *Warm Midnight Sanctuary* — deep blue-charcoal canvas (`#0d1016`), layered slate surfaces (`#151922` → `#1d2330` → `#252c3b`), hairline translucent borders (`rgba(235, 240, 250, 0.07)`), and soft off-white ink (`#edf0f5`).
 - **Light Mode (`html.light`):** *Warm Alabaster & Stone Linen* — warm alabaster paper (`#f6f4ef`), clean linen cards (`#fcfbf9`), stone-tinted borders (`rgba(28, 25, 23, 0.08)`), and charcoal ink (`#1c1e22`), calibrated to WCAG AA contrast.
 - **Typography:**
-  - Display / editorial headings: `Fraunces Variable` (`font-display`)
+  - Display / editorial headings: `Newsreader Variable` (`font-display`)
   - Body / UI controls: `Plus Jakarta Sans Variable` (`font-sans`)
   - Data / hostnames / metrics: `ui-monospace` (`font-mono`) + `.num` (`tabular-nums`) for all numbers, prices, macros, and temperatures.
 

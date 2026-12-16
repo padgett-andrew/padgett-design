@@ -50,7 +50,7 @@ function PreviewContent() {
             <span class="font-display text-lg font-medium tracking-tight text-text">
               @apadgett/design
             </span>
-            <Badge tone="accent">v1.0.0</Badge>
+            <Badge tone="accent">v1.3.0</Badge>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <ThemeSegmentedControl />

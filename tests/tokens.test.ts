@@ -39,10 +39,23 @@ describe("@apadgett/design package integrity", () => {
     }
 
     const fontFiles = fs.readdirSync(path.join(rootDir, "fonts")).filter((f) => f.endsWith(".woff2"));
-    expect(fontFiles.length).toBeGreaterThanOrEqual(5);
+    expect(fontFiles.length).toBeGreaterThanOrEqual(6);
     for (const file of fontFiles) {
       const size = fs.statSync(path.join(rootDir, "fonts", file)).size;
       expect(size, `${file} must be >= 8KB to avoid Vite data-URL inlining`).toBeGreaterThanOrEqual(8192);
+    }
+
+    const tokensCss = fs.readFileSync(path.join(rootDir, "src", "css", "tokens.css"), "utf8");
+    expect(tokensCss).toContain('"Newsreader Variable"');
+
+    const fontsCss = fs.readFileSync(path.join(rootDir, "src", "css", "fonts.css"), "utf8");
+    expect(fontsCss).toContain('font-family: "Newsreader Variable"');
+    const referencedFonts = [...fontsCss.matchAll(/url\("\.\.\/\.\.\/fonts\/([^"]+\.woff2)"\)/g)]
+      .map((m) => m[1])
+      .filter((file): file is string => typeof file === "string");
+    expect(referencedFonts.length).toBeGreaterThanOrEqual(6);
+    for (const file of referencedFonts) {
+      expect(fs.existsSync(path.join(rootDir, "fonts", file)), `Missing font ${file}`).toBe(true);
     }
   });
 

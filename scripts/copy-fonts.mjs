@@ -10,14 +10,19 @@ const outDir = path.join(rootDir, "fonts");
 // files instead of inlining data: URLs (preserving strict `font-src 'self'` CSP).
 const FONT_ASSETS = [
   {
-    pkg: "@fontsource-variable/fraunces",
-    src: "files/fraunces-latin-opsz-normal.woff2",
-    dest: "fraunces-latin.woff2",
+    pkg: "@fontsource-variable/newsreader",
+    src: "files/newsreader-latin-opsz-normal.woff2",
+    dest: "newsreader-latin.woff2",
   },
   {
-    pkg: "@fontsource-variable/fraunces",
-    src: "files/fraunces-latin-ext-opsz-normal.woff2",
-    dest: "fraunces-latin-ext.woff2",
+    pkg: "@fontsource-variable/newsreader",
+    src: "files/newsreader-latin-ext-opsz-normal.woff2",
+    dest: "newsreader-latin-ext.woff2",
+  },
+  {
+    pkg: "@fontsource-variable/newsreader",
+    src: "files/newsreader-vietnamese-opsz-normal.woff2",
+    dest: "newsreader-vietnamese.woff2",
   },
   {
     pkg: "@fontsource-variable/plus-jakarta-sans",

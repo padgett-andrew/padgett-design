@@ -43,6 +43,14 @@ const FONT_ASSETS = [
 
 fs.mkdirSync(outDir, { recursive: true });
 
+const expectedFiles = new Set(FONT_ASSETS.map((asset) => asset.dest));
+for (const existing of fs.readdirSync(outDir)) {
+  if (existing.endsWith(".woff2") && !expectedFiles.has(existing)) {
+    fs.unlinkSync(path.join(outDir, existing));
+    console.log(`Removed stale ${existing}`);
+  }
+}
+
 for (const asset of FONT_ASSETS) {
   const srcPath = path.join(rootDir, "node_modules", ...asset.pkg.split("/"), asset.src);
   if (!fs.existsSync(srcPath)) {

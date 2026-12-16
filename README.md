@@ -28,7 +28,7 @@ Pin to a release tag in `package.json`:
 Set `<html lang="en" data-accent="blue">` using your app's signature accent (`blue`, `sage`, `plum`, `terracotta`, `cerulean`, plus optional `teal`, `amber`, `violet`).
 
 ### Plain CSS Apps (`padgett-home`)
-Copy `tokens.css`, `accents.css`, and `fonts/*.woff2` during `npm run build:assets` and link them directly—zero frontend bundler required.
+Copy `fonts.css` (rewritten to `/fonts/`), `tokens.css`, `accents.css`, and `fonts/*.woff2` during `npm run build:assets` and link them directly—zero frontend bundler required.
 
 ### SolidJS 2 UI Kit (`personal-finance`, `macros`, `weather`)
 ```tsx

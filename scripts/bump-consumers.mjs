@@ -99,6 +99,19 @@ function parseArgs(argv) {
   return { tag, dryRun, skipChecks, only, workspaceRoot };
 }
 
+function npmInstallCmd() {
+  try {
+    const version = execSync("npm --version", { encoding: "utf8" }).trim();
+    const major = Number.parseInt(version.split(".")[0] ?? "0", 10);
+    if (Number.isFinite(major) && major >= 12) {
+      return "npm install --allow-git=all";
+    }
+  } catch {
+    // Fall back to standard npm install if version probe fails
+  }
+  return "npm install";
+}
+
 function run(cmd, cwd, dryRun) {
   console.log(`  $ ${cmd}`);
   if (dryRun) return;
@@ -108,6 +121,7 @@ function run(cmd, cwd, dryRun) {
 function main() {
   const { tag, dryRun, skipChecks, only, workspaceRoot } = parseArgs(process.argv.slice(2));
   const targetSpec = `github:${REPO_SLUG}#${tag}`;
+  const installCmd = npmInstallCmd();
 
   const selected = CONSUMERS.filter((c) => !only || only.has(c.name));
   if (selected.length === 0) {
@@ -138,7 +152,7 @@ function main() {
       fs.writeFileSync(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`, "utf8");
     }
 
-    run("npm install", dir, dryRun);
+    run(installCmd, dir, dryRun);
 
     if (consumer.syncThemeInit) {
       const srcThemeInit = path.join(dir, "node_modules", "@apadgett", "design", "src", "theme-init.js");

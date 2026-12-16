@@ -21,6 +21,7 @@ export {
   ProgressBar,
   SegmentedControl,
   Select,
+  Skeleton,
   Textarea,
   type BadgeTone,
   type ButtonProps,
@@ -29,6 +30,7 @@ export {
   type CardPadding,
   type CardProps,
   type SegmentedOption,
+  type SkeletonProps,
 } from "./primitives";
 export {
   ConfirmDialog,

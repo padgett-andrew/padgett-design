@@ -9,7 +9,7 @@ Pin to a release tag in `package.json`:
 ```json
 {
   "dependencies": {
-    "@apadgett/design": "github:padgett-andrew/padgett-design#v1.3.0"
+    "@apadgett/design": "github:padgett-andrew/padgett-design#v1.4.0"
   }
 }
 ```
@@ -50,8 +50,11 @@ import {
   SegmentedControl,
   Select,
   Sheet,
+  Skeleton,
   Textarea,
   ThemeProvider,
+  ThemeSegmentedControl,
+  ThemeToggleButton,
   ToastProvider,
 } from "@apadgett/design/solid";
 ```
@@ -69,6 +72,14 @@ import {
 } from "@apadgett/design/charts";
 ```
 
+## What's New in `v1.4.0`
+
+Built on top of `v1.3.0`'s `Newsreader Variable` display serif migration:
+- **Dark Mode `data-accent` Specificity Fix:** All 8 presets in `accents.css` now declare `html.dark[data-accent]`, `html[data-accent]`, and `[data-accent]` so Dark Mode signature accents cleanly override `:root, html.dark` on `<html>` while keeping Light Mode glows and nested preview scopes intact.
+- **Borderless Skeleton & Shimmer Primitives:** Added `--pd-color-skeleton` / `--pd-color-skeleton-shine` tokens, `.skeleton` / `.skeleton-text` / `.skeleton-circle` CSS primitives, and SolidJS `<Skeleton>` + updated `<PageSkeleton>`.
+- **Focus, Motion, Touch & Soft-Pill AA Polish:** Removed hardcoded `:focus-visible` radius overrides, added `@media (prefers-reduced-motion: reduce)` guardrails across CSS and `<Sheet>`, upgraded `ThemeToggleButton` to `>=44px` on mobile, and added `.pill-terracotta` / `.pill-cerulean` plus `*-bright` soft-pill foregrounds clearing WCAG AA (`>= 4.5:1`) on all surfaces.
+- **Living Preview (`v1.4.0`):** Interactive multi-accent playground with `.scroll-strip`, borderless `.tonal-panel`/`.tonal-tile`, `<Skeleton>` demos, and a zero-shift 1:1 responsive SVG chart powered by `@apadgett/design/charts`.
+
 ## Development & Release Workflow
 
 ```bash
@@ -80,15 +91,15 @@ npm run check         # Typecheck + WCAG contrast/component tests + preview prod
 
 To roll out a design update across all five apps:
 1. Update tokens, primitives, or SolidJS components in this repo and verify with `npm run check`.
-2. Bump `"version"` in `package.json`, commit, tag, and push:
+2. Bump `"version"` in `package.json` (and `package-lock.json`), commit, tag, and push:
    ```bash
-   git tag -a v1.1.0 -m "v1.1.0 — Describe update"
-   git push origin main v1.1.0
+   git tag -a v1.4.0 -m "v1.4.0 — Describe update"
+   git push origin main v1.4.0
    ```
-3. Bump all five consumer repos in one step (updates `package.json`, installs lockfiles, syncs `public/theme-init.js` and `padgett-home` assets, and runs each repo's checks):
+3. Bump consumer repos in one step (updates `package.json`, installs lockfiles, syncs `public/theme-init.js` and `padgett-home` assets, and runs each repo's checks):
    ```bash
-   npm run bump:consumers -- v1.1.0 --dry-run
-   npm run bump:consumers -- v1.1.0
+   npm run bump:consumers -- v1.4.0 --dry-run
+   npm run bump:consumers -- v1.4.0
    ```
    Review `git diff` in each consumer repo, then commit and push.
 

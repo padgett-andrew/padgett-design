@@ -151,43 +151,84 @@
   .pill-sage {
     background: var(--pd-color-sage-soft);
     border-color: transparent;
-    color: var(--pd-color-sage);
+    color: var(--pd-color-sage-bright);
   }
 
   .pill-plum {
     background: var(--pd-color-plum-soft);
     border-color: transparent;
-    color: var(--pd-color-plum);
+    color: var(--pd-color-plum-bright);
   }
 
   .pill-blue {
     background: var(--pd-color-blue-soft);
     border-color: transparent;
-    color: var(--pd-color-blue);
+    color: var(--pd-color-blue-bright);
   }
 
   .pill-teal {
     background: var(--pd-color-teal-soft);
     border-color: transparent;
-    color: var(--pd-color-teal);
+    color: var(--pd-color-teal-bright);
   }
 
   .pill-amber {
     background: var(--pd-color-amber-soft);
     border-color: transparent;
-    color: var(--pd-color-amber);
+    color: var(--pd-color-amber-bright);
   }
 
   .pill-rose {
     background: var(--pd-color-rose-soft);
     border-color: transparent;
-    color: var(--pd-color-rose);
+    color: var(--pd-color-rose-bright);
   }
 
   .pill-violet {
     background: var(--pd-color-violet-soft);
     border-color: transparent;
-    color: var(--pd-color-violet);
+    color: var(--pd-color-violet-bright);
+  }
+
+  .pill-terracotta {
+    background: var(--pd-color-terracotta-soft);
+    border-color: transparent;
+    color: var(--pd-color-terracotta-bright);
+  }
+
+  .pill-cerulean {
+    background: var(--pd-color-cerulean-soft);
+    border-color: transparent;
+    color: var(--pd-color-cerulean-bright);
+  }
+
+  .skeleton,
+  .skeleton-text,
+  .skeleton-circle {
+    display: block;
+    border: 0;
+    background-color: var(--pd-color-skeleton);
+    background-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      var(--pd-color-skeleton-shine) 50%,
+      transparent 100%
+    );
+    background-size: 200% 100%;
+    animation: pdShimmer 1.6s ease-in-out infinite;
+  }
+
+  .skeleton {
+    border-radius: var(--pd-radius-md);
+  }
+
+  .skeleton-text {
+    height: 0.875rem;
+    border-radius: 9999px;
+  }
+
+  .skeleton-circle {
+    border-radius: 9999px;
   }
 
   .btn-primary {
@@ -211,6 +252,11 @@
     background: var(--pd-color-accent-bright);
   }
 
+  .btn-primary:focus-visible {
+    outline: 2px solid var(--pd-color-accent);
+    outline-offset: 2px;
+  }
+
   .btn-secondary {
     display: inline-flex;
     align-items: center;
@@ -232,6 +278,11 @@
   .btn-secondary:hover {
     background: var(--pd-color-surface-hover);
     border-color: var(--pd-color-border-strong);
+  }
+
+  .btn-secondary:focus-visible {
+    outline: 2px solid var(--pd-color-accent);
+    outline-offset: 2px;
   }
 
   @media (min-width: 640px) {
@@ -262,6 +313,15 @@
   z-index: 0;
 }
 
+@keyframes pdShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
 @keyframes pdFadeSlideIn {
   from {
     opacity: 0;
@@ -275,6 +335,33 @@
 
 .animate-fade-slide-in {
   animation: pdFadeSlideIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton,
+  .skeleton-text,
+  .skeleton-circle {
+    animation: none;
+    background-image: none;
+    background-color: var(--pd-color-skeleton);
+  }
+
+  .animate-fade-slide-in {
+    animation: none;
+  }
+
+  .surface-card,
+  .tonal-panel,
+  .btn-primary,
+  .btn-secondary,
+  .ambient-glow {
+    transition: none;
+  }
+
+  .surface-card-interactive:hover,
+  .tonal-panel-interactive:hover {
+    transform: none;
+  }
 }
 
 @media print {
@@ -291,6 +378,8 @@
 
   .hero-card,
   .surface-card,
+  .tonal-panel,
+  .tonal-tile,
   .reflection-card,
   .chart-card {
     background: #ffffff !important;

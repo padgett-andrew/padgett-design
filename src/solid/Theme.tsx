@@ -31,7 +31,9 @@ function getSystemTheme(fallback: ResolvedTheme): ResolvedTheme {
   if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
     return fallback;
   }
-  return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  const mq = window.matchMedia("(prefers-color-scheme: light)");
+  if (!mq) return fallback;
+  return mq.matches ? "light" : "dark";
 }
 
 function applyThemeToDom(resolved: ResolvedTheme, pref: ThemePreference): void {
@@ -78,9 +80,14 @@ export function ThemeProvider(
     () => {
       if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
       const mq = window.matchMedia("(prefers-color-scheme: light)");
+      if (!mq || typeof mq.addEventListener !== "function") return;
       const onChange = (e: MediaQueryListEvent) => setSystemTheme(e.matches ? "light" : "dark");
       mq.addEventListener("change", onChange);
-      return () => mq.removeEventListener("change", onChange);
+      return () => {
+        if (typeof mq.removeEventListener === "function") {
+          mq.removeEventListener("change", onChange);
+        }
+      };
     }
   );
 
@@ -151,7 +158,7 @@ export function ThemeToggleButton(props: { class?: string }) {
       onClick={toggle}
       aria-label={resolved() === "dark" ? "Switch to light mode" : "Switch to dark mode"}
       title={resolved() === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-      class={`inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-border-strong bg-surface-elevated text-text-secondary transition hover:bg-surface-hover hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 ${
+      class={`inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border border-border-strong bg-surface-elevated text-text-secondary transition hover:bg-surface-hover hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 sm:h-10 sm:w-10 ${
         props.class ?? ""
       }`}
     >

@@ -32,9 +32,17 @@ export function resetSheetScrollLockForTests(): void {
 function isMobileViewport(): boolean {
   if (typeof window === "undefined") return false;
   if (typeof window.matchMedia === "function") {
-    return window.matchMedia("(max-width: 639px)").matches;
+    const mq = window.matchMedia("(max-width: 639px)");
+    if (mq) return Boolean(mq.matches);
   }
   return window.innerWidth < 640;
+}
+
+function prefersReducedMotion(): boolean {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    return false;
+  }
+  return Boolean(window.matchMedia("(prefers-reduced-motion: reduce)")?.matches);
 }
 
 function OpenSheetDialog(props: Omit<SheetProps, "open">) {
@@ -45,6 +53,7 @@ function OpenSheetDialog(props: Omit<SheetProps, "open">) {
   const [expanded, setExpanded] = createSignal(false);
   const [dragY, setDragY] = createSignal(0);
   const [dragging, setDragging] = createSignal(false);
+  const [reducedMotion, setReducedMotion] = createSignal(prefersReducedMotion());
 
   let swipeState: SheetSwipeState = createIdleSwipeState();
   let suppressNextHandleClick = false;
@@ -157,10 +166,27 @@ function OpenSheetDialog(props: Omit<SheetProps, "open">) {
       el.addEventListener("touchend", onEnd, { passive: true });
       el.addEventListener("touchcancel", onCancel, { passive: true });
 
+      let motionMq: MediaQueryList | undefined;
+      let onMotionChange: ((e: MediaQueryListEvent) => void) | undefined;
+      if (typeof window.matchMedia === "function") {
+        const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+        if (mq) {
+          setReducedMotion(Boolean(mq.matches));
+          if (typeof mq.addEventListener === "function") {
+            motionMq = mq;
+            onMotionChange = (e: MediaQueryListEvent) => setReducedMotion(Boolean(e.matches));
+            mq.addEventListener("change", onMotionChange);
+          }
+        }
+      }
+
       return () => {
         el.removeEventListener("touchmove", onMove);
         el.removeEventListener("touchend", onEnd);
         el.removeEventListener("touchcancel", onCancel);
+        if (motionMq && onMotionChange && typeof motionMq.removeEventListener === "function") {
+          motionMq.removeEventListener("change", onMotionChange);
+        }
         clearSuppressHandleClick();
         if (el.open && typeof el.close === "function") {
           el.close();
@@ -204,7 +230,8 @@ function OpenSheetDialog(props: Omit<SheetProps, "open">) {
       }}
       style={{
         transform: dragY() > 0 ? `translateY(${dragY()}px)` : undefined,
-        transition: dragging() ? "none" : "transform 0.22s ease, max-height 0.22s ease",
+        transition:
+          dragging() || reducedMotion() ? "none" : "transform 0.22s ease, max-height 0.22s ease",
       }}
       class={`fixed inset-0 mt-auto mb-0 w-full max-w-none overflow-hidden rounded-t-[24px] rounded-b-none border border-b-0 border-border-strong bg-surface-sheet p-0 text-text shadow-2xl backdrop:bg-black/55 backdrop:backdrop-blur-xs open:flex open:flex-col sm:m-auto sm:max-h-[90dvh] sm:w-[calc(100%-1.5rem)] sm:rounded-[22px] sm:border-b ${
         expanded() ? "h-[95dvh] max-h-[95dvh] sm:h-auto" : "max-h-[82dvh]"

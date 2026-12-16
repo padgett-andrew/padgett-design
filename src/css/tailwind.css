@@ -41,18 +41,23 @@
   --color-blue: var(--pd-color-blue);
   --color-blue-bright: var(--pd-color-blue-bright);
   --color-blue-soft: var(--pd-color-blue-soft);
+  --color-on-blue: var(--pd-color-on-blue);
   --color-sage: var(--pd-color-sage);
   --color-sage-bright: var(--pd-color-sage-bright);
   --color-sage-soft: var(--pd-color-sage-soft);
+  --color-on-sage: var(--pd-color-on-sage);
   --color-plum: var(--pd-color-plum);
   --color-plum-bright: var(--pd-color-plum-bright);
   --color-plum-soft: var(--pd-color-plum-soft);
+  --color-on-plum: var(--pd-color-on-plum);
   --color-violet: var(--pd-color-violet);
   --color-violet-bright: var(--pd-color-violet-bright);
   --color-violet-soft: var(--pd-color-violet-soft);
+  --color-on-violet: var(--pd-color-on-violet);
   --color-amber: var(--pd-color-amber);
   --color-amber-bright: var(--pd-color-amber-bright);
   --color-amber-soft: var(--pd-color-amber-soft);
+  --color-on-amber: var(--pd-color-on-amber);
   --color-rose: var(--pd-color-rose);
   --color-rose-bright: var(--pd-color-rose-bright);
   --color-rose-soft: var(--pd-color-rose-soft);
@@ -60,12 +65,15 @@
   --color-teal: var(--pd-color-teal);
   --color-teal-bright: var(--pd-color-teal-bright);
   --color-teal-soft: var(--pd-color-teal-soft);
+  --color-on-teal: var(--pd-color-on-teal);
   --color-terracotta: var(--pd-color-terracotta);
   --color-terracotta-bright: var(--pd-color-terracotta-bright);
   --color-terracotta-soft: var(--pd-color-terracotta-soft);
+  --color-on-terracotta: var(--pd-color-on-terracotta);
   --color-cerulean: var(--pd-color-cerulean);
   --color-cerulean-bright: var(--pd-color-cerulean-bright);
   --color-cerulean-soft: var(--pd-color-cerulean-soft);
+  --color-on-cerulean: var(--pd-color-on-cerulean);
 
   /* Semantic Status */
   --color-status-up: var(--pd-color-status-up);
@@ -75,9 +83,11 @@
   --color-status-checking: var(--pd-color-status-checking);
   --color-status-checking-soft: var(--pd-color-status-checking-soft);
 
-  /* Track, Handle, Toast & Chart */
+  /* Track, Handle, Skeleton, Toast & Chart */
   --color-track: var(--pd-color-track);
   --color-handle: var(--pd-color-handle);
+  --color-skeleton: var(--pd-color-skeleton);
+  --color-skeleton-shine: var(--pd-color-skeleton-shine);
   --color-toast-success-bg: var(--pd-color-toast-success-bg);
   --color-toast-error-bg: var(--pd-color-toast-error-bg);
   --color-chart-grid: var(--pd-color-chart-grid);

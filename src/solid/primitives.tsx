@@ -34,7 +34,7 @@ export function Button(props: ButtonProps) {
     <button
       type={props.type ?? "button"}
       disabled={Boolean(props.disabled || props.loading)}
-      class={`inline-flex cursor-pointer items-center justify-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 ${
+      class={`inline-flex cursor-pointer items-center justify-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 disabled:cursor-not-allowed disabled:opacity-50 ${
         BUTTON_VARIANTS[props.variant ?? "secondary"]
       } ${BUTTON_SIZES[props.size ?? "md"]} ${props.class ?? ""}`}
       {...rest}
@@ -42,7 +42,7 @@ export function Button(props: ButtonProps) {
       <Show when={props.loading}>
         <span
           aria-hidden="true"
-          class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent"
+          class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none"
         />
       </Show>
       {props.children}
@@ -59,18 +59,22 @@ export type BadgeTone =
   | "violet"
   | "amber"
   | "rose"
-  | "teal";
+  | "teal"
+  | "terracotta"
+  | "cerulean";
 
 const BADGE_TONES: Record<BadgeTone, string> = {
   neutral: "bg-surface-elevated text-text-secondary border-transparent",
   accent: "bg-accent-soft text-accent-bright border-transparent",
-  blue: "bg-blue-soft text-blue border-transparent",
-  sage: "bg-sage-soft text-sage border-transparent",
-  plum: "bg-plum-soft text-plum border-transparent",
-  violet: "bg-violet-soft text-violet border-transparent",
-  amber: "bg-amber-soft text-amber border-transparent",
-  rose: "bg-rose-soft text-rose border-transparent",
-  teal: "bg-teal-soft text-teal border-transparent",
+  blue: "bg-blue-soft text-blue-bright border-transparent",
+  sage: "bg-sage-soft text-sage-bright border-transparent",
+  plum: "bg-plum-soft text-plum-bright border-transparent",
+  violet: "bg-violet-soft text-violet-bright border-transparent",
+  amber: "bg-amber-soft text-amber-bright border-transparent",
+  rose: "bg-rose-soft text-rose-bright border-transparent",
+  teal: "bg-teal-soft text-teal-bright border-transparent",
+  terracotta: "bg-terracotta-soft text-terracotta-bright border-transparent",
+  cerulean: "bg-cerulean-soft text-cerulean-bright border-transparent",
 };
 
 export function Badge(props: ParentProps<{ tone?: BadgeTone; class?: string }>) {
@@ -126,7 +130,7 @@ export function Card(props: CardProps) {
       return `tonal-panel ${pad} ${hover}`;
     }
     const hover = props.interactive
-      ? "cursor-pointer transition hover:border-border-strong hover:-translate-y-0.5 hover:bg-surface-elevated/70"
+      ? "cursor-pointer transition hover:border-border-strong hover:-translate-y-0.5 hover:bg-surface-elevated/70 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
       : "";
     return `rounded-[20px] border border-border bg-surface ${pad} ${hover}`;
   };
@@ -238,7 +242,7 @@ export function Textarea(props: JSX.TextareaHTMLAttributes<HTMLTextAreaElement>)
 
 export function ProgressBar(props: {
   pct: number;
-  tone?: "accent" | "amber" | "rose" | "blue" | "violet" | "sage" | "teal";
+  tone?: "accent" | "amber" | "rose" | "blue" | "violet" | "sage" | "teal" | "terracotta" | "cerulean";
   bandRange?: [number, number];
   class?: string;
 }) {
@@ -250,6 +254,8 @@ export function ProgressBar(props: {
     if (t === "violet") return "bg-violet";
     if (t === "sage") return "bg-sage";
     if (t === "teal") return "bg-teal";
+    if (t === "terracotta") return "bg-terracotta";
+    if (t === "cerulean") return "bg-cerulean";
     return "bg-accent";
   };
   const clamped = () => Math.max(0, Math.min(100, props.pct));
@@ -268,7 +274,7 @@ export function ProgressBar(props: {
         )}
       </Show>
       <div
-        class={`h-full rounded-full transition-all duration-300 ${fill()}`}
+        class={`h-full rounded-full transition-all duration-300 motion-reduce:transition-none ${fill()}`}
         style={{ width: `${clamped()}%` }}
       />
     </div>
@@ -304,13 +310,78 @@ export function EmptyState(props: {
   );
 }
 
-export function PageSkeleton(props: { rows?: number; class?: string }) {
-  const count = () => Array.from({ length: props.rows ?? 3 }, (_, i) => i);
+export interface SkeletonProps {
+  variant?: "rect" | "text" | "circle";
+  lines?: number;
+  class?: string;
+  "aria-label"?: string;
+}
+
+export function Skeleton(props: SkeletonProps) {
+  const variant = () => props.variant ?? "rect";
+  const lineCount = () => {
+    const raw = props.lines;
+    if (typeof raw !== "number" || !Number.isFinite(raw)) return 1;
+    return Math.max(1, Math.floor(raw));
+  };
+  const label = () => props["aria-label"]?.trim() ?? "";
+  const hasLabel = () => label().length > 0;
+  const singleBaseClass = () => {
+    const v = variant();
+    if (v === "circle") return "skeleton skeleton-circle";
+    if (v === "text") return "skeleton skeleton-text";
+    return "skeleton";
+  };
+  const lineIndices = () => Array.from({ length: lineCount() }, (_, i) => i);
+
   return (
-    <div class={`flex flex-col gap-4 ${props.class ?? ""}`}>
-      <div class="h-32 animate-pulse rounded-[20px] bg-surface-elevated/70" />
+    <Show
+      when={variant() === "text" && lineCount() > 1}
+      fallback={
+        <div
+          role={hasLabel() ? "status" : undefined}
+          aria-label={hasLabel() ? label() : undefined}
+          aria-hidden={hasLabel() ? undefined : "true"}
+          class={`${singleBaseClass()} ${props.class ?? ""}`.trim()}
+        />
+      }
+    >
+      <div
+        role={hasLabel() ? "status" : undefined}
+        aria-label={hasLabel() ? label() : undefined}
+        aria-hidden={hasLabel() ? undefined : "true"}
+        class={`flex flex-col gap-2 ${props.class ?? ""}`.trim()}
+      >
+        <For each={lineIndices()}>
+          {(idx) => (
+            <span
+              aria-hidden="true"
+              class={`skeleton skeleton-text ${idx === lineCount() - 1 ? "w-3/4" : "w-full"}`}
+            />
+          )}
+        </For>
+      </div>
+    </Show>
+  );
+}
+
+export function PageSkeleton(props?: { rows?: number; class?: string }) {
+  const rowCount = () => {
+    const raw = props?.rows;
+    if (raw === undefined) return 3;
+    if (typeof raw !== "number" || !Number.isFinite(raw)) return 0;
+    return Math.max(0, Math.floor(raw));
+  };
+  const count = () => Array.from({ length: rowCount() }, (_, i) => i);
+  return (
+    <div
+      role="status"
+      aria-label="Loading content"
+      class={`flex flex-col gap-4 ${props?.class ?? ""}`.trim()}
+    >
+      <Skeleton class="h-32 w-full rounded-[20px]" />
       <For each={count()}>
-        {() => <div class="h-24 animate-pulse rounded-[20px] bg-surface/80" />}
+        {() => <Skeleton class="h-24 w-full rounded-[20px]" />}
       </For>
     </div>
   );

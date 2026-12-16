@@ -22,19 +22,22 @@ Set `data-accent` on `<html>`:
 | `macros` | `terracotta` | `#d88464` | `#a85134` |
 
 ## Theme Contract
-- `<html>` carries `.dark` or `.light` plus `data-theme="dark" | "light"`.
+- `<html>` carries `.dark` or `.light` plus `data-theme="dark" | "light"` and `data-accent="<id>"`.
+- `accents.css` declares `html.dark[data-accent="<id>"]`, `html[data-accent="<id>"]`, and `[data-accent="<id>"]` (with `html.light[data-accent="<id>"]` light-glow overrides) so signature accents always override `:root, html.dark` on `<html>` while still supporting nested preview scopes.
 - Include `@apadgett/design/theme-init.js` as a same-origin `<script src="/theme-init.js" data-storage-key="..."></script>` in `<head>` to prevent flash-of-wrong-theme without `'unsafe-inline'`.
 - All font files are >8 KB `.woff2` subsets bundled same-origin for strict `font-src 'self'` CSP compliance.
 
 ## Rules for Contributors & AI Agents
-1. **Never hardcode Tailwind zinc/slate/sky colors** for surfaces, borders, or body text. Always use semantic tokens (`bg-bg`, `bg-surface`, `bg-surface-elevated`, `text-text`, `text-text-secondary`, `text-muted`, `border-border`, `border-border-strong`, `text-accent`, `bg-accent-soft`).
-2. **Use mineral tones** (`blue`, `sage`, `plum`, `teal`, `amber`, `violet`, `rose`, `terracotta`, `cerulean`) for charts, status indicators, and category chips.
-3. **Reuse `@apadgett/design/solid` primitives** (`Button`, `Badge`, `Card`, `Sheet`, `SegmentedControl`, `Field`/`Input`/`Select`/`Textarea`, `ConfirmButton`, `ThemeProvider`, `ToastProvider`, `createChartWidth`, `createChartTouchScrub`) in SolidJS 2 apps (`personal-finance`, `macros`, `weather`) instead of duplicating them per repo.
+1. **Never hardcode Tailwind zinc/slate/sky colors** for surfaces, borders, or body text. Always use semantic tokens (`bg-bg`, `bg-surface`, `bg-surface-elevated`, `text-text`, `text-text-secondary`, `text-muted`, `border-border`, `border-border-strong`, `text-accent`, `bg-accent-soft`, `--pd-color-skeleton`).
+2. **Use mineral tones** (`blue`, `sage`, `plum`, `teal`, `amber`, `violet`, `rose`, `terracotta`, `cerulean`) for charts, status indicators, and category chips. Soft pills (`.pill-*` and Solid `<Badge>`) always pair `*-bright` text over `*-soft` backgrounds so every accent clears WCAG AA (`>= 4.5:1`) across all surfaces in both themes.
+3. **Reuse `@apadgett/design/solid` primitives** (`Button`, `Badge`, `Card`, `Sheet`, `SegmentedControl`, `Field`/`Input`/`Select`/`Textarea`, `ConfirmButton`, `Skeleton`, `PageSkeleton`, `ThemeProvider`, `ThemeToggleButton`, `ToastProvider`, `createChartWidth`, `createChartTouchScrub`) in SolidJS 2 apps (`personal-finance`, `macros`, `weather`) instead of duplicating them per repo.
 4. **Apply `.num`** to any currency, macro count, temperature, percentage, or timestamp column.
+5. **Respect focus & reduced motion:** Never force a hardcoded `border-radius` on `:focus-visible` (preserve each control's native radius), provide crisp `:focus-visible` outlines on custom buttons, and honor `@media (prefers-reduced-motion: reduce)` across CSS animations, transitions, smooth scrolling, and `Sheet` drawer motion.
 
 ## Mobile & Surface Hierarchy Standards
 - **Minimal-border tonal depth (max 1 containment level):** Never stack bordered boxes inside bordered cards. Use `.tonal-panel` (`<Card tonal>`), borderless `.tonal-tile` / `.sanctuary-subcard` (`--color-surface-calm`), subtle horizontal dividers (`divide-y divide-border/50`), and whitespace to separate hierarchy instead of wireframe boxes.
-- **Touch targets & inputs:** Maintain `>=44px` mobile touch targets on interactive controls (`Button`, `.btn-primary`/`.btn-secondary`, `Input`/`Select`, `SegmentedControl`, `Sheet` close button, `ConfirmButton`) and `16px` (`text-base sm:text-sm`) font size on mobile inputs to prevent iOS auto-zoom.
+- **Borderless loading skeletons:** Use `.skeleton`, `.skeleton-text`, `.skeleton-circle`, or `<Skeleton>` / `<PageSkeleton>` (`--pd-color-skeleton` & `--pd-color-skeleton-shine`) with zero borders and automatic static fallback under `prefers-reduced-motion: reduce`.
+- **Touch targets & inputs:** Maintain `>=44px` mobile touch targets on interactive controls (`Button`, `.btn-primary`/`.btn-secondary`, `ThemeToggleButton`, `Input`/`Select`, `SegmentedControl`, `Sheet` close button, `ConfirmButton`) and `16px` (`text-base sm:text-sm`) font size on mobile inputs to prevent iOS auto-zoom.
 - **Horizontal control strips:** Wrap filter chips, layer toggles, and pill rows in `.scroll-strip` so narrow viewports scroll smoothly without ugly multi-row wrapping.
 - **Edge-to-edge media & responsive lists:** Use `.bleed-mobile` (`-mx-4 sm:mx-0`) for mobile maps and dense visualizations where horizontal room matters. Replace wide multi-column tables with stacked mobile rows (`sm:hidden` / `hidden sm:table`) instead of forcing horizontal page overflow.
 - **Hide desktop-only affordances on touch viewports:** Hide keyboard shortcut hints (`.kbd-badge`, `⌘K` pills) below `640px`.

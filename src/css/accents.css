@@ -1,6 +1,6 @@
 /*
  * @apadgett/design — Per-App Signature Accent Presets
- * Usage: <html data-accent="sage"> (or blue | plum | teal | amber | violet)
+ * Usage: <html data-accent="sage"> (or blue | plum | terracotta | cerulean | teal | amber | violet)
  * Also works on any nested element for multi-accent previews.
  */
 
@@ -12,6 +12,8 @@
 }
 
 /* Mineral Blue — apadgett.com */
+html.dark[data-accent="blue"],
+html[data-accent="blue"],
 [data-accent="blue"] {
   --pd-color-accent: var(--pd-color-blue);
   --pd-color-accent-bright: var(--pd-color-blue-bright);
@@ -28,6 +30,8 @@ html.light [data-accent="blue"] {
 }
 
 /* Botanical Sage — personal-finance */
+html.dark[data-accent="sage"],
+html[data-accent="sage"],
 [data-accent="sage"] {
   --pd-color-accent: var(--pd-color-sage);
   --pd-color-accent-bright: var(--pd-color-sage-bright);
@@ -44,6 +48,8 @@ html.light [data-accent="sage"] {
 }
 
 /* Mineral Plum — padgett-home */
+html.dark[data-accent="plum"],
+html[data-accent="plum"],
 [data-accent="plum"] {
   --pd-color-accent: var(--pd-color-plum);
   --pd-color-accent-bright: var(--pd-color-plum-bright);
@@ -60,6 +66,8 @@ html.light [data-accent="plum"] {
 }
 
 /* Atmospheric Teal — weather */
+html.dark[data-accent="teal"],
+html[data-accent="teal"],
 [data-accent="teal"] {
   --pd-color-accent: var(--pd-color-teal);
   --pd-color-accent-bright: var(--pd-color-teal-bright);
@@ -75,7 +83,9 @@ html.light [data-accent="teal"] {
   --pd-glow-secondary: rgba(39, 96, 132, 0.04);
 }
 
-/* Warm Amber — macrome */
+/* Warm Amber — macros */
+html.dark[data-accent="amber"],
+html[data-accent="amber"],
 [data-accent="amber"] {
   --pd-color-accent: var(--pd-color-amber);
   --pd-color-accent-bright: var(--pd-color-amber-bright);
@@ -92,6 +102,8 @@ html.light [data-accent="amber"] {
 }
 
 /* Warm Terracotta / Clay — macros */
+html.dark[data-accent="terracotta"],
+html[data-accent="terracotta"],
 [data-accent="terracotta"] {
   --pd-color-accent: var(--pd-color-terracotta);
   --pd-color-accent-bright: var(--pd-color-terracotta-bright);
@@ -108,6 +120,8 @@ html.light [data-accent="terracotta"] {
 }
 
 /* Atmospheric Cerulean / Slate Blue — weather */
+html.dark[data-accent="cerulean"],
+html[data-accent="cerulean"],
 [data-accent="cerulean"] {
   --pd-color-accent: var(--pd-color-cerulean);
   --pd-color-accent-bright: var(--pd-color-cerulean-bright);
@@ -124,6 +138,8 @@ html.light [data-accent="cerulean"] {
 }
 
 /* Soft Violet */
+html.dark[data-accent="violet"],
+html[data-accent="violet"],
 [data-accent="violet"] {
   --pd-color-accent: var(--pd-color-violet);
   --pd-color-accent-bright: var(--pd-color-violet-bright);

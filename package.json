@@ -48,9 +48,12 @@
     "dev": "vite",
     "preview:build": "vite build",
     "typecheck": "tsc --noEmit",
+    "lint": "biome lint --diagnostic-level=error",
+    "lint:fix": "biome lint --write",
+    "format": "biome format --write",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check": "npm run typecheck && npm run test && npm run preview:build"
+    "check": "npm run lint && npm run typecheck && npm run test && npm run preview:build"
   },
   "peerDependencies": {
     "@solidjs/web": "^2.0.0",
@@ -69,13 +72,14 @@
     }
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
     "@fontsource-variable/newsreader": "^5.3.1",
     "@fontsource-variable/plus-jakarta-sans": "^5.2.5",
     "@solidjs/testing-library": "1.0.0-rc.2",
     "@solidjs/vite-plugin": "^3.0.1",
     "@solidjs/web": "^2.0.3",
     "@tailwindcss/vite": "^4.1.0",
-    "@types/node": "^22.15.0",
+    "@types/node": "^24.0.0",
     "jsdom": "^26.1.0",
     "solid-js": "^2.0.3",
     "tailwindcss": "^4.1.0",

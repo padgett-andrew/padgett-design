@@ -199,6 +199,22 @@ function OpenSheetDialog(props: Omit<SheetProps, "open">) {
     }
   );
 
+  createEffect(
+    () => dragY(),
+    (y) => {
+      const el = dialogRef;
+      if (!el) return;
+      if (y > 0) {
+        el.style.transform = `translateY(${y}px)`;
+      } else {
+        el.style.removeProperty("transform");
+        if (!el.getAttribute("style")?.trim()) {
+          el.removeAttribute("style");
+        }
+      }
+    }
+  );
+
   const handleGrabClick = () => {
     if (suppressNextHandleClick) {
       clearSuppressHandleClick();
@@ -210,6 +226,7 @@ function OpenSheetDialog(props: Omit<SheetProps, "open">) {
   return (
     <dialog
       ref={dialogRef}
+      data-reduced-motion={reducedMotion() ? "true" : "false"}
       onCancel={(e) => {
         e.preventDefault();
         const armed = dialogRef?.querySelector("[data-confirm-armed='true']");
@@ -228,14 +245,11 @@ function OpenSheetDialog(props: Omit<SheetProps, "open">) {
           props.onClose();
         }
       }}
-      style={{
-        transform: dragY() > 0 ? `translateY(${dragY()}px)` : undefined,
-        transition:
-          dragging() || reducedMotion() ? "none" : "transform 0.22s ease, max-height 0.22s ease",
-      }}
       class={`fixed inset-0 mt-auto mb-0 w-full max-w-none overflow-hidden rounded-t-[24px] rounded-b-none border border-b-0 border-border-strong bg-surface-sheet p-0 text-text shadow-2xl backdrop:bg-black/55 backdrop:backdrop-blur-xs open:flex open:flex-col sm:m-auto sm:max-h-[90dvh] sm:w-[calc(100%-1.5rem)] sm:rounded-[22px] sm:border-b ${
-        expanded() ? "h-[95dvh] max-h-[95dvh] sm:h-auto" : "max-h-[82dvh]"
-      } ${props.maxWidthClass ?? "sm:max-w-lg"}`}
+        dragging() || reducedMotion() ? "transition-none" : "pd-sheet-motion"
+      } ${expanded() ? "h-[95dvh] max-h-[95dvh] sm:h-auto" : "max-h-[82dvh]"} ${
+        props.maxWidthClass ?? "sm:max-w-lg"
+      }`}
     >
       <button
         ref={grabHandleRef}
@@ -283,19 +297,15 @@ function OpenSheetDialog(props: Omit<SheetProps, "open">) {
       <div
         ref={bodyRef}
         onTouchStart={(e) => beginSwipe(e, true)}
-        class="flex-1 overflow-y-auto overscroll-contain px-5 py-4"
-        style={{
-          "padding-bottom": props.footer ? "1rem" : "max(1.25rem, var(--safe-bottom))",
-        }}
+        class={`flex-1 overflow-y-auto overscroll-contain px-5 pt-4 ${
+          props.footer ? "pb-4" : "pb-[max(1.25rem,var(--safe-bottom))]"
+        }`}
       >
         {props.children}
       </div>
 
       <Show when={props.footer}>
-        <div
-          class="flex items-center justify-end gap-2 border-t border-border bg-surface px-5 py-3"
-          style={{ "padding-bottom": "max(0.75rem, var(--safe-bottom))" }}
-        >
+        <div class="flex items-center justify-end gap-2 border-t border-border bg-surface px-5 pt-3 pb-[max(0.75rem,var(--safe-bottom))]">
           {props.footer}
         </div>
       </Show>

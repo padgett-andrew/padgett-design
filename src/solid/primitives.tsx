@@ -1,5 +1,13 @@
 import type { JSX } from "@solidjs/web";
-import { For, omit, Show, type ParentProps } from "solid-js";
+import {
+  createContext,
+  createUniqueId,
+  For,
+  omit,
+  Show,
+  useContext,
+  type ParentProps,
+} from "solid-js";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 export type ButtonSize = "sm" | "md" | "lg";
@@ -23,9 +31,9 @@ const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
 };
 
 const BUTTON_SIZES: Record<ButtonSize, string> = {
-  sm: "min-h-[44px] sm:min-h-[34px] px-3 py-2 sm:px-2.5 sm:py-1.5 text-xs rounded-lg gap-1.5",
-  md: "min-h-[44px] sm:min-h-[38px] px-3.5 py-2 text-sm rounded-xl gap-2",
-  lg: "min-h-[44px] px-4 py-2.5 text-sm rounded-xl gap-2",
+  sm: "min-h-[44px] sm:min-h-[34px] px-3 py-2 sm:px-2.5 sm:py-1.5 text-xs rounded-[var(--pd-radius-sm)] gap-1.5",
+  md: "min-h-[44px] sm:min-h-[40px] px-3.5 py-2 text-sm rounded-[var(--pd-radius-sm)] gap-2",
+  lg: "min-h-[44px] px-4 py-2.5 text-sm rounded-[var(--pd-radius-sm)] gap-2",
 };
 
 export function Button(props: ButtonProps) {
@@ -129,10 +137,8 @@ export function Card(props: CardProps) {
       const hover = props.interactive ? "cursor-pointer tonal-panel-interactive" : "";
       return `tonal-panel ${pad} ${hover}`;
     }
-    const hover = props.interactive
-      ? "cursor-pointer transition hover:border-border-strong hover:-translate-y-0.5 hover:bg-surface-elevated/70 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-      : "";
-    return `rounded-[20px] border border-border bg-surface ${pad} ${hover}`;
+    const hover = props.interactive ? "cursor-pointer surface-card-interactive" : "";
+    return `surface-card ${pad} ${hover}`;
   };
 
   return (
@@ -192,51 +198,99 @@ export function SegmentedControl<T extends string>(props: {
 }
 
 const BASE_FIELD_CLASS =
-  "min-h-[44px] sm:min-h-[38px] w-full rounded-xl border border-border bg-surface-elevated px-3 py-2 text-base text-text placeholder:text-muted outline-none transition focus:border-accent/60 focus:ring-2 focus:ring-accent/20 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm";
+  "min-h-[44px] sm:min-h-[38px] w-full rounded-[var(--pd-radius-sm)] border border-border bg-surface-elevated px-3 py-2 text-base text-text placeholder:text-muted outline-none transition focus:border-accent/60 focus:ring-2 focus:ring-accent/20 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm";
+
+interface FieldContextValue {
+  id: () => string;
+  describedBy: () => string | undefined;
+  hasError: () => boolean;
+}
+
+const FieldContext = createContext<FieldContextValue>();
 
 export function Field(props: {
   label?: string;
+  for?: string;
+  htmlFor?: string;
   hint?: string;
   error?: string;
   children: JSX.Element;
   class?: string;
 }) {
+  const autoId = createUniqueId();
+  const controlId = () => props.for ?? props.htmlFor ?? autoId;
+  const hintId = () => (props.hint && !props.error ? `${controlId()}-hint` : undefined);
+  const errorId = () => (props.error ? `${controlId()}-error` : undefined);
+  const describedBy = () => errorId() ?? hintId();
+  const hasError = () => Boolean(props.error);
+
   return (
-    <div class={`flex flex-col gap-1.5 ${props.class ?? ""}`}>
-      <Show when={props.label}>
-        <label class="text-xs font-medium tracking-wide text-text-secondary">{props.label}</label>
-      </Show>
-      {props.children}
-      <Show when={props.hint && !props.error}>
-        <p class="text-xs text-muted">{props.hint}</p>
-      </Show>
-      <Show when={props.error}>
-        <p class="text-xs text-rose">{props.error}</p>
-      </Show>
-    </div>
+    <FieldContext value={{ id: controlId, describedBy, hasError }}>
+      <div class={`flex flex-col gap-1.5 ${props.class ?? ""}`}>
+        <Show when={props.label}>
+          <label for={controlId()} class="text-xs font-medium tracking-wide text-text-secondary">
+            {props.label}
+          </label>
+        </Show>
+        {props.children}
+        <Show when={props.hint && !props.error}>
+          <p id={hintId()} class="text-xs text-muted">
+            {props.hint}
+          </p>
+        </Show>
+        <Show when={props.error}>
+          <p id={errorId()} role="alert" class="text-xs text-rose">
+            {props.error}
+          </p>
+        </Show>
+      </div>
+    </FieldContext>
   );
 }
 
 export function Input(props: JSX.InputHTMLAttributes<HTMLInputElement>) {
-  const rest = omit(props, "class");
-  return <input class={`${BASE_FIELD_CLASS} ${props.class ?? ""}`} {...rest} />;
+  const field = useContext(FieldContext);
+  const rest = omit(props, "class", "id", "aria-describedby", "aria-invalid");
+  return (
+    <input
+      id={props.id ?? field?.id()}
+      aria-describedby={props["aria-describedby"] ?? field?.describedBy()}
+      aria-invalid={props["aria-invalid"] ?? (field?.hasError() ? "true" : undefined)}
+      class={`${BASE_FIELD_CLASS} ${props.class ?? ""}`}
+      {...rest}
+    />
+  );
 }
 
 export function Select(
   props: JSX.SelectHTMLAttributes<HTMLSelectElement> & { children?: JSX.Element }
 ) {
-  const rest = omit(props, "class", "children");
+  const field = useContext(FieldContext);
+  const rest = omit(props, "class", "children", "id", "aria-describedby", "aria-invalid");
   return (
-    <select class={`${BASE_FIELD_CLASS} cursor-pointer ${props.class ?? ""}`} {...rest}>
+    <select
+      id={props.id ?? field?.id()}
+      aria-describedby={props["aria-describedby"] ?? field?.describedBy()}
+      aria-invalid={props["aria-invalid"] ?? (field?.hasError() ? "true" : undefined)}
+      class={`${BASE_FIELD_CLASS} cursor-pointer ${props.class ?? ""}`}
+      {...rest}
+    >
       {props.children}
     </select>
   );
 }
 
 export function Textarea(props: JSX.TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  const rest = omit(props, "class");
+  const field = useContext(FieldContext);
+  const rest = omit(props, "class", "id", "aria-describedby", "aria-invalid");
   return (
-    <textarea class={`${BASE_FIELD_CLASS} min-h-[88px] resize-y ${props.class ?? ""}`} {...rest} />
+    <textarea
+      id={props.id ?? field?.id()}
+      aria-describedby={props["aria-describedby"] ?? field?.describedBy()}
+      aria-invalid={props["aria-invalid"] ?? (field?.hasError() ? "true" : undefined)}
+      class={`${BASE_FIELD_CLASS} min-h-[88px] resize-y ${props.class ?? ""}`}
+      {...rest}
+    />
   );
 }
 
@@ -245,38 +299,77 @@ export function ProgressBar(props: {
   tone?: "accent" | "amber" | "rose" | "blue" | "violet" | "sage" | "teal" | "terracotta" | "cerulean";
   bandRange?: [number, number];
   class?: string;
+  "aria-label"?: string;
 }) {
   const fill = () => {
     const t = props.tone ?? "accent";
-    if (t === "rose") return "bg-rose";
-    if (t === "amber") return "bg-amber";
-    if (t === "blue") return "bg-blue";
-    if (t === "violet") return "bg-violet";
-    if (t === "sage") return "bg-sage";
-    if (t === "teal") return "bg-teal";
-    if (t === "terracotta") return "bg-terracotta";
-    if (t === "cerulean") return "bg-cerulean";
-    return "bg-accent";
+    if (t === "rose") return "fill-rose";
+    if (t === "amber") return "fill-amber";
+    if (t === "blue") return "fill-blue";
+    if (t === "violet") return "fill-violet";
+    if (t === "sage") return "fill-sage";
+    if (t === "teal") return "fill-teal";
+    if (t === "terracotta") return "fill-terracotta";
+    if (t === "cerulean") return "fill-cerulean";
+    return "fill-accent";
   };
   const clamped = () => Math.max(0, Math.min(100, props.pct));
   return (
-    <div class={`relative h-1.5 w-full overflow-hidden rounded-full bg-track ${props.class ?? ""}`}>
-      <Show when={props.bandRange}>
-        {(range) => (
-          <div
-            aria-hidden="true"
-            class="pointer-events-none absolute top-0 bottom-0 border-x border-text/20 bg-text/[0.06]"
-            style={{
-              left: `${Math.max(0, Math.min(100, range()[0]))}%`,
-              width: `${Math.max(0, Math.min(100, range()[1] - range()[0]))}%`,
-            }}
-          />
-        )}
-      </Show>
-      <div
-        class={`h-full rounded-full transition-all duration-300 motion-reduce:transition-none ${fill()}`}
-        style={{ width: `${clamped()}%` }}
-      />
+    <div
+      role="progressbar"
+      aria-label={props["aria-label"]}
+      aria-valuenow={Math.round(clamped())}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      class={`relative h-1.5 w-full overflow-hidden rounded-full bg-track ${props.class ?? ""}`}
+    >
+      <svg
+        viewBox="0 0 100 6"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+        class="block h-full w-full"
+      >
+        <Show when={props.bandRange}>
+          {(range) => {
+            const start = () => Math.max(0, Math.min(100, range()[0]));
+            const end = () => Math.max(start(), Math.min(100, range()[1]));
+            return (
+              <g>
+                <rect
+                  x={start()}
+                  y="0"
+                  width={end() - start()}
+                  height="6"
+                  class="fill-text/[0.08]"
+                />
+                <line
+                  x1={start()}
+                  y1="0"
+                  x2={start()}
+                  y2="6"
+                  stroke-width="0.5"
+                  class="stroke-text/20"
+                />
+                <line
+                  x1={end()}
+                  y1="0"
+                  x2={end()}
+                  y2="6"
+                  stroke-width="0.5"
+                  class="stroke-text/20"
+                />
+              </g>
+            );
+          }}
+        </Show>
+        <rect
+          x="0"
+          y="0"
+          width={clamped()}
+          height="6"
+          class={`transition-all duration-300 motion-reduce:transition-none ${fill()}`}
+        />
+      </svg>
     </div>
   );
 }

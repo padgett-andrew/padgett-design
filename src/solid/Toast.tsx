@@ -25,7 +25,7 @@ export interface ToastContextValue {
 const DEFAULT_DURATION_MS = 4000;
 const DEFAULT_MAX_TOASTS = 4;
 
-const ToastContext = createContext<ToastContextValue>();
+const ToastContext = createContext<ToastContextValue | null>(null);
 
 export function ToastProvider(props: ParentProps<{ durationMs?: number; maxToasts?: number }>) {
   const [toasts, setToasts] = createSignal<ToastItem[]>([]);

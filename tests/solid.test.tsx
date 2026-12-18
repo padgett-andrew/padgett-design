@@ -178,6 +178,29 @@ describe("@apadgett/design/solid components", () => {
     expect(customInput.id).toBe("custom-input-id");
   });
 
+  it("renders standalone Input, Select, and Textarea outside Field without throwing", () => {
+    const { getByPlaceholderText, getByLabelText } = render(() => (
+      <div>
+        <Input placeholder="Search foods" />
+        <Select aria-label="Standalone unit">
+          <option value="g">Grams</option>
+        </Select>
+        <Textarea placeholder="Standalone notes" />
+      </div>
+    ));
+
+    const input = getByPlaceholderText("Search foods") as HTMLInputElement;
+    expect(input.getAttribute("id")).toBeNull();
+    expect(input.getAttribute("aria-describedby")).toBeNull();
+    expect(input.getAttribute("aria-invalid")).toBeNull();
+
+    const select = getByLabelText("Standalone unit") as HTMLSelectElement;
+    expect(select.tagName).toBe("SELECT");
+
+    const textarea = getByPlaceholderText("Standalone notes") as HTMLTextAreaElement;
+    expect(textarea.tagName).toBe("TEXTAREA");
+  });
+
   it("renders ProgressBar with ARIA progressbar semantics and zero inline style attributes", () => {
     const { getByRole, container } = render(() => (
       <ProgressBar pct={72} tone="sage" bandRange={[60, 85]} aria-label="Savings progress" />

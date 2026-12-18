@@ -1,6 +1,6 @@
 {
   "name": "@apadgett/design",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "description": "Warm Midnight Sanctuary & Warm Alabaster Linen design system — tokens, Tailwind v4 bridge, self-hosted fonts, CSP-safe theme init, chart ergonomics, and SolidJS 2 UI kit.",
   "type": "module",
   "license": "MIT",

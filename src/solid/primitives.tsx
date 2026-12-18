@@ -206,7 +206,7 @@ interface FieldContextValue {
   hasError: () => boolean;
 }
 
-const FieldContext = createContext<FieldContextValue>();
+const FieldContext = createContext<FieldContextValue | null>(null);
 
 export function Field(props: {
   label?: string;

@@ -19,7 +19,7 @@ export interface ThemeContextValue {
   toggle: () => void;
 }
 
-const ThemeContext = createContext<ThemeContextValue>();
+const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 function normalizePref(raw: string | null | undefined, fallback: ThemePreference): ThemePreference {
   if (raw === "light" || raw === "dark" || raw === "system") return raw;

@@ -69,8 +69,16 @@
     }
   }
 
+  .safe-pt {
+    padding-top: var(--safe-top, env(safe-area-inset-top, 0px));
+  }
+
   .safe-pb {
     padding-bottom: calc(1.5rem + var(--safe-bottom));
+  }
+
+  .safe-pb-bare {
+    padding-bottom: var(--safe-bottom, env(safe-area-inset-bottom, 0px));
   }
 
   .sanctuary-card {
@@ -144,61 +152,51 @@
 
   .pill-accent {
     background: var(--pd-color-accent-soft);
-    border-color: transparent;
     color: var(--pd-color-accent-bright);
   }
 
   .pill-sage {
     background: var(--pd-color-sage-soft);
-    border-color: transparent;
     color: var(--pd-color-sage-bright);
   }
 
   .pill-plum {
     background: var(--pd-color-plum-soft);
-    border-color: transparent;
     color: var(--pd-color-plum-bright);
   }
 
   .pill-blue {
     background: var(--pd-color-blue-soft);
-    border-color: transparent;
     color: var(--pd-color-blue-bright);
   }
 
   .pill-teal {
     background: var(--pd-color-teal-soft);
-    border-color: transparent;
     color: var(--pd-color-teal-bright);
   }
 
   .pill-amber {
     background: var(--pd-color-amber-soft);
-    border-color: transparent;
     color: var(--pd-color-amber-bright);
   }
 
   .pill-rose {
     background: var(--pd-color-rose-soft);
-    border-color: transparent;
     color: var(--pd-color-rose-bright);
   }
 
   .pill-violet {
     background: var(--pd-color-violet-soft);
-    border-color: transparent;
     color: var(--pd-color-violet-bright);
   }
 
   .pill-terracotta {
     background: var(--pd-color-terracotta-soft);
-    border-color: transparent;
     color: var(--pd-color-terracotta-bright);
   }
 
   .pill-cerulean {
     background: var(--pd-color-cerulean-soft);
-    border-color: transparent;
     color: var(--pd-color-cerulean-bright);
   }
 
@@ -374,13 +372,13 @@
 @media print {
   .no-print,
   .ambient-glow {
-    display: none !important;
+    display: none;
   }
 
   html,
   body {
-    background: #ffffff !important;
-    color: #111111 !important;
+    background: #ffffff;
+    color: #111111;
   }
 
   .hero-card,
@@ -389,9 +387,9 @@
   .tonal-tile,
   .reflection-card,
   .chart-card {
-    background: #ffffff !important;
-    border: 1px solid #d4d4d8 !important;
-    box-shadow: none !important;
+    background: #ffffff;
+    border: 1px solid #d4d4d8;
+    box-shadow: none;
     break-inside: avoid;
   }
 }

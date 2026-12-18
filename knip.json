@@ -1,0 +1,8 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": ["preview/main.tsx", "scripts/*.mjs"],
+  "ignoreDependencies": [
+    "@fontsource-variable/newsreader",
+    "@fontsource-variable/plus-jakarta-sans"
+  ]
+}

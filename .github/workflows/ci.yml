@@ -13,9 +13,7 @@ permissions:
 jobs:
   verify:
     name: Verify
-    uses: padgett-andrew/workflows/.github/workflows/cf-verify.yml@v1
+    uses: padgett-andrew/workflows/.github/workflows/cf-verify.yml@v2
     with:
-      size-check-command: ""
-      build-command: npm run preview:build
-      dry-run-command: ""
+      verify-command: "npm run verify"
       timeout-minutes: 10

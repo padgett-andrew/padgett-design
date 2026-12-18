@@ -1,18 +1,28 @@
 # Repository Engineering Standards (`AGENTS.md`)
 
-This repository publishes **`@apadgett/design`** — the shared Warm Midnight Sanctuary / Warm Alabaster Linen design system consumed by `apadgett-com`, `personal-finance`, `weather`, `macros`, and `padgett-home`.
+**Stack:** `@apadgett/design` (CSS tokens, Tailwind v4 bridge, self-hosted fonts, SolidJS 2 UI/chart kit, and Vitest compliance suite) · Governance via [`@apadgett/standards`](https://github.com/padgett-andrew/workflows) (`v2`).
 
-## 1. Canonical Design & Engineering Rules
-- **Canonical Visual Spec:** Follow `DESIGN.md` for all token, typography, accent, motion, mobile ergonomics, and chart standards.
-- **SolidJS 2.0 Compatibility:** Never destructure component props; use two-argument `createEffect(compute, apply)`; avoid Node-only imports in exported `src/` modules so consumers remain Cloudflare Workers compatible.
-- **CSP-Safe Theme Init:** `src/theme-init.js` is copied into static consumers (`public/theme-init.js`). Keep it zero-dependency, strict-CSP safe, and synced via `npm run bump:consumers` when tagging a release.
-- **File Size Hygiene:** Keep `src/**/*.{ts,tsx,css}` modules concise and single-responsibility (`<= 400` lines target, `<= 500` lines ceiling).
+## 1. Non-Negotiable Invariants
+- **Visual Spec & Token Parity:** Follow `DESIGN.md` for all token, typography, accent, motion, mobile, and chart decisions. Keep `src/css/tokens.css`, `src/css/accents.css`, `src/tokens.ts`, `tokens.json`, and `design-manifest.json` 100% synced (`npm run build:tokens`).
+- **SolidJS 2.0 Compatibility:** Never destructure component props; use 2-arg `createEffect(compute, apply)`; pass `eslint-plugin-solid` v2 (`npm run lint:solid`).
+- **Workers & Browser Safety:** Keep runtime exports (`src/tokens.ts`, `src/charts.ts`, `src/solid/`) free of Node-only imports; keep Node/Vitest compliance utilities isolated under `src/testing/`.
+- **CSP-Safe Theme Init:** `src/theme-init.js` and `createThemeInitScript()` must remain zero-dependency and strict-CSP safe without `'unsafe-inline'`.
+- **File & Function Budgets:** Keep hand-written modules `<= 400` lines target / `<= 500` lines ceiling (`padgett-check --all`) and Biome complexity `<= 20`.
 
-## 2. Verification & Releases
-Run all checks before committing or tagging a release (Node 24 per `.node-version`):
-1. `npm run lint` (`biome lint --diagnostic-level=error`)
-2. `npm run typecheck` (`tsc --noEmit`)
-3. `npm test` (`vitest run`)
-4. `npm run preview:build` (`vite build`)
+## 2. Single Canonical Verification Entrypoint
+Run and pass before committing or tagging a release (Node 24 per `.node-version`, identical to `.github/workflows/ci.yml`):
 
-Or run all four via `npm run check`. After tagging a new version (`vX.Y.Z`), propagate it to downstream repos with `npm run bump:consumers`.
+```bash
+npm run verify
+```
+
+Fast inner-loop check while iterating:
+
+```bash
+npm run verify:fast
+```
+
+## 3. On-Demand References
+- Architecture & export map: `ARCHITECTURE.md`
+- Canonical visual & copy spec: `DESIGN.md`
+- Release & consumer rollout procedure: `.agents/skills/release-and-bump/SKILL.md`

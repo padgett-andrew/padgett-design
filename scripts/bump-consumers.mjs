@@ -78,7 +78,13 @@ function parseArgs(argv) {
     } else if (arg === "--skip-checks") {
       skipChecks = true;
     } else if (arg.startsWith("--only=")) {
-      only = new Set(arg.slice("--only=".length).split(",").map((s) => s.trim()).filter(Boolean));
+      only = new Set(
+        arg
+          .slice("--only=".length)
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean)
+      );
     } else if (arg.startsWith("--workspace-root=")) {
       workspaceRoot = path.resolve(arg.slice("--workspace-root=".length));
     } else if (!arg.startsWith("-") && !tag) {
@@ -118,6 +124,60 @@ function run(cmd, cwd, dryRun) {
   execSync(cmd, { cwd, stdio: "inherit" });
 }
 
+function bumpConsumer(consumer, { workspaceRoot, targetSpec, installCmd, dryRun, skipChecks }) {
+  const dir = path.join(workspaceRoot, consumer.relDir);
+  const pkgPath = path.join(dir, "package.json");
+  if (!fs.existsSync(pkgPath)) {
+    console.warn(`! Skipping ${consumer.name}: ${pkgPath} not found`);
+    return;
+  }
+
+  const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
+  const currentSpec = pkg[consumer.depField]?.["@apadgett/design"];
+
+  console.log(`=== ${consumer.name} (${consumer.relDir}) ===`);
+  console.log(
+    `  ${consumer.depField}["@apadgett/design"]: ${currentSpec ?? "(missing)"} -> ${targetSpec}`
+  );
+
+  if (!dryRun) {
+    pkg[consumer.depField] = pkg[consumer.depField] ?? {};
+    pkg[consumer.depField]["@apadgett/design"] = targetSpec;
+    fs.writeFileSync(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`, "utf8");
+  }
+
+  run(installCmd, dir, dryRun);
+
+  if (consumer.syncThemeInit) {
+    const srcThemeInit = path.join(
+      dir,
+      "node_modules",
+      "@apadgett",
+      "design",
+      "src",
+      "theme-init.js"
+    );
+    const destThemeInit = path.join(dir, consumer.syncThemeInit);
+    console.log(`  sync ${consumer.syncThemeInit} <- @apadgett/design/src/theme-init.js`);
+    if (!dryRun) {
+      fs.copyFileSync(srcThemeInit, destThemeInit);
+    }
+  }
+
+  if (consumer.postInstallCmd) {
+    run(consumer.postInstallCmd, dir, dryRun);
+  }
+
+  if (!skipChecks) {
+    const verifyCmd = pkg.scripts?.verify ? "npm run verify" : consumer.checkCmd;
+    if (verifyCmd) {
+      run(verifyCmd, dir, dryRun);
+    }
+  }
+
+  console.log("");
+}
+
 function main() {
   const { tag, dryRun, skipChecks, only, workspaceRoot } = parseArgs(process.argv.slice(2));
   const targetSpec = `github:${REPO_SLUG}#${tag}`;
@@ -132,46 +192,7 @@ function main() {
   console.log(`Workspace root: ${workspaceRoot}\n`);
 
   for (const consumer of selected) {
-    const dir = path.join(workspaceRoot, consumer.relDir);
-    const pkgPath = path.join(dir, "package.json");
-    if (!fs.existsSync(pkgPath)) {
-      console.warn(`! Skipping ${consumer.name}: ${pkgPath} not found`);
-      continue;
-    }
-
-    const raw = fs.readFileSync(pkgPath, "utf8");
-    const pkg = JSON.parse(raw);
-    const currentSpec = pkg[consumer.depField]?.["@apadgett/design"];
-
-    console.log(`=== ${consumer.name} (${consumer.relDir}) ===`);
-    console.log(`  ${consumer.depField}["@apadgett/design"]: ${currentSpec ?? "(missing)"} -> ${targetSpec}`);
-
-    if (!dryRun) {
-      pkg[consumer.depField] = pkg[consumer.depField] ?? {};
-      pkg[consumer.depField]["@apadgett/design"] = targetSpec;
-      fs.writeFileSync(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`, "utf8");
-    }
-
-    run(installCmd, dir, dryRun);
-
-    if (consumer.syncThemeInit) {
-      const srcThemeInit = path.join(dir, "node_modules", "@apadgett", "design", "src", "theme-init.js");
-      const destThemeInit = path.join(dir, consumer.syncThemeInit);
-      console.log(`  sync ${consumer.syncThemeInit} <- @apadgett/design/src/theme-init.js`);
-      if (!dryRun) {
-        fs.copyFileSync(srcThemeInit, destThemeInit);
-      }
-    }
-
-    if (consumer.postInstallCmd) {
-      run(consumer.postInstallCmd, dir, dryRun);
-    }
-
-    if (!skipChecks && consumer.checkCmd) {
-      run(consumer.checkCmd, dir, dryRun);
-    }
-
-    console.log("");
+    bumpConsumer(consumer, { workspaceRoot, targetSpec, installCmd, dryRun, skipChecks });
   }
 
   console.log(

@@ -1,0 +1,15 @@
+{
+  "sizes": {
+    "roots": ["src", "scripts", "preview"],
+    "extensions": [".ts", ".tsx", ".js", ".mjs", ".cjs", ".css"],
+    "targetLimit": 400,
+    "hardLimit": 500
+  },
+  "hygiene": {
+    "nodeVersionFile": ".node-version"
+  },
+  "docs": {
+    "files": ["AGENTS.md", "ARCHITECTURE.md"],
+    "skillDirs": [".agents/skills"]
+  }
+}

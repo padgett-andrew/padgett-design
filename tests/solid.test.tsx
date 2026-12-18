@@ -70,7 +70,11 @@ describe("@apadgett/design/solid components", () => {
       </>
     ));
     expect(getByText("Weather")).toBeTruthy();
-    fireEvent.click(getByRole("button", { name: /Second/ }));
+    const secondBtn = getByRole("button", { name: /Second/ });
+    expect(secondBtn.className).toContain("min-h-[44px]");
+    expect(secondBtn.className).toContain("min-w-[44px]");
+    expect(secondBtn.className).toContain("sm:min-w-0");
+    fireEvent.click(secondBtn);
     flush();
     expect(val()).toBe("b");
   });
@@ -262,20 +266,29 @@ describe("@apadgett/design/solid components", () => {
     expect(statusEl.querySelectorAll(".skeleton.skeleton-text").length).toBe(2);
   });
 
-  it("renders default Card with surface-card and tonal Card, EmptyState, and PageSkeleton without wireframe borders", () => {
+  it("defaults Card to borderless tonal-panel while supporting tonal={false}, variant='bordered', EmptyState, and PageSkeleton", () => {
     const { getByText, container } = render(() => (
       <>
-        <Card>Surface Panel</Card>
-        <Card tonal>Clean Panel</Card>
+        <Card>Default Tonal Panel</Card>
+        <Card tonal>Explicit Tonal Panel</Card>
+        <Card tonal={false} interactive>
+          Bordered Flag Panel
+        </Card>
+        <Card variant="bordered">Bordered Variant Panel</Card>
         <EmptyState title="No data yet" description="Nothing to show" />
         <PageSkeleton rows={2} />
       </>
     ));
-    const surfaceCard = getByText("Surface Panel");
-    expect(surfaceCard.className).toContain("surface-card");
-    const tonalCard = getByText("Clean Panel");
-    expect(tonalCard.className).toContain("tonal-panel");
-    expect(tonalCard.className).not.toContain("border-border");
+    const defaultCard = getByText("Default Tonal Panel");
+    expect(defaultCard.className).toContain("tonal-panel");
+    expect(defaultCard.className).not.toContain("surface-card");
+    const explicitTonalCard = getByText("Explicit Tonal Panel");
+    expect(explicitTonalCard.className).toContain("tonal-panel");
+    const borderedFlagCard = getByText("Bordered Flag Panel");
+    expect(borderedFlagCard.className).toContain("surface-card");
+    expect(borderedFlagCard.className).toContain("surface-card-interactive");
+    const borderedVariantCard = getByText("Bordered Variant Panel");
+    expect(borderedVariantCard.className).toContain("surface-card");
     expect(container.innerHTML).not.toContain("border-dashed");
     expect(container.innerHTML).not.toContain("border-border");
     expect(container.querySelectorAll(".skeleton").length).toBe(3);
@@ -344,10 +357,7 @@ describe("@apadgett/design/solid components", () => {
   });
 
   it("handles undefined and partial window.matchMedia stubs safely in Sheet and ThemeProvider", () => {
-    const stubs: Array<() => unknown> = [
-      () => undefined,
-      () => ({ matches: false }),
-    ];
+    const stubs: Array<() => unknown> = [() => undefined, () => ({ matches: false })];
 
     for (const stub of stubs) {
       Object.defineProperty(window, "matchMedia", {

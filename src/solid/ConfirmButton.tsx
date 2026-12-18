@@ -114,7 +114,7 @@ export function ConfirmButton(props: ConfirmButtonProps) {
           disabled={props.disabled || isBusy()}
           aria-label={props.ariaLabel}
           title={props.title}
-          class={`min-h-[44px] min-w-[44px] sm:min-h-[36px] sm:min-w-[36px] ${props.class ?? ""}`}
+          class={["min-h-[44px] min-w-[44px] sm:min-h-[36px] sm:min-w-[36px]", props.class]}
           onClick={(e) => {
             if (props.stopPropagation) e.stopPropagation();
             if (props.disabled || isBusy()) return;
@@ -128,10 +128,17 @@ export function ConfirmButton(props: ConfirmButtonProps) {
     >
       <div
         ref={containerRef}
+        role="group"
+        aria-label={props.ariaLabel ?? "Confirm action"}
         data-confirm-armed="true"
         class="inline-flex shrink-0 items-center gap-1.5"
         onClick={(e) => {
           if (props.stopPropagation) e.stopPropagation();
+        }}
+        onKeyDown={(e) => {
+          if (props.stopPropagation && (e.key === "Enter" || e.key === " ")) {
+            e.stopPropagation();
+          }
         }}
       >
         <Button

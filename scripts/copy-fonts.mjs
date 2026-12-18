@@ -60,7 +60,9 @@ for (const asset of FONT_ASSETS) {
   fs.copyFileSync(srcPath, destPath);
   const { size } = fs.statSync(destPath);
   if (size < 8192) {
-    throw new Error(`Font subset ${asset.dest} is smaller than 8 KB (${size} B), risking data-URL inlining.`);
+    throw new Error(
+      `Font subset ${asset.dest} is smaller than 8 KB (${size} B), risking data-URL inlining.`
+    );
   }
   console.log(`Copied ${asset.dest} (${(size / 1024).toFixed(1)} KB)`);
 }

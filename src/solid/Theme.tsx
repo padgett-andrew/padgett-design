@@ -1,12 +1,13 @@
 import {
+  type Accessor,
   createContext,
   createEffect,
   createMemo,
   createSignal,
-  useContext,
-  type Accessor,
   type ParentProps,
+  useContext,
 } from "solid-js";
+import { THEME_META_COLORS } from "../tokens";
 import { SegmentedControl } from "./primitives";
 
 export type ThemePreference = "dark" | "light" | "system";
@@ -46,7 +47,10 @@ function applyThemeToDom(resolved: ResolvedTheme, pref: ThemePreference): void {
 
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) {
-    metaTheme.setAttribute("content", resolved === "light" ? "#f6f4ef" : "#0d1016");
+    metaTheme.setAttribute(
+      "content",
+      resolved === "light" ? THEME_META_COLORS.light : THEME_META_COLORS.dark
+    );
   }
 }
 
@@ -158,9 +162,10 @@ export function ThemeToggleButton(props: { class?: string }) {
       onClick={toggle}
       aria-label={resolved() === "dark" ? "Switch to light mode" : "Switch to dark mode"}
       title={resolved() === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-      class={`inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border border-border-strong bg-surface-elevated text-text-secondary transition hover:bg-surface-hover hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 sm:h-10 sm:w-10 ${
-        props.class ?? ""
-      }`}
+      class={[
+        "inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border border-border-strong bg-surface-elevated text-text-secondary transition hover:bg-surface-hover hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 sm:h-10 sm:w-10",
+        props.class,
+      ]}
     >
       {resolved() === "dark" ? (
         <svg

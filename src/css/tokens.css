@@ -116,10 +116,12 @@ html.dark {
   --pd-glow-secondary: rgba(88, 164, 132, 0.05);
 
   /* Typography */
-  --pd-font-display: "Newsreader Variable", "New York", "Iowan Old Style", "Palatino Linotype",
-    Georgia, ui-serif, serif;
-  --pd-font-sans: "Plus Jakarta Sans Variable", -apple-system, BlinkMacSystemFont, "SF Pro Text",
-    system-ui, sans-serif;
+  --pd-font-display:
+    "Newsreader Variable", "New York", "Iowan Old Style", "Palatino Linotype", Georgia, ui-serif,
+    serif;
+  --pd-font-sans:
+    "Plus Jakarta Sans Variable", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui,
+    sans-serif;
   --pd-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Border Radii */

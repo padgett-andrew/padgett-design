@@ -44,12 +44,7 @@ export function createIdleSwipeState(): SheetSwipeState {
   };
 }
 
-export function startSwipe(
-  x: number,
-  y: number,
-  time: number,
-  fromBody: boolean
-): SheetSwipeState {
+export function startSwipe(x: number, y: number, time: number, fromBody: boolean): SheetSwipeState {
   return {
     active: true,
     axis: "undecided",
@@ -197,7 +192,9 @@ export function endSwipe(
 
   const lastSample = state.samples.length > 0 ? state.samples[state.samples.length - 1] : undefined;
   const isStaleRelease =
-    endTime !== undefined && lastSample !== undefined && endTime - lastSample.time > VELOCITY_WINDOW_MS;
+    endTime !== undefined &&
+    lastSample !== undefined &&
+    endTime - lastSample.time > VELOCITY_WINDOW_MS;
   const velocity = isStaleRelease ? 0 : computeInstantVelocity(state.samples);
 
   if (
@@ -244,7 +241,7 @@ export function isInteractiveTouchTarget(
         ? target.parentElement
         : null;
   if (!el) return false;
-  if (grabHandleEl && grabHandleEl.contains(el)) {
+  if (grabHandleEl?.contains(el)) {
     return false;
   }
   return Boolean(el.closest("button, a, input, select, textarea"));

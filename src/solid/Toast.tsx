@@ -3,8 +3,8 @@ import {
   createSignal,
   For,
   onCleanup,
-  useContext,
   type ParentProps,
+  useContext,
 } from "solid-js";
 
 export type ToastVariant = "default" | "info" | "success" | "error";
@@ -150,7 +150,10 @@ export function ToastProvider(props: ParentProps<{ durationMs?: number; maxToast
                     }
                   }}
                   aria-label={`Dismiss notification: ${toast.message}`}
-                  class={`flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border px-4 py-2.5 text-left text-xs font-semibold shadow-xl backdrop-blur-md transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 animate-fade-slide-in ${tone()}`}
+                  class={[
+                    "flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border px-4 py-2.5 text-left text-xs font-semibold shadow-xl backdrop-blur-md transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 animate-fade-slide-in",
+                    tone(),
+                  ]}
                 >
                   <span class="min-w-0 flex-1 leading-snug">{toast.message}</span>
                   <svg

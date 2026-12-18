@@ -1,7 +1,7 @@
 {
   "name": "@apadgett/design",
-  "version": "1.4.2",
-  "description": "Warm Midnight Sanctuary & Warm Alabaster Linen design system — tokens, Tailwind v4 bridge, self-hosted fonts, CSP-safe theme init, chart ergonomics, and SolidJS 2 UI kit.",
+  "version": "1.5.0",
+  "description": "Warm Midnight Sanctuary & Warm Alabaster Linen design system — tokens, Tailwind v4 bridge, self-hosted fonts, CSP-safe theme init, chart ergonomics, SolidJS 2 UI kit, and executable compliance tests.",
   "type": "module",
   "license": "MIT",
   "repository": {
@@ -10,15 +10,23 @@
   },
   "files": [
     "src/charts.ts",
+    "src/tokens.ts",
     "src/css",
     "src/solid",
+    "src/testing",
     "src/theme-init.js",
+    "tokens.json",
+    "design-manifest.json",
     "fonts",
     "DESIGN.md",
     "README.md"
   ],
   "exports": {
     "./charts": "./src/charts.ts",
+    "./tokens": "./src/tokens.ts",
+    "./tokens.json": "./tokens.json",
+    "./manifest": "./design-manifest.json",
+    "./testing": "./src/testing/index.ts",
     "./tokens.css": "./src/css/tokens.css",
     "./accents.css": "./src/css/accents.css",
     "./base.css": "./src/css/base.css",
@@ -44,21 +52,28 @@
   ],
   "scripts": {
     "build:fonts": "node scripts/copy-fonts.mjs",
+    "build:tokens": "node scripts/generate-tokens.mjs",
     "bump:consumers": "node scripts/bump-consumers.mjs",
     "dev": "vite",
     "preview:build": "vite build",
     "typecheck": "tsc --noEmit",
-    "lint": "biome lint --diagnostic-level=error",
-    "lint:fix": "biome lint --write",
+    "lint": "biome check",
+    "lint:fix": "biome check --write",
+    "lint:solid": "eslint",
     "format": "biome format --write",
+    "check:sizes": "padgett-check --all",
+    "knip": "knip",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check": "npm run lint && npm run typecheck && npm run test && npm run preview:build"
+    "verify:fast": "npm run lint && npm run lint:solid && npm run typecheck && npm run check:sizes && npm run knip && npm test",
+    "verify": "npm run verify:fast && npm run preview:build",
+    "check": "npm run verify"
   },
   "peerDependencies": {
     "@solidjs/web": "^2.0.0",
     "solid-js": "^2.0.0",
-    "tailwindcss": "^4.0.0"
+    "tailwindcss": "^4.0.0",
+    "vitest": ">=3.0.0"
   },
   "peerDependenciesMeta": {
     "solid-js": {
@@ -69,9 +84,13 @@
     },
     "tailwindcss": {
       "optional": true
+    },
+    "vitest": {
+      "optional": true
     }
   },
   "devDependencies": {
+    "@apadgett/standards": "github:padgett-andrew/workflows#v2.0.0",
     "@biomejs/biome": "^2.6.11",
     "@fontsource-variable/newsreader": "^5.3.1",
     "@fontsource-variable/plus-jakarta-sans": "^5.2.5",
@@ -80,7 +99,11 @@
     "@solidjs/web": "^2.0.3",
     "@tailwindcss/vite": "^4.1.0",
     "@types/node": "^24.0.0",
+    "@typescript-eslint/parser": "^8.76.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-solid": "^0.20.1",
     "jsdom": "^26.1.0",
+    "knip": "^6.56.2",
     "solid-js": "^2.0.3",
     "tailwindcss": "^4.1.0",
     "typescript": "^5.8.3",

@@ -1,0 +1,265 @@
+import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import vm from "node:vm";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  ALL_ACCENTS,
+  ALL_MINERAL_HUES,
+  APP_ACCENTS,
+  createThemeInitScript,
+  getChartTheme,
+  IOS_STATUS_BAR_STYLES,
+  SANCTUARY_TOKENS,
+  THEME_META_COLORS,
+} from "../src/tokens";
+import {
+  parseCssBlocks,
+  parseDeclarations,
+  resolveCssToken as resolveCssVar,
+  REPO_ROOT as rootDir,
+} from "./css-test-utils";
+
+function walkTsFiles(dir: string): string[] {
+  const out: string[] = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...walkTsFiles(full));
+    else if (/\.(?:ts|tsx|js|mjs)$/.test(entry.name)) out.push(full);
+  }
+  return out;
+}
+
+const originalMatchMedia = window.matchMedia;
+const originalCookieDesc = Object.getOwnPropertyDescriptor(Document.prototype, "cookie");
+
+function setMockCookie(cookieString: string): void {
+  Object.defineProperty(document, "cookie", {
+    configurable: true,
+    get: () => cookieString,
+  });
+}
+
+afterEach(() => {
+  window.localStorage.clear();
+  if (originalCookieDesc) {
+    Object.defineProperty(document, "cookie", originalCookieDesc);
+  }
+  document.head.innerHTML = "";
+  document.documentElement.className = "";
+  document.documentElement.removeAttribute("data-theme");
+  document.documentElement.removeAttribute("data-theme-preference");
+  Object.defineProperty(window, "matchMedia", {
+    configurable: true,
+    writable: true,
+    value: originalMatchMedia,
+  });
+  vi.restoreAllMocks();
+});
+
+describe("@apadgett/design/tokens machine-readable parity", () => {
+  it("matches src/css/tokens.css, src/css/accents.css, tokens.json, and design-manifest.json 100%", () => {
+    const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, "package.json"), "utf8")) as {
+      version: string;
+    };
+    const tokensJson = JSON.parse(fs.readFileSync(path.join(rootDir, "tokens.json"), "utf8"));
+    const manifestJson = JSON.parse(
+      fs.readFileSync(path.join(rootDir, "design-manifest.json"), "utf8")
+    );
+
+    expect(tokensJson.version).toBe(pkg.version);
+    expect(manifestJson.version).toBe(pkg.version);
+    expect(tokensJson.accents).toEqual([...ALL_ACCENTS]);
+    expect(tokensJson.mineralHues).toEqual([...ALL_MINERAL_HUES]);
+    expect(tokensJson.appAccents).toEqual(APP_ACCENTS);
+    expect(tokensJson.themeMetaColors).toEqual(THEME_META_COLORS);
+    expect(manifestJson.themeMetaColors).toEqual(THEME_META_COLORS);
+    expect(manifestJson.solidPrimitives.Card.defaultVariant).toBe("tonal");
+
+    // Deep parity between TS SANCTUARY_TOKENS and generated tokens.json
+    expect(tokensJson.dark).toEqual(SANCTUARY_TOKENS.dark);
+    expect(tokensJson.light).toEqual(SANCTUARY_TOKENS.light);
+    expect(tokensJson.typography).toEqual(SANCTUARY_TOKENS.typography);
+    expect(tokensJson.radii).toEqual(SANCTUARY_TOKENS.radii);
+
+    // Direct CSS parse parity against src/css/tokens.css and src/css/accents.css
+    const tokenBlocks = parseCssBlocks(
+      fs.readFileSync(path.join(rootDir, "src/css/tokens.css"), "utf8")
+    );
+    const accentBlocks = parseCssBlocks(
+      fs.readFileSync(path.join(rootDir, "src/css/accents.css"), "utf8")
+    );
+    const darkDecls = parseDeclarations(
+      tokenBlocks.find((b) => b.selector === ":root, html.dark")!.body
+    );
+    const lightOverrides = parseDeclarations(
+      tokenBlocks.find((b) => b.selector === "html.light")!.body
+    );
+    const lightDecls = new Map([...darkDecls, ...lightOverrides]);
+
+    for (const [mode, decls] of [
+      ["dark", darkDecls],
+      ["light", lightDecls],
+    ] as const) {
+      const tsMode = SANCTUARY_TOKENS[mode];
+      expect(tsMode.surfaces.bg).toBe(resolveCssVar("--pd-color-bg", decls));
+      expect(tsMode.surfaces.surface).toBe(resolveCssVar("--pd-color-surface", decls));
+      expect(tsMode.surfaces.surfaceElevated).toBe(
+        resolveCssVar("--pd-color-surface-elevated", decls)
+      );
+      expect(tsMode.surfaces.surfaceHover).toBe(resolveCssVar("--pd-color-surface-hover", decls));
+      expect(tsMode.surfaces.surfaceCalm).toBe(resolveCssVar("--pd-color-surface-calm", decls));
+      expect(tsMode.surfaces.surfaceGlass).toBe(resolveCssVar("--pd-color-surface-glass", decls));
+      expect(tsMode.surfaces.surfaceSheet).toBe(resolveCssVar("--pd-color-surface-sheet", decls));
+      expect(tsMode.borders.border).toBe(resolveCssVar("--pd-color-border", decls));
+      expect(tsMode.borders.borderStrong).toBe(resolveCssVar("--pd-color-border-strong", decls));
+      expect(tsMode.text.text).toBe(resolveCssVar("--pd-color-text", decls));
+      expect(tsMode.text.textSecondary).toBe(resolveCssVar("--pd-color-text-secondary", decls));
+      expect(tsMode.text.muted).toBe(resolveCssVar("--pd-color-muted", decls));
+      expect(tsMode.chart.grid).toBe(resolveCssVar("--pd-color-chart-grid", decls));
+      expect(tsMode.chart.axis).toBe(resolveCssVar("--pd-color-chart-axis", decls));
+      expect(tsMode.chart.crosshair).toBe(resolveCssVar("--pd-color-chart-crosshair", decls));
+      expect(tsMode.chart.dotStroke).toBe(resolveCssVar("--pd-color-chart-dot-stroke", decls));
+      expect(tsMode.chart.hoverBand).toBe(resolveCssVar("--pd-color-chart-hover-band", decls));
+
+      for (const hue of ALL_MINERAL_HUES) {
+        const onTok = hue === "rose" ? "--pd-color-on-danger" : `--pd-color-on-${hue}`;
+        expect(tsMode.minerals[hue]).toEqual({
+          base: resolveCssVar(`--pd-color-${hue}`, decls),
+          bright: resolveCssVar(`--pd-color-${hue}-bright`, decls),
+          soft: resolveCssVar(`--pd-color-${hue}-soft`, decls),
+          on: resolveCssVar(onTok, decls),
+        });
+      }
+
+      for (const accent of ALL_ACCENTS) {
+        const sel =
+          mode === "dark"
+            ? `html.dark[data-accent="${accent}"]`
+            : `html.light[data-accent="${accent}"]`;
+        const block = accentBlocks.find((b) =>
+          b.selector
+            .split(",")
+            .map((s) => s.trim())
+            .includes(sel)
+        )!;
+        const glowDecls = parseDeclarations(block.body);
+        expect(tsMode.glows[accent]).toEqual({
+          primary: glowDecls.get("--pd-glow-primary"),
+          secondary: glowDecls.get("--pd-glow-secondary"),
+        });
+      }
+    }
+
+    // Verify theme-init.js embeds the exact THEME_META_COLORS
+    const themeInitJs = fs.readFileSync(path.join(rootDir, "src/theme-init.js"), "utf8");
+    expect(themeInitJs).toContain(`"${THEME_META_COLORS.light}"`);
+    expect(themeInitJs).toContain(`"${THEME_META_COLORS.dark}"`);
+  });
+
+  it("returns accurate semantic chart palettes from getChartTheme() across themes and accents", () => {
+    const weatherDark = getChartTheme("dark", "cerulean");
+    expect(weatherDark.isLight).toBe(false);
+    expect(weatherDark.accent).toBe(SANCTUARY_TOKENS.dark.minerals.cerulean.base);
+    expect(weatherDark.accentBright).toBe(SANCTUARY_TOKENS.dark.minerals.cerulean.bright);
+    expect(weatherDark.grid).toBe(SANCTUARY_TOKENS.dark.chart.grid);
+    expect(weatherDark.tooltipBg).toBe(SANCTUARY_TOKENS.dark.surfaces.surface);
+
+    const weatherLight = getChartTheme("light", "cerulean");
+    expect(weatherLight.isLight).toBe(true);
+    expect(weatherLight.accent).toBe(SANCTUARY_TOKENS.light.minerals.cerulean.base);
+    expect(weatherLight.axis).toBe(SANCTUARY_TOKENS.light.chart.axis);
+    expect(weatherLight.tooltipText).toBe(SANCTUARY_TOKENS.light.text.text);
+
+    const defaultBlue = getChartTheme("dark");
+    expect(defaultBlue.accent).toBe(SANCTUARY_TOKENS.dark.minerals.blue.base);
+  });
+
+  it("generates deterministic, CSP-safe createThemeInitScript() matching src/theme-init.js behavior", () => {
+    const scriptA = createThemeInitScript({
+      storageKey: "pf-theme",
+      cookieName: "pf-theme",
+      defaultTheme: "auto",
+    });
+    const scriptB = createThemeInitScript({
+      storageKey: "pf-theme",
+      cookieName: "pf-theme",
+      defaultTheme: "auto",
+    });
+    expect(scriptA).toBe(scriptB);
+
+    const hashA = crypto.createHash("sha256").update(scriptA).digest("base64");
+    const hashB = crypto.createHash("sha256").update(scriptB).digest("base64");
+    expect(hashA).toBe(hashB);
+
+    expect(scriptA).not.toMatch(/\b(eval|Function|innerHTML|outerHTML|document\.write)\b/);
+    expect(scriptA).not.toContain(".style.");
+
+    // Setup meta tags
+    document.head.innerHTML =
+      '<meta name="theme-color" content="#000000" /><meta name="apple-mobile-web-app-status-bar-style" content="default" />';
+
+    // 1. Cookie takes precedence over localStorage when cookieName is set
+    window.localStorage.setItem("pf-theme", "dark");
+    setMockCookie("pf-theme=light");
+    vm.runInThisContext(scriptA);
+    expect(document.documentElement.classList.contains("light")).toBe(true);
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+    expect(document.documentElement.getAttribute("data-theme-preference")).toBe("light");
+    expect(document.querySelector('meta[name="theme-color"]')?.getAttribute("content")).toBe(
+      THEME_META_COLORS.light
+    );
+    expect(
+      document
+        .querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')
+        ?.getAttribute("content")
+    ).toBe(IOS_STATUS_BAR_STYLES.light);
+
+    // 2. Falls back to localStorage ("auto" normalized to "system") and matchMedia when cookie absent
+    setMockCookie("");
+    window.localStorage.setItem("pf-theme", "auto");
+    Object.defineProperty(window, "matchMedia", {
+      configurable: true,
+      writable: true,
+      value: vi.fn(() => ({ matches: false })),
+    });
+    vm.runInThisContext(scriptA);
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
+    expect(document.documentElement.getAttribute("data-theme-preference")).toBe("system");
+    expect(document.querySelector('meta[name="theme-color"]')?.getAttribute("content")).toBe(
+      THEME_META_COLORS.dark
+    );
+    expect(
+      document
+        .querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')
+        ?.getAttribute("content")
+    ).toBe(IOS_STATUS_BAR_STYLES.dark);
+
+    // 3. Default script (no cookie) matches src/theme-init.js behavior on light matchMedia
+    window.localStorage.clear();
+    Object.defineProperty(window, "matchMedia", {
+      configurable: true,
+      writable: true,
+      value: vi.fn(() => ({ matches: true })),
+    });
+    vm.runInThisContext(createThemeInitScript());
+    expect(document.documentElement.classList.contains("light")).toBe(true);
+    expect(document.documentElement.getAttribute("data-theme-preference")).toBe("system");
+  });
+
+  it("keeps all browser/Worker runtime exports free of node:* imports", () => {
+    const runtimeFiles = [
+      path.join(rootDir, "src/tokens.ts"),
+      path.join(rootDir, "src/charts.ts"),
+      path.join(rootDir, "src/theme-init.js"),
+      ...walkTsFiles(path.join(rootDir, "src/solid")),
+    ];
+    for (const abs of runtimeFiles) {
+      const content = fs.readFileSync(abs, "utf8");
+      expect(content, `${path.relative(rootDir, abs)} must not import node:*`).not.toMatch(
+        /from\s+["']node:/
+      );
+    }
+  });
+});

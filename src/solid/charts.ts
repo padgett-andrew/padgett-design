@@ -80,6 +80,55 @@ export function createChartWidth(defaultWidth = 350) {
   };
 }
 
+function createCachedRectTracker(width?: () => number) {
+  let cachedRect: DOMRect | null = null;
+  let cachedTarget: SVGSVGElement | null = null;
+  let cachedWidth: number | undefined;
+
+  const readWidth = () => (width ? untrack(width) : undefined);
+
+  const clear = () => {
+    cachedRect = null;
+    cachedTarget = null;
+    cachedWidth = undefined;
+  };
+
+  const capture = (target: SVGSVGElement): DOMRect => {
+    const rect = target.getBoundingClientRect();
+    cachedRect = rect;
+    cachedTarget = target;
+    cachedWidth = readWidth();
+    return rect;
+  };
+
+  const get = (target: SVGSVGElement): DOMRect => {
+    if (cachedRect !== null && cachedTarget === target && cachedWidth === readWidth()) {
+      return cachedRect;
+    }
+    return capture(target);
+  };
+
+  return { clear, capture, get };
+}
+
+function lockTouchAxis(
+  gesture: TouchGestureSession,
+  e: PointerEvent & { currentTarget: SVGSVGElement }
+): TouchAxisLock {
+  if (gesture.axis !== "pending") return gesture.axis;
+  const nextAxis = classifyTouchScrubAxis(gesture.startX, gesture.startY, e.clientX, e.clientY);
+  if (nextAxis === "pending") return "pending";
+  gesture.axis = nextAxis;
+  if (nextAxis === "horizontal") {
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // ignore if unsupported
+    }
+  }
+  return nextAxis;
+}
+
 /**
  * Shared pointer/touch state machine for interactive SVG charts:
  * - Mouse hovers live and clears on pointerleave.
@@ -93,42 +142,20 @@ export function createChartTouchScrub(options: {
 }) {
   const [hoverIdx, setHoverIdx] = createSignal<number | null>(null);
   const [pinned, setPinned] = createSignal(false);
+  const rectCache = createCachedRectTracker(options.width);
   let gesture: TouchGestureSession | null = null;
-  let cachedRect: DOMRect | null = null;
-  let cachedRectTarget: SVGSVGElement | null = null;
-  let cachedRectWidth: number | undefined;
 
-  const clearCachedRect = () => {
-    cachedRect = null;
-    cachedRectTarget = null;
-    cachedRectWidth = undefined;
-  };
-
-  const readCurrentWidth = () => (options.width ? untrack(options.width) : undefined);
-
-  const captureRect = (target: SVGSVGElement): DOMRect => {
-    const rect = target.getBoundingClientRect();
-    cachedRect = rect;
-    cachedRectTarget = target;
-    cachedRectWidth = readCurrentWidth();
-    return rect;
-  };
-
-  const getCachedRect = (target: SVGSVGElement): DOMRect => {
-    const curWidth = readCurrentWidth();
-    if (
-      cachedRect !== null &&
-      cachedRectTarget === target &&
-      cachedRectWidth === curWidth
-    ) {
-      return cachedRect;
+  const updateIndex = (clientX: number, rect: DOMRect, shouldPin: boolean) => {
+    const idx = options.resolveIndex(clientX, rect);
+    if (idx !== null) {
+      setPinned(shouldPin);
+      setHoverIdx(idx);
     }
-    return captureRect(target);
   };
 
   const clear = () => {
     gesture = null;
-    clearCachedRect();
+    rectCache.clear();
     setPinned(false);
     setHoverIdx(null);
   };
@@ -137,9 +164,7 @@ export function createChartTouchScrub(options: {
     const widthAccessor = options.width;
     createEffect(
       () => widthAccessor(),
-      () => {
-        clearCachedRect();
-      }
+      () => rectCache.clear()
     );
   }
 
@@ -155,24 +180,18 @@ export function createChartTouchScrub(options: {
         }
       };
       document.addEventListener("pointerdown", onOutsidePointerDown);
-      return () => {
-        document.removeEventListener("pointerdown", onOutsidePointerDown);
-      };
+      return () => document.removeEventListener("pointerdown", onOutsidePointerDown);
     }
   );
 
   const onPointerEnter = (e: PointerEvent & { currentTarget: SVGSVGElement }) => {
-    if (e.pointerType === "mouse") captureRect(e.currentTarget);
+    if (e.pointerType === "mouse") rectCache.capture(e.currentTarget);
   };
 
   const onPointerDown = (e: PointerEvent & { currentTarget: SVGSVGElement }) => {
-    const rect = captureRect(e.currentTarget);
+    const rect = rectCache.capture(e.currentTarget);
     if (e.pointerType === "mouse") {
-      const idx = options.resolveIndex(e.clientX, rect);
-      if (idx !== null) {
-        setPinned(false);
-        setHoverIdx(idx);
-      }
+      updateIndex(e.clientX, rect, false);
       return;
     }
     gesture = {
@@ -187,70 +206,37 @@ export function createChartTouchScrub(options: {
 
   const onPointerMove = (e: PointerEvent & { currentTarget: SVGSVGElement }) => {
     if (e.pointerType === "mouse") {
-      const idx = options.resolveIndex(e.clientX, getCachedRect(e.currentTarget));
-      if (idx !== null) {
-        setPinned(false);
-        setHoverIdx(idx);
-      }
+      updateIndex(e.clientX, rectCache.get(e.currentTarget), false);
       return;
     }
     if (!gesture || gesture.pointerId !== e.pointerId) return;
-    if (gesture.axis === "pending") {
-      const nextAxis = classifyTouchScrubAxis(
-        gesture.startX,
-        gesture.startY,
-        e.clientX,
-        e.clientY
-      );
-      if (nextAxis === "pending") return;
-      gesture.axis = nextAxis;
-      if (nextAxis === "horizontal") {
-        try {
-          e.currentTarget.setPointerCapture(e.pointerId);
-        } catch {
-          // ignore if unsupported
-        }
-      }
-    }
-    if (gesture.axis === "horizontal") {
-      const idx = options.resolveIndex(e.clientX, getCachedRect(e.currentTarget));
-      if (idx !== null) {
-        setPinned(true);
-        setHoverIdx(idx);
-      }
+    if (lockTouchAxis(gesture, e) === "horizontal") {
+      updateIndex(e.clientX, rectCache.get(e.currentTarget), true);
     }
   };
 
   const onPointerUp = (e: PointerEvent & { currentTarget: SVGSVGElement }) => {
-    if (e.pointerType === "mouse") return;
-    if (!gesture || gesture.pointerId !== e.pointerId) return;
+    if (e.pointerType === "mouse" || !gesture || gesture.pointerId !== e.pointerId) return;
     const finished = gesture;
     gesture = null;
-    if (finished.axis === "pending") {
-      const idx = options.resolveIndex(e.clientX, getCachedRect(e.currentTarget));
-      clearCachedRect();
-      if (idx === null) return;
-      if (finished.wasPinned && finished.prevIdx === idx) {
-        setPinned(false);
-        setHoverIdx(null);
-      } else {
-        setPinned(true);
-        setHoverIdx(idx);
-      }
-      return;
-    }
-    clearCachedRect();
+    const rect = finished.axis === "pending" ? rectCache.get(e.currentTarget) : null;
+    rectCache.clear();
+    if (!rect) return;
+    const idx = options.resolveIndex(e.clientX, rect);
+    if (idx === null) return;
+    const unpinSame = finished.wasPinned && finished.prevIdx === idx;
+    setPinned(!unpinSame);
+    setHoverIdx(unpinSame ? null : idx);
   };
 
   const onPointerCancel = (e: PointerEvent) => {
     if (gesture && gesture.pointerId === e.pointerId) gesture = null;
-    clearCachedRect();
+    rectCache.clear();
   };
 
   const onPointerLeave = (e: PointerEvent) => {
-    clearCachedRect();
-    if (e.pointerType !== "mouse") return;
-    if (!pinned()) setHoverIdx(null);
+    rectCache.clear();
+    if (e.pointerType === "mouse" && !pinned()) setHoverIdx(null);
   };
 
   return {

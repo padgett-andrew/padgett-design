@@ -8,7 +8,7 @@ description: Release a new tagged version of @apadgett/design and propagate it s
 Use this checklist whenever shipping a new `@apadgett/design` tag (`vX.Y.Z`) to downstream consumers (`apadgett-com`, `personal-finance`, `weather`, `macros`, `padgett-home`).
 
 ## 1. Prepare Release in `padgett-design`
-1. Update tokens, CSS (`src/css/`), runtime helpers (`src/tokens.ts`, `src/charts.ts`), Solid primitives (`src/solid/`), or compliance checks (`src/testing/`).
+1. Update tokens, CSS (`src/css/`), runtime helpers (`src/tokens.js`, `src/charts.ts`), Solid primitives (`src/solid/`), or compliance checks (`src/testing/`).
 2. Bump `"version"` in `package.json` and update `README.md` with the new tag and release notes.
 3. Regenerate machine-readable token artifacts and refresh lockfile metadata:
    - `npm run build:tokens`

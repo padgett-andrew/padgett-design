@@ -10,7 +10,8 @@
   },
   "files": [
     "src/charts.ts",
-    "src/tokens.ts",
+    "src/tokens.js",
+    "src/tokens.d.ts",
     "src/css",
     "src/solid",
     "src/testing",
@@ -23,10 +24,14 @@
   ],
   "exports": {
     "./charts": "./src/charts.ts",
-    "./tokens": "./src/tokens.ts",
+    "./tokens": {
+      "types": "./src/tokens.d.ts",
+      "default": "./src/tokens.js"
+    },
     "./tokens.json": "./tokens.json",
     "./manifest": "./design-manifest.json",
     "./testing": "./src/testing/index.ts",
+    "./testing/audit": "./src/testing/audit.ts",
     "./tokens.css": "./src/css/tokens.css",
     "./accents.css": "./src/css/accents.css",
     "./base.css": "./src/css/base.css",

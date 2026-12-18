@@ -1,22 +1,14 @@
 import path from "node:path";
-import {
-  extractClassAttr,
-  lineNumberAt,
-  MARKUP_EXTS,
-  type ParsedTag,
-  scanTags,
-  stripCommentsPreserveLines,
-} from "./fs-utils";
+import { lineNumberAt, MARKUP_EXTS, stripCommentsPreserveLines } from "./fs-utils";
+import { extractClassAttr, getOwnAttr, type ParsedTag, scanTags } from "./jsx-scanner";
 import type { DesignViolation, ScannedFile } from "./types";
 
 const LOCAL_CHART_UTIL_RE =
   /\b(?:export\s+)?(?:function\s+(createChartWidth|createChartTouchScrub|classifyTouchScrubAxis)\b|const\s+(createChartWidth|createChartTouchScrub|classifyTouchScrubAxis)\s*=)/g;
 
-const INTERACTIVE_SVG_RE = /\b(?:onPointer(?:Down|Move|Up|Enter)|onTouch(?:Start|Move)|scrub)\b/;
-const NUMERIC_FONT_SIZE_RE =
-  /\b(?:font-size|fontSize)\s*=\s*(?:["'](\d+(?:\.\d+)?)(?:px)?["']|\{\s*(\d+(?:\.\d+)?)\s*\})/;
+const INTERACTIVE_HANDLER_NAME_RE = /^on(?:Pointer(?:Down|Move|Up|Enter)|Touch(?:Start|Move))$/;
+const INTERACTIVE_SPREAD_RE = /\b(?:scrub|handlers|pointer|touch)\b/i;
 const ARBITRARY_TEXT_PX_RE = /(?:^|[\s"'`])text-\[(\d+(?:\.\d+)?)px\](?=$|[\s"'`}])/;
-const STATIC_ID_ATTR_RE = /\bid\s*=\s*["'][^"']+["']/;
 
 export function isChartCandidateFile(file: ScannedFile): boolean {
   if (/(?:^|\/)charts?\//i.test(file.rel) || /chart[^/]*\.[tj]sx?$/i.test(file.rel)) {
@@ -29,10 +21,22 @@ export function isChartCandidateFile(file: ScannedFile): boolean {
   return Boolean(vbMatch && Number.parseInt(vbMatch[1]!, 10) > 48);
 }
 
+function isInteractiveSvgTag(tag: ParsedTag): boolean {
+  if (tag.tagName !== "svg") return false;
+  const ariaHidden = getOwnAttr(tag, "aria-hidden");
+  if (ariaHidden && ariaHidden.value.trim() === "true") return false;
+  return tag.ownAttrs.some(
+    (attr) =>
+      INTERACTIVE_HANDLER_NAME_RE.test(attr.name) ||
+      (attr.kind === "spread" && INTERACTIVE_SPREAD_RE.test(attr.value))
+  );
+}
+
 function checkChartTouchAction(
   file: ScannedFile,
   tag: ParsedTag,
   cls: string,
+  ancestorHasTouchPanY: boolean,
   violations: DesignViolation[]
 ): void {
   if (/\btouch-none\b/.test(cls)) {
@@ -46,20 +50,23 @@ function checkChartTouchAction(
     });
   }
 
-  const isInteractiveSvg =
-    tag.tagName === "svg" &&
-    INTERACTIVE_SVG_RE.test(tag.attrs) &&
-    !/aria-hidden\s*=\s*["']true["']/.test(tag.attrs);
-  if (isInteractiveSvg && !/\btouch-pan-y\b/.test(cls)) {
+  if (isInteractiveSvgTag(tag) && !/\btouch-pan-y\b/.test(cls) && !ancestorHasTouchPanY) {
     violations.push({
       ruleId: "DESIGN-CHART-TOUCH-ACTION",
       file: file.rel,
       line: tag.line,
       what: 'Interactive chart <svg> is missing "touch-pan-y"',
-      why: "Interactive SVGs require touch-pan-y so vertical scroll and horizontal scrub coexist cleanly on mobile",
-      fix: 'Add "touch-pan-y" to the <svg> class attribute.',
+      why: "Interactive SVGs require touch-pan-y on the <svg> or its chart container so vertical scroll and horizontal scrub coexist on mobile",
+      fix: 'Add "touch-pan-y" to the <svg> or its enclosing chart container class attribute.',
     });
   }
+}
+
+function parseNumericAttrPx(tag: ParsedTag): number | null {
+  const attr = getOwnAttr(tag, "font-size") ?? getOwnAttr(tag, "fontSize");
+  if (!attr) return null;
+  const m = /^\s*(\d+(?:\.\d+)?)(?:px)?\s*$/.exec(attr.value);
+  return m ? Number.parseFloat(m[1]!) : null;
 }
 
 function checkChartFontSize(
@@ -69,8 +76,7 @@ function checkChartFontSize(
   violations: DesignViolation[]
 ): void {
   if (tag.tagName !== "text") return;
-  const fontMatch = NUMERIC_FONT_SIZE_RE.exec(tag.attrs);
-  const pxFromAttr = fontMatch ? Number.parseFloat(fontMatch[1] ?? fontMatch[2] ?? "12") : null;
+  const pxFromAttr = parseNumericAttrPx(tag);
   const clsMatch = ARBITRARY_TEXT_PX_RE.exec(cls);
   const pxFromClass = clsMatch ? Number.parseFloat(clsMatch[1]!) : null;
   const sizePx = pxFromAttr ?? pxFromClass;
@@ -93,8 +99,10 @@ function checkChartUniqueId(
   violations: DesignViolation[]
 ): void {
   if (tag.tagName !== "linearGradient" && tag.tagName !== "clipPath") return;
+  const idAttr = getOwnAttr(tag, "id");
+  const hasStaticId = Boolean(idAttr && idAttr.kind === "string" && idAttr.value.length > 0);
   const requiresHook = /\.[tj]sx$/.test(file.rel);
-  if (STATIC_ID_ATTR_RE.test(tag.attrs) || (requiresHook && !hasUniqueIdHook)) {
+  if (hasStaticId || (requiresHook && !hasUniqueIdHook)) {
     violations.push({
       ruleId: "DESIGN-CHART-UNIQUE-ID",
       file: file.rel,
@@ -106,14 +114,38 @@ function checkChartUniqueId(
   }
 }
 
+function popTouchStack(
+  stack: Array<{ tagName: string; hasTouchPanY: boolean }>,
+  tagName: string
+): number {
+  for (let i = stack.length - 1; i >= 0; i -= 1) {
+    if (stack[i]!.tagName === tagName) {
+      return stack.splice(i).filter((entry) => entry.hasTouchPanY).length;
+    }
+  }
+  return 0;
+}
+
 function checkChartMarkupFile(file: ScannedFile, violations: DesignViolation[]): void {
   const hasUniqueIdHook = /\b(?:createUniqueId|useId)\b/.test(file.content);
+  const stack: Array<{ tagName: string; hasTouchPanY: boolean }> = [];
+  let touchPanYDepth = 0;
+
   for (const tag of scanTags(file.content)) {
-    if (tag.kind !== "open") continue;
-    const cls = extractClassAttr(tag.attrs);
-    checkChartTouchAction(file, tag, cls, violations);
+    if (tag.kind === "close") {
+      touchPanYDepth = Math.max(0, touchPanYDepth - popTouchStack(stack, tag.tagName));
+      continue;
+    }
+    const cls = extractClassAttr(tag);
+    const hasTouchPanY = /\btouch-pan-y\b/.test(cls);
+    checkChartTouchAction(file, tag, cls, touchPanYDepth > 0, violations);
     checkChartFontSize(file, tag, cls, violations);
     checkChartUniqueId(file, tag, hasUniqueIdHook, violations);
+
+    if (!tag.selfClosing) {
+      stack.push({ tagName: tag.tagName, hasTouchPanY });
+      if (hasTouchPanY) touchPanYDepth += 1;
+    }
   }
 }
 

@@ -2,11 +2,11 @@ import type { JSX } from "@solidjs/web";
 import { For, Show } from "solid-js";
 
 export function EmptyState(props: {
-  icon?: JSX.Element;
+  icon?: JSX.Element | undefined;
   title: string;
-  description?: string;
-  action?: JSX.Element;
-  class?: string;
+  description?: string | undefined;
+  action?: JSX.Element | undefined;
+  class?: string | undefined;
 }) {
   return (
     <div

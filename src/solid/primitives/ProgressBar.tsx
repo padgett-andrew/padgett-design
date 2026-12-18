@@ -5,6 +5,7 @@ const FILL_BY_TONE = {
   amber: "fill-amber",
   rose: "fill-rose",
   blue: "fill-blue",
+  plum: "fill-plum",
   violet: "fill-violet",
   sage: "fill-sage",
   teal: "fill-teal",

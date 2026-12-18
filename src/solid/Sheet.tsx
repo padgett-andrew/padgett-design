@@ -14,10 +14,10 @@ import {
 export interface SheetProps extends ParentProps {
   open: boolean;
   onClose: () => void;
-  title?: string;
-  subtitle?: string;
-  footer?: JSX.Element;
-  maxWidthClass?: string;
+  title?: string | undefined;
+  subtitle?: string | undefined;
+  footer?: JSX.Element | undefined;
+  maxWidthClass?: string | undefined;
 }
 
 let openSheetCount = 0;

@@ -24,13 +24,13 @@ export type CardProps = JSX.HTMLAttributes<HTMLDivElement> & {
 };
 
 interface CardAppearance {
-  hero?: boolean;
-  calm?: boolean;
-  chart?: boolean;
-  tonal?: boolean;
-  variant?: CardVariant;
-  interactive?: boolean;
-  padding?: CardPadding;
+  hero?: boolean | undefined;
+  calm?: boolean | undefined;
+  chart?: boolean | undefined;
+  tonal?: boolean | undefined;
+  variant?: CardVariant | undefined;
+  interactive?: boolean | undefined;
+  padding?: CardPadding | undefined;
 }
 
 function getCardVariantClasses(appearance: CardAppearance): string[] {

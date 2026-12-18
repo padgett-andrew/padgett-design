@@ -1,13 +1,18 @@
 import path from "node:path";
 import {
-  extractClassAttr,
   lineNumberAt,
   MARKUP_EXTS,
   matchesAnyPattern,
-  type ParsedTag,
-  scanTags,
   stripCommentsPreserveLines,
 } from "./fs-utils";
+import {
+  extractClassAttr,
+  getOwnAttr,
+  isFalsyBoolAttr,
+  isTruthyBoolAttr,
+  type ParsedTag,
+  scanTags,
+} from "./jsx-scanner";
 import type { DesignViolation, ScannedFile } from "./types";
 
 const DEFAULT_FORBIDDEN_COPY: readonly RegExp[] = [
@@ -23,10 +28,13 @@ const CONTAINER_TAGS = new Set(["div", "section", "article", "aside", "main", "C
 
 function isBorderedOuterContainer(tag: ParsedTag, cls: string): boolean {
   if (tag.tagName === "Card") {
+    const variantAttr = getOwnAttr(tag, "variant");
+    const isBorderedVariant = Boolean(variantAttr && variantAttr.value.trim() === "bordered");
     return (
-      /\btonal\s*=\s*\{\s*false\s*\}/.test(tag.attrs) ||
-      /\bvariant\s*=\s*["']bordered["']/.test(tag.attrs) ||
-      /(?:^|\s)(?:hero|calm)(?:=|\s|$)/.test(tag.attrs) ||
+      isFalsyBoolAttr(tag, "tonal") ||
+      isBorderedVariant ||
+      isTruthyBoolAttr(tag, "hero") ||
+      isTruthyBoolAttr(tag, "calm") ||
       BORDERED_CARD_CLASS_RE.test(cls)
     );
   }
@@ -44,7 +52,10 @@ function isNestedBorderedBox(tag: ParsedTag, cls: string): boolean {
 
 export function checkNoUppercaseEyebrows(
   files: readonly ScannedFile[],
-  options: { maxLegacyUppercase?: number; allowedUppercaseFiles?: readonly string[] } = {}
+  options: {
+    maxLegacyUppercase?: number | undefined;
+    allowedUppercaseFiles?: readonly string[] | undefined;
+  } = {}
 ): DesignViolation[] {
   const violations: DesignViolation[] = [];
   for (const file of files) {
@@ -52,7 +63,7 @@ export function checkNoUppercaseEyebrows(
     if (matchesAnyPattern(file.rel, options.allowedUppercaseFiles)) continue;
     for (const tag of scanTags(file.content)) {
       if (tag.kind !== "open") continue;
-      const cls = extractClassAttr(tag.attrs);
+      const cls = extractClassAttr(tag);
       if (/(?:^|[\s"'`])uppercase(?=$|[\s"'`}])/.test(cls)) {
         violations.push({
           ruleId: "DESIGN-NO-UPPERCASE",
@@ -70,8 +81,8 @@ export function checkNoUppercaseEyebrows(
 }
 
 function compileForbiddenPatterns(options: {
-  forbiddenCopyPatterns?: readonly (string | RegExp)[];
-  includeDefaultForbiddenCopy?: boolean;
+  forbiddenCopyPatterns?: readonly (string | RegExp)[] | undefined;
+  includeDefaultForbiddenCopy?: boolean | undefined;
 }): RegExp[] {
   const patterns: RegExp[] = [];
   if (options.includeDefaultForbiddenCopy !== false) {
@@ -113,9 +124,9 @@ function scanFileForForbiddenCopy(
 export function checkForbiddenCopy(
   files: readonly ScannedFile[],
   options: {
-    forbiddenCopyPatterns?: readonly (string | RegExp)[];
-    includeDefaultForbiddenCopy?: boolean;
-    allowedCopyFiles?: readonly string[];
+    forbiddenCopyPatterns?: readonly (string | RegExp)[] | undefined;
+    includeDefaultForbiddenCopy?: boolean | undefined;
+    allowedCopyFiles?: readonly string[] | undefined;
   } = {}
 ): DesignViolation[] {
   const patterns = compileForbiddenPatterns(options);
@@ -153,7 +164,7 @@ function checkFileMaxContainment(file: ScannedFile, violations: DesignViolation[
       continue;
     }
 
-    const cls = extractClassAttr(tag.attrs);
+    const cls = extractClassAttr(tag);
     const isOuterBordered = isBorderedOuterContainer(tag, cls);
     if (borderedDepth > 0 && isNestedBorderedBox(tag, cls)) {
       violations.push({

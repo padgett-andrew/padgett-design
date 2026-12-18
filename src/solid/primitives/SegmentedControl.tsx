@@ -10,8 +10,8 @@ export function SegmentedControl<T extends string>(props: {
   options: SegmentedOption<T>[];
   value: T;
   onChange: (value: T) => void;
-  class?: string;
-  ariaLabel?: string;
+  class?: string | undefined;
+  ariaLabel?: string | undefined;
 }) {
   return (
     <div

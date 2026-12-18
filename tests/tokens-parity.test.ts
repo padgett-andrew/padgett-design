@@ -215,6 +215,12 @@ describe("@apadgett/design/tokens machine-readable parity", () => {
         ?.getAttribute("content")
     ).toBe(IOS_STATUS_BAR_STYLES.light);
 
+    // 1b. Duplicate cookie names resolve cleanly (last value wins without failing on length !== 2)
+    setMockCookie("pf-theme=dark; pf-theme=light");
+    vm.runInThisContext(scriptA);
+    expect(document.documentElement.classList.contains("light")).toBe(true);
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+
     // 2. Falls back to localStorage ("auto" normalized to "system") and matchMedia when cookie absent
     setMockCookie("");
     window.localStorage.setItem("pf-theme", "auto");
@@ -248,9 +254,9 @@ describe("@apadgett/design/tokens machine-readable parity", () => {
     expect(document.documentElement.getAttribute("data-theme-preference")).toBe("system");
   });
 
-  it("keeps all browser/Worker runtime exports free of node:* imports", () => {
+  it("keeps browser/Worker runtime exports free of node:* imports, keeps audit.ts vitest-free, and syncs ProgressBar tones with manifest", () => {
     const runtimeFiles = [
-      path.join(rootDir, "src/tokens.ts"),
+      path.join(rootDir, "src/tokens.js"),
       path.join(rootDir, "src/charts.ts"),
       path.join(rootDir, "src/theme-init.js"),
       ...walkTsFiles(path.join(rootDir, "src/solid")),
@@ -259,6 +265,22 @@ describe("@apadgett/design/tokens machine-readable parity", () => {
       const content = fs.readFileSync(abs, "utf8");
       expect(content, `${path.relative(rootDir, abs)} must not import node:*`).not.toMatch(
         /from\s+["']node:/
+      );
+    }
+
+    const auditSrc = fs.readFileSync(path.join(rootDir, "src/testing/audit.ts"), "utf8");
+    expect(auditSrc).not.toMatch(/from\s+["']vitest["']/);
+
+    const manifestJson = JSON.parse(
+      fs.readFileSync(path.join(rootDir, "design-manifest.json"), "utf8")
+    ) as { solidPrimitives: { ProgressBar: { tones: string[] } } };
+    const progressSrc = fs.readFileSync(
+      path.join(rootDir, "src/solid/primitives/ProgressBar.tsx"),
+      "utf8"
+    );
+    for (const tone of manifestJson.solidPrimitives.ProgressBar.tones) {
+      expect(progressSrc, `ProgressBar missing manifest tone "${tone}"`).toContain(
+        `${tone}: "fill-${tone}"`
       );
     }
   });

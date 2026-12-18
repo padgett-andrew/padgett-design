@@ -1,12 +1,11 @@
 import path from "node:path";
 import {
-  extractClassAttr,
   lineNumberAt,
   MARKUP_EXTS,
   matchesAnyPattern,
-  scanTags,
   stripCommentsPreserveLines,
 } from "./fs-utils";
+import { extractClassAttr, getOwnAttr, hasOwnAttr, scanTags } from "./jsx-scanner";
 import type { DesignViolation, ScannedFile } from "./types";
 
 const OUTLINE_NONE_RE = /\b(?:focus:|focus-visible:)?outline-none\b/;
@@ -14,8 +13,17 @@ const RING_UTILITY_RE = /\b(?:focus:|focus-visible:)?ring-(?!0\b|none\b)[a-z0-9[
 const STRING_LITERAL_RE = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`/g;
 
 const INPUT_TAGS = new Set(["input", "select", "textarea", "Input", "Select", "Textarea"]);
-const NON_TEXT_INPUT_TYPE_RE =
-  /\btype\s*=\s*["'](?:checkbox|radio|hidden|range|file|color|submit|button|reset)["']/i;
+const NON_TEXT_INPUT_TYPES = new Set([
+  "checkbox",
+  "radio",
+  "hidden",
+  "range",
+  "file",
+  "color",
+  "submit",
+  "button",
+  "reset",
+]);
 const SUB_16PX_MOBILE_FONT_RE =
   /(?:^|[\s"'`])text-(?:xs|sm|\[(?:1[0-5]|[1-9])(?:\.\d+)?px\])(?=$|[\s"'`}])/;
 const SAFE_16PX_MOBILE_FONT_RE =
@@ -59,7 +67,7 @@ export function checkSpinReducedMotion(files: readonly ScannedFile[]): DesignVio
     if (MARKUP_EXTS.has(ext)) {
       for (const tag of scanTags(file.content)) {
         if (tag.kind !== "open") continue;
-        const cls = extractClassAttr(tag.attrs);
+        const cls = extractClassAttr(tag);
         if (/\banimate-spin\b/.test(cls) && !cls.includes("motion-reduce:animate-none")) {
           violations.push({
             ruleId: "DESIGN-SPIN-REDUCED-MOTION",
@@ -94,7 +102,7 @@ export function checkSpinReducedMotion(files: readonly ScannedFile[]): DesignVio
 function checkMarkupFocusRings(file: ScannedFile, violations: DesignViolation[]): void {
   for (const tag of scanTags(file.content)) {
     if (tag.kind !== "open") continue;
-    const cls = extractClassAttr(tag.attrs);
+    const cls = extractClassAttr(tag);
     if (OUTLINE_NONE_RE.test(cls) && !RING_UTILITY_RE.test(cls)) {
       violations.push({
         ruleId: "DESIGN-FOCUS-RING",
@@ -135,25 +143,30 @@ export function checkFocusRingPairing(files: readonly ScannedFile[]): DesignViol
   return violations;
 }
 
+function isSub16MobileInput(tag: ReturnType<typeof scanTags>[number]): boolean {
+  if (tag.kind !== "open" || !INPUT_TAGS.has(tag.tagName)) return false;
+  if (tag.tagName === "input") {
+    const typeAttr = getOwnAttr(tag, "type");
+    if (typeAttr && NON_TEXT_INPUT_TYPES.has(typeAttr.value.trim().toLowerCase())) return false;
+  }
+  const cls = extractClassAttr(tag);
+  return Boolean(cls && SUB_16PX_MOBILE_FONT_RE.test(cls) && !SAFE_16PX_MOBILE_FONT_RE.test(cls));
+}
+
 export function checkMobileInputFontSize(files: readonly ScannedFile[]): DesignViolation[] {
   const violations: DesignViolation[] = [];
   for (const file of files) {
     if (!MARKUP_EXTS.has(path.extname(file.rel))) continue;
     for (const tag of scanTags(file.content)) {
-      if (tag.kind !== "open" || !INPUT_TAGS.has(tag.tagName)) continue;
-      if (tag.tagName === "input" && NON_TEXT_INPUT_TYPE_RE.test(tag.attrs)) continue;
-      const cls = extractClassAttr(tag.attrs);
-      if (!cls) continue;
-      if (SUB_16PX_MOBILE_FONT_RE.test(cls) && !SAFE_16PX_MOBILE_FONT_RE.test(cls)) {
-        violations.push({
-          ruleId: "DESIGN-MOBILE-INPUT-FONT",
-          file: file.rel,
-          line: tag.line,
-          what: `<${tag.tagName}> uses sub-16px mobile font size`,
-          why: "iOS Safari auto-zooms form controls whose computed font-size is below 16px on focus",
-          fix: 'Use "text-base sm:text-sm" (or @apadgett/design/solid Input/Select/Textarea).',
-        });
-      }
+      if (!isSub16MobileInput(tag)) continue;
+      violations.push({
+        ruleId: "DESIGN-MOBILE-INPUT-FONT",
+        file: file.rel,
+        line: tag.line,
+        what: `<${tag.tagName}> uses sub-16px mobile font size`,
+        why: "iOS Safari auto-zooms form controls whose computed font-size is below 16px on focus",
+        fix: 'Use "text-base sm:text-sm" (or @apadgett/design/solid Input/Select/Textarea).',
+      });
     }
   }
   return violations;
@@ -181,7 +194,7 @@ export function checkMobileTouchTargets(
     for (const tag of scanTags(file.content)) {
       if (tag.kind !== "open" || tag.tagName !== "button") continue;
       if (isButtonCompactExempt(file.rel, tag.line, allowedCompactButtons)) continue;
-      if (hasSub44ButtonDimension(extractClassAttr(tag.attrs))) {
+      if (hasSub44ButtonDimension(extractClassAttr(tag))) {
         violations.push({
           ruleId: "DESIGN-MOBILE-TOUCH-TARGET",
           file: file.rel,
@@ -206,7 +219,7 @@ export function checkNoInlineStyles(
     if (matchesAnyPattern(file.rel, allowInlineStyleFiles)) continue;
     for (const tag of scanTags(file.content)) {
       if (tag.kind !== "open") continue;
-      if (/(?:^|\s)style\s*=/.test(tag.attrs)) {
+      if (hasOwnAttr(tag, "style")) {
         violations.push({
           ruleId: "DESIGN-NO-INLINE-STYLE",
           file: file.rel,

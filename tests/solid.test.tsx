@@ -205,9 +205,12 @@ describe("@apadgett/design/solid components", () => {
     expect(textarea.tagName).toBe("TEXTAREA");
   });
 
-  it("renders ProgressBar with ARIA progressbar semantics and zero inline style attributes", () => {
+  it("renders ProgressBar with ARIA progressbar semantics, plum tone support, and zero inline style attributes", () => {
     const { getByRole, container } = render(() => (
-      <ProgressBar pct={72} tone="sage" bandRange={[60, 85]} aria-label="Savings progress" />
+      <div>
+        <ProgressBar pct={72} tone="sage" bandRange={[60, 85]} aria-label="Savings progress" />
+        <ProgressBar pct={45} tone="plum" aria-label="Home services status" />
+      </div>
     ));
 
     const bar = getByRole("progressbar", { name: "Savings progress" });
@@ -215,7 +218,8 @@ describe("@apadgett/design/solid components", () => {
     expect(bar.getAttribute("aria-valuemin")).toBe("0");
     expect(bar.getAttribute("aria-valuemax")).toBe("100");
     expect(container.innerHTML).not.toMatch(/\sstyle=/i);
-    expect(container.querySelectorAll("svg rect").length).toBe(2);
+    expect(container.querySelectorAll("svg rect").length).toBe(3);
+    expect(container.innerHTML).toContain("fill-plum");
   });
 
   it("renders Skeleton variants, boundary line counts, and accessible status semantics without borders", () => {

@@ -114,9 +114,13 @@ export function lineNumberAt(source: string, index: number): number {
   return line;
 }
 
+/**
+ * Strips JS/CSS/HTML comments while preserving string literals, URLs (`https://`),
+ * and exact newline positions for accurate line-number reporting.
+ */
 export function stripCommentsPreserveLines(source: string): string {
   return source.replace(
-    /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|\/\/[^\r\n]*/g,
+    /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|(?<!:)\/\/[^\r\n]*/g,
     (match) => {
       if (match.startsWith('"') || match.startsWith("'") || match.startsWith("`")) {
         return match;
@@ -124,157 +128,4 @@ export function stripCommentsPreserveLines(source: string): string {
       return match.replace(/[^\n]/g, " ");
     }
   );
-}
-
-export interface ParsedTag {
-  readonly kind: "open" | "close";
-  readonly tagName: string;
-  readonly selfClosing: boolean;
-  readonly attrs: string;
-  readonly index: number;
-  readonly endIndex: number;
-  readonly line: number;
-}
-
-function advanceQuoted(src: string, start: number, quote: string): number {
-  let i = start + 1;
-  while (i < src.length) {
-    const ch = src[i]!;
-    if (ch === "\\") {
-      i += 2;
-      continue;
-    }
-    if (quote === "`" && ch === "$" && src[i + 1] === "{") {
-      i = advanceBraced(src, i + 1);
-      continue;
-    }
-    if (ch === quote) return i + 1;
-    i += 1;
-  }
-  return i;
-}
-
-function advanceBraced(src: string, start: number): number {
-  let i = start + 1;
-  let depth = 1;
-  while (i < src.length && depth > 0) {
-    const ch = src[i]!;
-    if (ch === '"' || ch === "'" || ch === "`") {
-      i = advanceQuoted(src, i, ch);
-      continue;
-    }
-    if (ch === "{") depth += 1;
-    else if (ch === "}") depth -= 1;
-    i += 1;
-  }
-  return i;
-}
-
-function scanTagEnd(src: string, start: number): number {
-  let i = start;
-  while (i < src.length) {
-    const ch = src[i]!;
-    if (ch === '"' || ch === "'" || ch === "`") {
-      i = advanceQuoted(src, i, ch);
-      continue;
-    }
-    if (ch === "{") {
-      i = advanceBraced(src, i);
-      continue;
-    }
-    if (ch === ">") return i;
-    i += 1;
-  }
-  return -1;
-}
-
-/**
- * Brace- and quote-aware scanner for HTML/JSX/Astro opening and closing tags.
- * Safely skips `=>` and comparison operators inside `{...}` attribute expressions.
- */
-export function scanTags(source: string): ParsedTag[] {
-  const clean = stripCommentsPreserveLines(source);
-  const tags: ParsedTag[] = [];
-  let i = 0;
-
-  while (i < clean.length) {
-    if (clean[i] !== "<") {
-      i += 1;
-      continue;
-    }
-    const next = clean[i + 1];
-    if (!next) break;
-
-    if (next === "/") {
-      const closeMatch = /^<\/([A-Za-z][A-Za-z0-9._-]*)\s*>/.exec(clean.slice(i));
-      if (closeMatch) {
-        tags.push({
-          kind: "close",
-          tagName: closeMatch[1]!,
-          selfClosing: false,
-          attrs: "",
-          index: i,
-          endIndex: i + closeMatch[0].length,
-          line: lineNumberAt(clean, i),
-        });
-        i += closeMatch[0].length;
-        continue;
-      }
-      i += 1;
-      continue;
-    }
-
-    const prevChar = i > 0 ? clean[i - 1]! : "";
-    if (/[A-Za-z0-9_$]/.test(prevChar)) {
-      i += 1;
-      continue;
-    }
-
-    const openMatch = /^<([A-Za-z][A-Za-z0-9._-]*)(?=[\s/>])/.exec(clean.slice(i));
-    if (!openMatch) {
-      i += 1;
-      continue;
-    }
-
-    const attrStart = i + openMatch[0].length;
-    const tagEnd = scanTagEnd(clean, attrStart);
-    if (tagEnd === -1) break;
-
-    const rawAttrs = clean.slice(attrStart, tagEnd);
-    const trimmed = rawAttrs.trimEnd();
-    const selfClosing = trimmed.endsWith("/");
-    const attrs = selfClosing ? trimmed.slice(0, -1) : rawAttrs;
-
-    tags.push({
-      kind: "open",
-      tagName: openMatch[1]!,
-      selfClosing,
-      attrs,
-      index: i,
-      endIndex: tagEnd + 1,
-      line: lineNumberAt(clean, i),
-    });
-    i = tagEnd + 1;
-  }
-
-  return tags;
-}
-
-/**
- * Extracts static or template-literal class expressions from a tag's attribute string.
- */
-export function extractClassAttr(attrs: string): string {
-  const match = /\b(?:class|className)\s*=\s*/.exec(attrs);
-  if (!match) return "";
-  const valStart = match.index + match[0].length;
-  const first = attrs[valStart];
-  if (first === '"' || first === "'") {
-    const end = advanceQuoted(attrs, valStart, first);
-    return attrs.slice(valStart + 1, Math.max(valStart + 1, end - 1));
-  }
-  if (first === "{") {
-    const end = advanceBraced(attrs, valStart);
-    return attrs.slice(valStart + 1, Math.max(valStart + 1, end - 1));
-  }
-  return "";
 }

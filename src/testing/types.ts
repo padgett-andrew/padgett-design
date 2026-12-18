@@ -1,11 +1,12 @@
 /**
  * Shared types and self-remediating diagnostic formatting for @apadgett/design/testing.
+ * Compatible with TypeScript `exactOptionalPropertyTypes: true`.
  */
 
 export interface DesignViolation {
   readonly ruleId: string;
   readonly file: string;
-  readonly line?: number;
+  readonly line?: number | undefined;
   readonly what: string;
   readonly why: string;
   readonly fix: string;
@@ -25,66 +26,66 @@ export interface ContrastPair {
   readonly name: string;
   readonly fg: string;
   readonly bg: string;
-  readonly backdrop?: string;
-  readonly minRatio?: number;
+  readonly backdrop?: string | undefined;
+  readonly minRatio?: number | undefined;
 }
 
 export interface DesignComplianceOptions {
   readonly rootDir: string;
-  readonly suiteName?: string;
+  readonly suiteName?: string | undefined;
   /** Directories relative to rootDir to scan for UI files (default: ["src"]). */
-  readonly sourceDirs?: readonly string[];
+  readonly sourceDirs?: readonly string[] | undefined;
   /** Explicit chart directories relative to rootDir; if omitted, chart files are auto-detected. */
-  readonly chartDirs?: readonly string[];
+  readonly chartDirs?: readonly string[] | undefined;
   /** Relative path to synced public/theme-init.js (e.g. "public/theme-init.js"). */
-  readonly themeInitPath?: string;
+  readonly themeInitPath?: string | undefined;
   /** Verify package.json and package-lock.json agree on @apadgett/design version (default: true). */
-  readonly checkPackageSync?: boolean;
+  readonly checkPackageSync?: boolean | undefined;
   /** Glob or relative-path patterns to exclude from all UI scans. */
-  readonly ignorePaths?: readonly string[];
+  readonly ignorePaths?: readonly string[] | undefined;
   /** Relative file paths or globs exempt from raw Tailwind palette color checks. */
-  readonly allowedPaletteFiles?: readonly string[];
+  readonly allowedPaletteFiles?: readonly string[] | undefined;
   /** Relative file paths or globs exempt from raw hex/rgba color literal checks. */
-  readonly allowedHexFiles?: readonly string[];
+  readonly allowedHexFiles?: readonly string[] | undefined;
   /** Ratchet cap for legacy raw hex/rgba violations (default: 0). */
-  readonly maxLegacyRawHex?: number;
+  readonly maxLegacyRawHex?: number | undefined;
   /** Ratchet cap for legacy animate-pulse violations (default: 0). */
-  readonly maxLegacyAnimatePulse?: number;
+  readonly maxLegacyAnimatePulse?: number | undefined;
   /** File globs or "rel/path.tsx:line" exemptions for intentionally compact buttons. */
-  readonly allowedCompactButtons?: readonly string[];
+  readonly allowedCompactButtons?: readonly string[] | undefined;
   /** Relative file paths or globs allowed to contain inline style= attributes. */
-  readonly allowInlineStyleFiles?: readonly string[];
+  readonly allowInlineStyleFiles?: readonly string[] | undefined;
   /** Ratchet cap for legacy uppercase eyebrow classes (default: 0). */
-  readonly maxLegacyUppercase?: number;
+  readonly maxLegacyUppercase?: number | undefined;
   /** Relative file paths or globs exempt from uppercase eyebrow checks. */
-  readonly allowedUppercaseFiles?: readonly string[];
+  readonly allowedUppercaseFiles?: readonly string[] | undefined;
   /** Extra forbidden internal codename or copy patterns in user-facing UI files. */
-  readonly forbiddenCopyPatterns?: readonly (string | RegExp)[];
+  readonly forbiddenCopyPatterns?: readonly (string | RegExp)[] | undefined;
   /** Include default internal theme codename patterns (default: true). */
-  readonly includeDefaultForbiddenCopy?: boolean;
+  readonly includeDefaultForbiddenCopy?: boolean | undefined;
   /** Relative file paths or globs exempt from forbidden copy checks. */
-  readonly allowedCopyFiles?: readonly string[];
+  readonly allowedCopyFiles?: readonly string[] | undefined;
   /** Relative file paths or globs exempt from nested-border containment checks. */
-  readonly allowedNestedBorderFiles?: readonly string[];
+  readonly allowedNestedBorderFiles?: readonly string[] | undefined;
   /** Optional Vitest API override (defaults to importing describe/it/expect from "vitest"). */
-  readonly vitest?: VitestApi;
+  readonly vitest?: VitestApi | undefined;
 }
 
 export interface UiHygieneOptions {
   readonly rootDir: string;
-  readonly suiteName?: string;
+  readonly suiteName?: string | undefined;
   /** Directories relative to rootDir to scan for UI files (default: ["src"]). */
-  readonly sourceDirs?: readonly string[];
+  readonly sourceDirs?: readonly string[] | undefined;
   /** Glob or relative-path patterns to exclude from all UI scans. */
-  readonly ignorePaths?: readonly string[];
+  readonly ignorePaths?: readonly string[] | undefined;
   /** File globs or "rel/path.tsx:line" exemptions for intentionally compact buttons. */
-  readonly allowedCompactButtons?: readonly string[];
+  readonly allowedCompactButtons?: readonly string[] | undefined;
   /** Relative file paths or globs allowed to contain inline style= attributes. */
-  readonly allowInlineStyleFiles?: readonly string[];
+  readonly allowInlineStyleFiles?: readonly string[] | undefined;
   /** Custom-palette WCAG 2.1 AA contrast assertions. */
-  readonly contrastPairs?: readonly ContrastPair[];
+  readonly contrastPairs?: readonly ContrastPair[] | undefined;
   /** Optional Vitest API override (defaults to importing describe/it/expect from "vitest"). */
-  readonly vitest?: VitestApi;
+  readonly vitest?: VitestApi | undefined;
 }
 
 export interface ScannedFile {

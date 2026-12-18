@@ -1,3 +1,4 @@
+import path from "node:path";
 import { lineNumberAt, matchesAnyPattern, stripCommentsPreserveLines } from "./fs-utils";
 import type { DesignViolation, ScannedFile } from "./types";
 
@@ -8,9 +9,45 @@ const RAW_HEX_RE =
   /(?<![a-zA-Z0-9_&(#])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![0-9a-zA-Z_-])/g;
 const RAW_RGBA_RE = /\brgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}(?:\s*,\s*[0-9.]+)?\s*\)/g;
 
-function isNonColorHashContext(clean: string, matchIndex: number): boolean {
-  const before = clean.slice(Math.max(0, matchIndex - 24), matchIndex);
-  return /(?:href|to|src|xlink:href|id)\s*=\s*["']$|url\(\s*["']?$/i.test(before);
+const CSS_COLOR_PRECEDING_WORDS = new Set([
+  "solid",
+  "dashed",
+  "dotted",
+  "double",
+  "inset",
+  "outset",
+  "groove",
+  "ridge",
+  "transparent",
+  "from",
+  "to",
+  "via",
+  "at",
+  "stop",
+  "stroke",
+  "fill",
+  "color",
+  "background",
+  "shadow",
+]);
+
+function isNonColorHashContext(
+  clean: string,
+  matchIndex: number,
+  literal: string,
+  isCssFile: boolean
+): boolean {
+  const before = clean.slice(Math.max(0, matchIndex - 32), matchIndex);
+  if (/(?:href|to|src|xlink:href|id)\s*=\s*["']$|url\(\s*["']?$/i.test(before)) {
+    return true;
+  }
+  if (!isCssFile && /^#\d+$/.test(literal)) {
+    const wordBefore = /\b([A-Za-z][A-Za-z0-9'.-]*)\s+$/.exec(before);
+    if (wordBefore && !CSS_COLOR_PRECEDING_WORDS.has(wordBefore[1]!.toLowerCase())) {
+      return true;
+    }
+  }
+  return false;
 }
 
 export function checkRawTailwindPalette(
@@ -38,16 +75,20 @@ export function checkRawTailwindPalette(
 
 export function checkRawHexAndRgba(
   files: readonly ScannedFile[],
-  options: { allowedHexFiles?: readonly string[]; maxLegacyRawHex?: number } = {}
+  options: {
+    allowedHexFiles?: readonly string[] | undefined;
+    maxLegacyRawHex?: number | undefined;
+  } = {}
 ): DesignViolation[] {
   const rawViolations: DesignViolation[] = [];
   for (const file of files) {
     if (matchesAnyPattern(file.rel, options.allowedHexFiles)) continue;
+    const isCss = path.extname(file.rel) === ".css";
     const clean = stripCommentsPreserveLines(file.content);
 
     for (const match of clean.matchAll(RAW_HEX_RE)) {
       const idx = match.index ?? 0;
-      if (isNonColorHashContext(clean, idx)) continue;
+      if (isNonColorHashContext(clean, idx, match[0], isCss)) continue;
       rawViolations.push({
         ruleId: "DESIGN-RAW-HEX",
         file: file.rel,

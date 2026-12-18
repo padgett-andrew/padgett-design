@@ -338,6 +338,104 @@ describe("@apadgett/design/testing — describeDesignCompliance & auditDesignCom
     expect(ratcheted.checks.noUppercaseEyebrows).toEqual([]);
     expect(ratcheted.checks.maxOneContainment).toEqual([]);
   });
+
+  it("handles nested JSX in braced props, data-class, https:// URLs, prose store numbers, hero={false}, and ancestor touch-pan-y", () => {
+    const dir = createFixtureRepo({
+      "src/NestedProps.tsx": `
+        export function Legend(props: { active: boolean }) {
+          return (
+            <div data-class="uppercase">
+              <p>Docs at https://example.com/guide</p>
+              <Show
+                when={props.active}
+                fallback={
+                  <div>
+                    <span class="h-2 w-2" style={{ background: "red" }} />
+                    <span class="h-2 w-2" style={{ color: "blue" }} />
+                    <button type="button" class="h-8 w-8">X</button>
+                  </div>
+                }
+              >
+                <span>Active</span>
+              </Show>
+            </div>
+          );
+        }
+      `,
+      "src/Merchants.ts": `
+        export const POOLS = [
+          { merchant: "Trader Joe's", rawDescription: "TRADER JOES #114" },
+          { merchant: "Whole Foods", rawDescription: "WHOLEFDS MKT #1024" },
+          { merchant: "Dunkin'", rawDescription: "DUNKIN #351904" },
+          { label: "Order #418" },
+        ];
+      `,
+      "src/NonBorderedCard.tsx": `
+        export function NonBordered() {
+          return (
+            <div>
+              <Card hero={false} calm={false}>
+                <div class="border border-border rounded-xl p-3">Single containment level</div>
+              </Card>
+            </div>
+          );
+        }
+      `,
+      "src/charts/WrappedChart.tsx": `
+        import { createChartTouchScrub, createChartWidth } from "@apadgett/design/solid";
+        export function WrappedChart() {
+          const chart = createChartWidth(340);
+          const scrub = createChartTouchScrub({ container: chart.element, resolveIndex: () => 0 });
+          return (
+            <div ref={chart.ref} class="w-full touch-pan-y select-none">
+              <Show when={true}>
+                <svg viewBox={\`0 0 \${chart.width()} 200\`} class="block w-full" {...scrub.handlers}>
+                  <text font-size="12">Mon</text>
+                </svg>
+              </Show>
+            </div>
+          );
+        }
+      `,
+      "src/charts/UnwrappedSpreadChart.tsx": `
+        export function Unwrapped(props: { handlers: Record<string, unknown> }) {
+          return (
+            <div class="w-full">
+              <svg viewBox="0 0 400 200" class="block w-full" {...props.handlers} />
+            </div>
+          );
+        }
+      `,
+    });
+
+    const result = auditDesignCompliance({ rootDir: dir, checkPackageSync: false });
+
+    // 1. Nested fallback spans are individually reported at their own lines (never on <Show>)
+    const styleViolations = result.checks.noInlineStyles ?? [];
+    expect(styleViolations).toHaveLength(2);
+    expect(styleViolations.every((v) => v.what.includes("<span>"))).toBe(true);
+    expect(styleViolations[0]?.line).toBe(10);
+    expect(styleViolations[1]?.line).toBe(11);
+
+    // Nested compact button inside fallback={} is also caught
+    expect(result.checks.mobileTouchTargets?.map((v) => `${v.file}:${v.line}`)).toEqual([
+      "src/NestedProps.tsx:12",
+    ]);
+
+    // data-class="uppercase" is NOT mistaken for class="uppercase"
+    expect(result.checks.noUppercaseEyebrows).toEqual([]);
+
+    // 2. Decimal store/reference numbers are NOT flagged as hex colors
+    expect(result.checks.rawHexAndRgba).toEqual([]);
+
+    // 3. <Card hero={false} calm={false}> is tonal, so single bordered child passes
+    expect(result.checks.maxOneContainment).toEqual([]);
+
+    // 4. Ancestor touch-pan-y satisfies wrapped chart, while unwrapped {...props.handlers} fails
+    expect(result.checks.chartContracts?.map((v) => v.file)).toEqual([
+      "src/charts/UnwrappedSpreadChart.tsx",
+    ]);
+  });
 });
 
 describe("@apadgett/design/testing — brand-agnostic describeUiHygiene & WCAG contrast", () => {

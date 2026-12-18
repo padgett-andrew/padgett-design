@@ -10,7 +10,7 @@
 preview/ (demo app)     tests/ (unit & contract verification)
       │                              │
       ▼                              ▼
-src/solid/ (Solid 2 UI) ──▶ src/tokens.ts & src/charts.ts (pure TS)
+src/solid/ (Solid 2 UI) ──▶ src/tokens.js & src/charts.ts (pure ESM/TS)
       │                              ▲
       ▼                              │
 src/css/ & fonts/ (canonical CSS) ◀── scripts/generate-tokens.mjs ──▶ tokens.json & design-manifest.json
@@ -21,12 +21,12 @@ src/css/ & fonts/ (canonical CSS) ◀── scripts/generate-tokens.mjs ──�
 | :--- | :--- | :--- | :--- |
 | CSS & Fonts | `src/css/`, `fonts/` | Canonical Dark/Light tokens, accents, Tailwind v4 theme bridge, `.safe-pt`/`.safe-pb-bare`, >8 KB `.woff2` subsets | Any JS/TS |
 | Theme Boot | `src/theme-init.js` | Zero-dep strict-CSP external theme initializer | Any modules |
-| Pure Runtime TS | `src/tokens.ts`, `src/charts.ts` | `SANCTUARY_TOKENS`, `THEME_META_COLORS`, `getChartTheme`, `createThemeInitScript`, SVG math | `node:*`, `solid-js`, `vitest` |
+| Pure Runtime ESM/TS | `src/tokens.js`, `src/tokens.d.ts`, `src/charts.ts` | `SANCTUARY_TOKENS`, `THEME_META_COLORS`, `getChartTheme`, `createThemeInitScript`, SVG math | `node:*`, `solid-js`, `vitest` |
 | SolidJS 2 Kit | `src/solid/` (`primitives/` + `Sheet.tsx`, `Theme.tsx`, `Toast.tsx`, `ConfirmButton.tsx`, `charts.ts`) | Accessible tonal-default UI primitives & ResizeObserver chart hooks | `node:*`, `vitest` |
-| Governance Suite | `src/testing/` | `describeDesignCompliance`, `describeUiHygiene`, WCAG contrast math | Imported only by test suites |
+| Governance Suite | `src/testing/` | `describeDesignCompliance`, `describeUiHygiene`, pure `audit.ts`, WCAG contrast math | Imported only by test suites |
 | Generated Artifacts | `tokens.json`, `design-manifest.json` | Machine-readable token tree & agent-ready rule/primitive catalog | Never hand-edit (`npm run build:tokens`) |
 
 ## 3. Key Invariants
-1. **Zero Token Drift:** `tests/tokens.test.ts` parses `src/css/tokens.css` and `src/css/accents.css` directly, enforcing WCAG 2.1 AA (`>= 4.5:1`) across all 9 mineral hues × 4 surfaces plus 100% parity with `src/tokens.ts`, `tokens.json`, `design-manifest.json`, and `src/theme-init.js`.
+1. **Zero Token Drift:** `tests/tokens.test.ts` parses `src/css/tokens.css` and `src/css/accents.css` directly, enforcing WCAG 2.1 AA (`>= 4.5:1`) across all 9 mineral hues × 4 surfaces plus 100% parity with `src/tokens.js`, `tokens.json`, `design-manifest.json`, and `src/theme-init.js`.
 2. **Pit-of-Success Defaults:** `<Card>` defaults to borderless `.tonal-panel` (`tonal={false}` / `variant="bordered"` opt-in), `SegmentedControl` enforces `min-w-[44px] sm:min-w-0`, and `primitives.css` ships `.safe-pt` and `.safe-pb-bare` to eliminate inline `style=` attributes.
 3. **Self-Enforcing CI:** `.github/workflows/ci.yml` delegates to `padgett-andrew/workflows/.github/workflows/cf-verify.yml@v2` running `npm run verify` (Biome `check`, Solid 2 ESLint, `tsc`, `padgett-check --all`, `knip`, Vitest, Vite preview build).

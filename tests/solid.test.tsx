@@ -8,11 +8,16 @@ import {
   Card,
   ConfirmButton,
   EmptyState,
+  Field,
+  Input,
   PageSkeleton,
+  ProgressBar,
   resetSheetScrollLockForTests,
   SegmentedControl,
+  Select,
   Sheet,
   Skeleton,
+  Textarea,
   ThemeProvider,
   ThemeToggleButton,
   ToastProvider,
@@ -25,6 +30,7 @@ afterEach(() => {
   cleanup();
   resetSheetScrollLockForTests();
   document.body.style.overflow = "";
+  vi.useRealTimers();
   Object.defineProperty(window, "matchMedia", {
     configurable: true,
     writable: true,
@@ -42,6 +48,8 @@ describe("@apadgett/design/solid components", () => {
     ));
     const btn = getByRole("button", { name: "Save" }) as HTMLButtonElement;
     expect(btn.disabled).toBe(true);
+    expect(btn.className).toContain("sm:min-h-[40px]");
+    expect(btn.className).toContain("rounded-[var(--pd-radius-sm)]");
     fireEvent.click(btn);
     expect(onClick).not.toHaveBeenCalled();
   });
@@ -128,6 +136,61 @@ describe("@apadgett/design/solid components", () => {
     expect(window.localStorage.getItem("test-theme")).toBe("light");
   });
 
+  it("associates Field labels, hints, and errors with Input, Select, Textarea, and explicit-for controls", () => {
+    const { getByLabelText, getByText } = render(() => (
+      <div>
+        <Field label="Email Address" hint="Used for notifications">
+          <Input type="email" />
+        </Field>
+        <Field label="Unit System" error="Select a valid unit">
+          <Select>
+            <option value="us">US</option>
+          </Select>
+        </Field>
+        <Field label="Notes">
+          <Textarea />
+        </Field>
+        <Field label="Custom Control" for="custom-input-id">
+          <input id="custom-input-id" type="text" />
+        </Field>
+      </div>
+    ));
+
+    const emailInput = getByLabelText("Email Address") as HTMLInputElement;
+    expect(emailInput.tagName).toBe("INPUT");
+    expect(emailInput.id).toBeTruthy();
+    const hintEl = getByText("Used for notifications");
+    expect(emailInput.getAttribute("aria-describedby")).toBe(hintEl.id);
+    expect(emailInput.getAttribute("aria-invalid")).toBeNull();
+
+    const unitSelect = getByLabelText("Unit System") as HTMLSelectElement;
+    expect(unitSelect.tagName).toBe("SELECT");
+    const errorEl = getByText("Select a valid unit");
+    expect(errorEl.getAttribute("role")).toBe("alert");
+    expect(unitSelect.getAttribute("aria-describedby")).toBe(errorEl.id);
+    expect(unitSelect.getAttribute("aria-invalid")).toBe("true");
+
+    const notesTextarea = getByLabelText("Notes") as HTMLTextAreaElement;
+    expect(notesTextarea.tagName).toBe("TEXTAREA");
+    expect(notesTextarea.id).toBeTruthy();
+
+    const customInput = getByLabelText("Custom Control") as HTMLInputElement;
+    expect(customInput.id).toBe("custom-input-id");
+  });
+
+  it("renders ProgressBar with ARIA progressbar semantics and zero inline style attributes", () => {
+    const { getByRole, container } = render(() => (
+      <ProgressBar pct={72} tone="sage" bandRange={[60, 85]} aria-label="Savings progress" />
+    ));
+
+    const bar = getByRole("progressbar", { name: "Savings progress" });
+    expect(bar.getAttribute("aria-valuenow")).toBe("72");
+    expect(bar.getAttribute("aria-valuemin")).toBe("0");
+    expect(bar.getAttribute("aria-valuemax")).toBe("100");
+    expect(container.innerHTML).not.toMatch(/\sstyle=/i);
+    expect(container.querySelectorAll("svg rect").length).toBe(2);
+  });
+
   it("renders Skeleton variants, boundary line counts, and accessible status semantics without borders", () => {
     const { container, getByRole } = render(() => (
       <div>
@@ -176,23 +239,26 @@ describe("@apadgett/design/solid components", () => {
     expect(statusEl.querySelectorAll(".skeleton.skeleton-text").length).toBe(2);
   });
 
-  it("renders tonal Card, EmptyState, and PageSkeleton without wireframe borders", () => {
+  it("renders default Card with surface-card and tonal Card, EmptyState, and PageSkeleton without wireframe borders", () => {
     const { getByText, container } = render(() => (
       <>
+        <Card>Surface Panel</Card>
         <Card tonal>Clean Panel</Card>
         <EmptyState title="No data yet" description="Nothing to show" />
         <PageSkeleton rows={2} />
       </>
     ));
-    const card = getByText("Clean Panel");
-    expect(card.className).toContain("tonal-panel");
-    expect(card.className).not.toContain("border-border");
+    const surfaceCard = getByText("Surface Panel");
+    expect(surfaceCard.className).toContain("surface-card");
+    const tonalCard = getByText("Clean Panel");
+    expect(tonalCard.className).toContain("tonal-panel");
+    expect(tonalCard.className).not.toContain("border-border");
     expect(container.innerHTML).not.toContain("border-dashed");
     expect(container.innerHTML).not.toContain("border-border");
     expect(container.querySelectorAll(".skeleton").length).toBe(3);
   });
 
-  it("updates Sheet transitions dynamically on matchMedia prefers-reduced-motion changes and cleans up listener", () => {
+  it("updates Sheet motion classes dynamically on matchMedia prefers-reduced-motion changes without inline styles", () => {
     let matchesReduced = false;
     const listeners = new Set<(e: MediaQueryListEvent) => void>();
     const addEventListener = vi.fn((event: string, cb: (e: MediaQueryListEvent) => void) => {
@@ -215,7 +281,12 @@ describe("@apadgett/design/solid components", () => {
 
     const [open, setOpen] = createSignal(true);
     const { container } = render(() => (
-      <Sheet open={open()} onClose={() => setOpen(false)} title="Motion Test">
+      <Sheet
+        open={open()}
+        onClose={() => setOpen(false)}
+        title="Motion Test"
+        footer={<Button onClick={() => setOpen(false)}>Done</Button>}
+      >
         <p>Body</p>
       </Sheet>
     ));
@@ -223,20 +294,24 @@ describe("@apadgett/design/solid components", () => {
 
     const dialog = container.querySelector("dialog") as HTMLDialogElement;
     expect(dialog).toBeTruthy();
-    expect(dialog.style.transition).toBe("transform 0.22s ease, max-height 0.22s ease");
+    expect(container.innerHTML).not.toMatch(/\sstyle=/i);
+    expect(dialog.className).toContain("pd-sheet-motion");
+    expect(dialog.getAttribute("data-reduced-motion")).toBe("false");
     expect(addEventListener).toHaveBeenCalledWith("change", expect.any(Function));
 
     // Toggle reduced motion ON dynamically
     matchesReduced = true;
     for (const cb of listeners) cb({ matches: true } as MediaQueryListEvent);
     flush();
-    expect(dialog.style.transition).toBe("none");
+    expect(dialog.className).toContain("transition-none");
+    expect(dialog.getAttribute("data-reduced-motion")).toBe("true");
 
     // Toggle reduced motion OFF dynamically
     matchesReduced = false;
     for (const cb of listeners) cb({ matches: false } as MediaQueryListEvent);
     flush();
-    expect(dialog.style.transition).toBe("transform 0.22s ease, max-height 0.22s ease");
+    expect(dialog.className).toContain("pd-sheet-motion");
+    expect(dialog.getAttribute("data-reduced-motion")).toBe("false");
 
     // Close sheet and confirm listener cleanup
     setOpen(false);
@@ -272,21 +347,65 @@ describe("@apadgett/design/solid components", () => {
     }
   });
 
-  it("shows and dismisses Toast notifications", () => {
+  it("shows and dismisses Toast notifications, uses assertive alert for errors, caps stack, and clears timers on dismiss/unmount", () => {
+    vi.useFakeTimers();
+    const clearTimeoutSpy = vi.spyOn(globalThis, "clearTimeout");
+
     function Trigger() {
       const toast = useToast();
-      return <Button onClick={() => toast.success("Saved!")}>Notify</Button>;
+      return (
+        <div>
+          <Button onClick={() => toast.success("Saved!")}>Success</Button>
+          <Button onClick={() => toast.error("Sync failed")}>Error</Button>
+          <Button onClick={() => toast.show("Toast One")}>One</Button>
+          <Button onClick={() => toast.show("Toast Two")}>Two</Button>
+        </div>
+      );
     }
-    const { getByRole, queryByText } = render(() => (
-      <ToastProvider durationMs={60000}>
+    const { getByRole, queryByText, unmount } = render(() => (
+      <ToastProvider durationMs={3000} maxToasts={2}>
         <Trigger />
       </ToastProvider>
     ));
-    fireEvent.click(getByRole("button", { name: "Notify" }));
+
+    // Success toast uses role="status" + aria-live="polite"
+    fireEvent.click(getByRole("button", { name: "Success" }));
     flush();
+    const statusRegion = getByRole("status");
+    expect(statusRegion.getAttribute("aria-live")).toBe("polite");
     expect(queryByText("Saved!")).toBeTruthy();
+
+    // Duplicate message does not create a second toast
+    fireEvent.click(getByRole("button", { name: "Success" }));
+    flush();
+    expect(document.querySelectorAll('[role="status"]').length).toBe(1);
+
+    // Manual dismiss clears pending timer
+    clearTimeoutSpy.mockClear();
     fireEvent.click(getByRole("button", { name: /Dismiss notification: Saved!/ }));
     flush();
     expect(queryByText("Saved!")).toBeNull();
+    expect(clearTimeoutSpy).toHaveBeenCalled();
+
+    // Error toast uses role="alert" + aria-live="assertive"
+    fireEvent.click(getByRole("button", { name: "Error" }));
+    flush();
+    const alertRegion = getByRole("alert");
+    expect(alertRegion.getAttribute("aria-live")).toBe("assertive");
+    expect(queryByText("Sync failed")).toBeTruthy();
+
+    // Stack cap evicts oldest toast when maxToasts is exceeded
+    fireEvent.click(getByRole("button", { name: "One" }));
+    fireEvent.click(getByRole("button", { name: "Two" }));
+    flush();
+    expect(queryByText("Sync failed")).toBeNull();
+    expect(queryByText("Toast One")).toBeTruthy();
+    expect(queryByText("Toast Two")).toBeTruthy();
+
+    // Unmount clears remaining timers cleanly
+    clearTimeoutSpy.mockClear();
+    unmount();
+    flush();
+    expect(clearTimeoutSpy).toHaveBeenCalledTimes(2);
   });
 });

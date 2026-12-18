@@ -65,7 +65,7 @@ html.light [data-accent="plum"] {
   --pd-glow-secondary: rgba(92, 74, 151, 0.04);
 }
 
-/* Atmospheric Teal — weather */
+/* Atmospheric Teal — secondary / optional accent */
 html.dark[data-accent="teal"],
 html[data-accent="teal"],
 [data-accent="teal"] {
@@ -83,7 +83,7 @@ html.light [data-accent="teal"] {
   --pd-glow-secondary: rgba(39, 96, 132, 0.04);
 }
 
-/* Warm Amber — macros */
+/* Warm Amber — highlight / optional accent */
 html.dark[data-accent="amber"],
 html[data-accent="amber"],
 [data-accent="amber"] {

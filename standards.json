@@ -10,6 +10,6 @@
   },
   "docs": {
     "files": ["AGENTS.md", "ARCHITECTURE.md"],
-    "skillDirs": [".agents/skills"]
+    "skillDirs": [".agents/skills", "skills"]
   }
 }

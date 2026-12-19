@@ -9,7 +9,7 @@ Pin to a release tag in `package.json` (ensure `.npmrc` includes `allow-git=root
 ```json
 {
   "dependencies": {
-    "@apadgett/design": "github:padgett-andrew/padgett-design#v1.6.0"
+    "@apadgett/design": "github:padgett-andrew/padgett-design#v1.7.0"
   }
 }
 ```
@@ -62,13 +62,13 @@ Import `Button`, `Badge`, `Card` (non-interactive tonal by default; `CardButton`
 ### Bundled Agent Skills (`skills/`)
 Ships reusable workflow skills under `skills/` (including [skills/copy-restraint/SKILL.md](./skills/copy-restraint/SKILL.md)) alongside [DESIGN.md](./DESIGN.md) for consumer repositories.
 
-## What's New in `v1.6.0`
+## What's New in `v1.7.0`
 
-- **Full 6-Surface WCAG 2.1 AA & Focus-Ring Hardening:** Calibrated dark `plum` (`#c082b0`), light `terracotta` (`#9e4a2e`), and light `cerulean` (`#2c6692`) so all 9 mineral hues clear `>= 4.5:1` across all 6 opaque surfaces including `surface-hover`, upgraded focus rings to solid `focus-visible:ring-accent`, hardened `FormFields` borders (`>= 3.0:1`), fixed dark-mode `@media print` token resets, layered CSS utilities cleanly, exposed `--shadow-*` in Tailwind v4 `@theme inline`, and added true `Newsreader Variable` italic `.woff2` subsets.
-- **Chart Kit Geometry & Interaction Hardening:** `buildChartAreaPath` and `buildChartBandPath` emit disjoint closed polygons across `null`/`NaN` gaps, `formatChartTick` handles tiny spans & non-finite inputs, `createChartWidth` supports configurable `minWidth` and unconditional initial measurement, and `createChartTouchScrub` uses capture-phase outside clicks, scroll/resize rect invalidation, and keyboard scrubbing.
-- **SolidJS 2.0 A11y, Theme Parity & Type Isolation:** Wired ARIA dialog labels/descriptions, focus restoration, and native `onClose` scroll-lock cleanup in `Sheet`/`ConfirmDialog`; focus management in `ConfirmButton`; Solid 2.0 persistent `aria-live` containers, sage success styling, `info()`, and hover/focus pause in `Toast`; unified `fallbackTheme`, `apple-mobile-web-app-status-bar-style`, and cross-tab `storage` sync across `theme-init.js`, `createThemeInitScript()`, and `ThemeProvider`; enabled `exactOptionalPropertyTypes` + `tsconfig.runtime.json`; and fixed `./solid/*` subpath exports.
-- **Hardened Compliance Scanner & Reusable Accent Matrix:** Fixed JSX apostrophe & regex-literal comment stripping, multi-`<svg>` detection, static-`viewBox` `<text>` detection, `.tsx` class-constant scanning, raw-Tailwind nested border detection, CSS Color 4 color parsing, TS generic arrow handling, and exported `describeAccentContrastMatrix()`.
-- **Bundled Copy-Restraint Skill & Release Automation:** Ships `skills/copy-restraint/SKILL.md` and adds `kantorei` plus `--only=` validation to `scripts/bump-consumers.mjs`.
+- **Interactive Chart A11y by Default:** `createChartTouchScrub` now requires `count` and returns `svgProps` (`tabindex`, `role="img"`, `aria-roledescription`, pointer + keyboard handlers), paired with `ChartLiveRegion` (`@apadgett/design/solid`) and `DESIGN-CHART-KEYBOARD` / `DESIGN-CHART-LIVE-REGION` compliance rules (`@apadgett/design/testing`).
+- **Toast Undo Actions & Live-Region Hardening:** Moved `aria-atomic="true"` onto individual toast items, keyed toast rendering by stable ID for clean deduplication, isolated hover vs focus pause states, and added optional `action?: { label, onClick }` for Undo workflows.
+- **Semantic Interactive Cards, WAI-ARIA Menu & SkipLink:** Removed clickable-`<div>` cursor encouragement from `Card`, added semantic `CardButton` and `CardLink`, and shipped accessible `Menu` (arrow keys, Home/End, typeahead, Tab/Escape focus restoration) and `SkipLink` primitives.
+- **Framework-Agnostic Swipe Core (`@apadgett/design/swipe`):** Extracted zero-Solid bottom-sheet drag, velocity, and backdrop physics to `@apadgett/design/swipe` for Solid, React, Astro, and vanilla consumers while preserving `./solid/sheet-swipe`.
+- **Calibrated Font Fallbacks & Dark/Light Print Accents:** Added OpenType metric-matched fallback `@font-face` rules (`size-adjust`, `ascent-override`, `descent-override`) in `src/css/fonts.css` to minimize font-swap CLS, plus WCAG 2.1 AA (`>= 4.5:1`) light-ink mineral hue overrides in `src/css/motion-print.css` preserving `data-accent` across both dark and light print.
 
 ## Development & Release Workflow
 

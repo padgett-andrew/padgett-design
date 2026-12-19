@@ -7,7 +7,7 @@ import {
   type ParentProps,
   useContext,
 } from "solid-js";
-import { THEME_META_COLORS } from "../tokens";
+import { IOS_STATUS_BAR_STYLES, THEME_META_COLORS } from "../tokens";
 import { SegmentedControl } from "./primitives";
 
 export type ThemePreference = "dark" | "light" | "system";
@@ -32,9 +32,11 @@ function getSystemTheme(fallback: ResolvedTheme): ResolvedTheme {
   if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
     return fallback;
   }
-  const mq = window.matchMedia("(prefers-color-scheme: light)");
-  if (!mq) return fallback;
-  return mq.matches ? "light" : "dark";
+  const lightMq = window.matchMedia("(prefers-color-scheme: light)");
+  if (lightMq?.matches) return "light";
+  const darkMq = window.matchMedia("(prefers-color-scheme: dark)");
+  if (darkMq?.matches) return "dark";
+  return fallback;
 }
 
 function applyThemeToDom(resolved: ResolvedTheme, pref: ThemePreference): void {
@@ -52,18 +54,26 @@ function applyThemeToDom(resolved: ResolvedTheme, pref: ThemePreference): void {
       resolved === "light" ? THEME_META_COLORS.light : THEME_META_COLORS.dark
     );
   }
+
+  const statusMeta = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+  if (statusMeta) {
+    statusMeta.setAttribute(
+      "content",
+      resolved === "light" ? IOS_STATUS_BAR_STYLES.light : IOS_STATUS_BAR_STYLES.dark
+    );
+  }
 }
 
 export function ThemeProvider(
   props: ParentProps<{
-    storageKey?: string;
-    defaultPreference?: ThemePreference;
-    fallbackTheme?: ResolvedTheme;
+    storageKey?: string | undefined;
+    defaultPreference?: ThemePreference | "auto" | undefined;
+    fallbackTheme?: ResolvedTheme | undefined;
   }>
 ) {
   const storageKey = () => props.storageKey ?? "pd-theme";
-  const defaultPref = () => props.defaultPreference ?? "system";
-  const fallbackTheme = () => props.fallbackTheme ?? "dark";
+  const defaultPref = (): ThemePreference => normalizePref(props.defaultPreference, "system");
+  const fallbackTheme = (): ResolvedTheme => (props.fallbackTheme === "light" ? "light" : "dark");
 
   const readInitial = (): ThemePreference => {
     if (typeof window === "undefined") return defaultPref();
@@ -80,18 +90,41 @@ export function ThemeProvider(
   );
 
   createEffect(
-    () => true,
-    () => {
+    () => fallbackTheme(),
+    (fallback) => {
+      setSystemTheme(getSystemTheme(fallback));
       if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
-      const mq = window.matchMedia("(prefers-color-scheme: light)");
-      if (!mq || typeof mq.addEventListener !== "function") return;
-      const onChange = (e: MediaQueryListEvent) => setSystemTheme(e.matches ? "light" : "dark");
-      mq.addEventListener("change", onChange);
+      const lightMq = window.matchMedia("(prefers-color-scheme: light)");
+      const darkMq = window.matchMedia("(prefers-color-scheme: dark)");
+      const onChange = () => setSystemTheme(getSystemTheme(fallback));
+      const cleanups: Array<() => void> = [];
+      for (const mq of [lightMq, darkMq]) {
+        if (mq && typeof mq.addEventListener === "function") {
+          mq.addEventListener("change", onChange);
+          cleanups.push(() => {
+            if (typeof mq.removeEventListener === "function") {
+              mq.removeEventListener("change", onChange);
+            }
+          });
+        }
+      }
       return () => {
-        if (typeof mq.removeEventListener === "function") {
-          mq.removeEventListener("change", onChange);
+        for (const dispose of cleanups) dispose();
+      };
+    }
+  );
+
+  createEffect(
+    () => ({ key: storageKey(), fallback: defaultPref() }),
+    ({ key, fallback }) => {
+      if (typeof window === "undefined") return;
+      const onStorage = (e: StorageEvent) => {
+        if (e.key === key) {
+          setPreferenceSignal(normalizePref(e.newValue, fallback));
         }
       };
+      window.addEventListener("storage", onStorage);
+      return () => window.removeEventListener("storage", onStorage);
     }
   );
 
@@ -115,7 +148,7 @@ export function ThemeProvider(
   );
 
   const setPreference = (next: ThemePreference | "auto") => {
-    setPreferenceSignal(next === "auto" ? "system" : next);
+    setPreferenceSignal(normalizePref(next, defaultPref()));
   };
 
   const toggle = () => {
@@ -137,7 +170,7 @@ export function useTheme(): ThemeContextValue {
   return ctx;
 }
 
-export function ThemeSegmentedControl(props: { class?: string }) {
+export function ThemeSegmentedControl(props: { class?: string | undefined }) {
   const { preference, setPreference } = useTheme();
   return (
     <SegmentedControl
@@ -154,7 +187,7 @@ export function ThemeSegmentedControl(props: { class?: string }) {
   );
 }
 
-export function ThemeToggleButton(props: { class?: string }) {
+export function ThemeToggleButton(props: { class?: string | undefined }) {
   const { resolved, toggle } = useTheme();
   return (
     <button
@@ -163,7 +196,7 @@ export function ThemeToggleButton(props: { class?: string }) {
       aria-label={resolved() === "dark" ? "Switch to light mode" : "Switch to dark mode"}
       title={resolved() === "dark" ? "Switch to light mode" : "Switch to dark mode"}
       class={[
-        "inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border border-border-strong bg-surface-elevated text-text-secondary transition hover:bg-surface-hover hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 sm:h-10 sm:w-10",
+        "inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border border-border-strong bg-surface-elevated text-text-secondary transition motion-reduce:transition-none hover:bg-surface-hover hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:h-10 sm:w-10",
         props.class,
       ]}
     >

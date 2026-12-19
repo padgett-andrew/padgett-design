@@ -4,20 +4,20 @@ import { Button, type ButtonSize, type ButtonVariant } from "./primitives";
 
 export interface ConfirmButtonProps {
   label: JSX.Element;
-  confirmLabel?: string;
-  cancelLabel?: string;
-  busyLabel?: string;
-  busy?: boolean;
-  disabled?: boolean;
-  variant?: ButtonVariant;
-  confirmVariant?: ButtonVariant;
-  size?: ButtonSize;
-  class?: string;
-  ariaLabel?: string;
-  title?: string;
-  stopPropagation?: boolean;
+  confirmLabel?: string | undefined;
+  cancelLabel?: string | undefined;
+  busyLabel?: string | undefined;
+  busy?: boolean | undefined;
+  disabled?: boolean | undefined;
+  variant?: ButtonVariant | undefined;
+  confirmVariant?: ButtonVariant | undefined;
+  size?: ButtonSize | undefined;
+  class?: string | undefined;
+  ariaLabel?: string | undefined;
+  title?: string | undefined;
+  stopPropagation?: boolean | undefined;
   resetKey?: unknown;
-  armCooldownMs?: number;
+  armCooldownMs?: number | undefined;
   onConfirm: () => void | Promise<void>;
 }
 
@@ -28,9 +28,17 @@ export function ConfirmButton(props: ConfirmButtonProps) {
   const [confirming, setConfirming] = createSignal(false);
   const [localBusy, setLocalBusy] = createSignal(false);
   let containerRef: HTMLDivElement | undefined;
+  let triggerRef: HTMLButtonElement | undefined;
   let armedAt = 0;
+  let wasConfirming = false;
+  let restoreTriggerFocus = false;
 
   const isBusy = () => Boolean(props.busy || localBusy());
+
+  const disarm = (restoreFocus: boolean) => {
+    restoreTriggerFocus = restoreFocus;
+    setConfirming(false);
+  };
 
   createEffect(
     () => ({
@@ -40,7 +48,7 @@ export function ConfirmButton(props: ConfirmButtonProps) {
     }),
     ({ busy }) => {
       if (!busy) {
-        setConfirming(false);
+        disarm(false);
       }
     }
   );
@@ -48,8 +56,21 @@ export function ConfirmButton(props: ConfirmButtonProps) {
   createEffect(
     () => confirming(),
     (isConfirming) => {
-      if (!isConfirming || typeof document === "undefined") return;
+      if (typeof document === "undefined") return;
+
+      if (!isConfirming) {
+        if (wasConfirming && restoreTriggerFocus) {
+          triggerRef?.focus();
+        }
+        wasConfirming = false;
+        restoreTriggerFocus = false;
+        return;
+      }
+
+      wasConfirming = true;
+      restoreTriggerFocus = false;
       const el = containerRef;
+      el?.querySelector<HTMLButtonElement>("button")?.focus();
 
       const handleKeyDown = (e: KeyboardEvent) => {
         if (e.key === "Escape" && !isBusy()) {
@@ -63,19 +84,19 @@ export function ConfirmButton(props: ConfirmButtonProps) {
               delete parentDialog.dataset.confirmEscPending;
             }, 0);
           }
-          setConfirming(false);
+          disarm(true);
         }
       };
 
       const handlePointerDown = (e: PointerEvent) => {
         if (isBusy()) return;
         if (el && !el.contains(e.target as Node)) {
-          setConfirming(false);
+          disarm(false);
         }
       };
 
       const handleExternalDisarm = () => {
-        if (!isBusy()) setConfirming(false);
+        if (!isBusy()) disarm(true);
       };
 
       document.addEventListener("keydown", handleKeyDown, { capture: true });
@@ -100,7 +121,7 @@ export function ConfirmButton(props: ConfirmButtonProps) {
       await props.onConfirm();
     } finally {
       setLocalBusy(false);
-      setConfirming(false);
+      disarm(true);
     }
   };
 
@@ -109,6 +130,9 @@ export function ConfirmButton(props: ConfirmButtonProps) {
       when={confirming()}
       fallback={
         <Button
+          ref={(el) => {
+            triggerRef = el;
+          }}
           size={props.size ?? "sm"}
           variant={props.variant ?? "danger"}
           disabled={props.disabled || isBusy()}
@@ -157,7 +181,7 @@ export function ConfirmButton(props: ConfirmButtonProps) {
           class="min-h-[44px] sm:min-h-[36px]"
           onClick={(e) => {
             if (props.stopPropagation) e.stopPropagation();
-            setConfirming(false);
+            disarm(true);
           }}
         >
           {props.cancelLabel ?? "Cancel"}

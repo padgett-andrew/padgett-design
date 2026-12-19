@@ -1,0 +1,7 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": []
+  },
+  "include": ["src/charts.ts", "src/tokens.d.ts", "src/solid/**/*"]
+}

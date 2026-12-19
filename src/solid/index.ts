@@ -9,7 +9,12 @@ export {
   type TouchAxisLock,
 } from "../charts";
 export { ConfirmButton, type ConfirmButtonProps } from "./ConfirmButton";
-export { createChartTouchScrub, createChartWidth } from "./charts";
+export {
+  type ChartTouchScrubOptions,
+  type ChartWidthOptions,
+  createChartTouchScrub,
+  createChartWidth,
+} from "./charts";
 export {
   Badge,
   type BadgeTone,

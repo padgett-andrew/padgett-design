@@ -34,8 +34,9 @@ export function Button(props: ButtonProps) {
     <button
       type={props.type ?? "button"}
       disabled={Boolean(props.disabled || props.loading)}
+      aria-busy={props.loading ? "true" : undefined}
       class={[
-        "inline-flex cursor-pointer items-center justify-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 disabled:cursor-not-allowed disabled:opacity-50",
+        "inline-flex cursor-pointer items-center justify-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 disabled:cursor-not-allowed disabled:opacity-50",
         BUTTON_VARIANTS[props.variant ?? "secondary"],
         BUTTON_SIZES[props.size ?? "md"],
         props.class,

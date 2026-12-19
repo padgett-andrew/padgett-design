@@ -1,7 +1,8 @@
 import { createEffect, createSignal, untrack } from "solid-js";
 import { classifyTouchScrubAxis, type TouchAxisLock } from "../charts";
 
-const MIN_CHART_WIDTH_PX = 200;
+const DEFAULT_MIN_CHART_WIDTH_PX = 80;
+const DEFAULT_COMPACT_BREAKPOINT_PX = 460;
 const RESIZE_NOISE_THRESHOLD_PX = 4;
 
 interface TouchGestureSession {
@@ -13,28 +14,37 @@ interface TouchGestureSession {
   wasPinned: boolean;
 }
 
+export interface ChartWidthOptions {
+  /** Minimum valid measured container width in CSS pixels (default: 80). */
+  minWidth?: number | undefined;
+  /** Breakpoint below which `isCompact()` returns true (default: 460). */
+  compactBreakpoint?: number | undefined;
+}
+
 /**
  * Observes a chart container's rendered CSS width so SVG viewBoxes render at
  * 1:1 CSS pixels across mobile and desktop viewports, keeping axis labels crisp.
  */
-export function createChartWidth(defaultWidth = 350) {
+export function createChartWidth(defaultWidth = 350, options?: ChartWidthOptions) {
+  const minWidth = Math.max(1, options?.minWidth ?? DEFAULT_MIN_CHART_WIDTH_PX);
+  const compactBreakpoint = options?.compactBreakpoint ?? DEFAULT_COMPACT_BREAKPOINT_PX;
   const [width, setWidth] = createSignal(defaultWidth);
-  const [el, setEl] = createSignal<HTMLDivElement | null>(null);
+  const [el, setEl] = createSignal<HTMLElement | null>(null);
 
   createEffect(
     () => el(),
     (node) => {
       if (!node || typeof window === "undefined") return;
 
-      const applyWidth = (rawWidth: number) => {
-        if (!Number.isFinite(rawWidth) || rawWidth < MIN_CHART_WIDTH_PX) return;
+      const applyWidth = (rawWidth: number, force = false) => {
+        if (!Number.isFinite(rawWidth) || rawWidth < minWidth) return;
         const next = Math.round(rawWidth);
         setWidth((current) =>
-          Math.abs(next - current) < RESIZE_NOISE_THRESHOLD_PX ? current : next
+          !force && Math.abs(next - current) < RESIZE_NOISE_THRESHOLD_PX ? current : next
         );
       };
 
-      applyWidth(node.getBoundingClientRect().width);
+      applyWidth(node.getBoundingClientRect().width, true);
       if (typeof ResizeObserver === "undefined") return;
 
       let rafId: number | null = null;
@@ -73,10 +83,10 @@ export function createChartWidth(defaultWidth = 350) {
   );
 
   return {
-    ref: (node: HTMLDivElement) => setEl(node),
+    ref: (node: HTMLElement | null) => setEl(node),
     element: el,
     width,
-    isCompact: () => width() < 460,
+    isCompact: () => width() < compactBreakpoint,
   };
 }
 
@@ -129,17 +139,42 @@ function lockTouchAxis(
   return nextAxis;
 }
 
+function resolveKeyboardStep(
+  key: string,
+  current: number | null,
+  total: number,
+  isRtl: boolean
+): number | null {
+  if (total <= 0) return null;
+  const forwardKey = isRtl ? "ArrowLeft" : "ArrowRight";
+  const backwardKey = isRtl ? "ArrowRight" : "ArrowLeft";
+  if (key === forwardKey) {
+    return current === null ? 0 : Math.min(total - 1, current + 1);
+  }
+  if (key === backwardKey) {
+    return current === null ? total - 1 : Math.max(0, current - 1);
+  }
+  if (key === "Home") return 0;
+  if (key === "End") return total - 1;
+  return null;
+}
+
+export interface ChartTouchScrubOptions {
+  container: () => HTMLElement | null;
+  resolveIndex: (clientX: number, rect: DOMRect) => number | null;
+  width?: (() => number) | undefined;
+  /** Optional series length enabling ArrowLeft/ArrowRight/Home/End keyboard scrubbing. */
+  count?: (() => number) | number | undefined;
+}
+
 /**
- * Shared pointer/touch state machine for interactive SVG charts:
+ * Shared pointer, touch, and keyboard state machine for interactive SVG charts:
  * - Mouse hovers live and clears on pointerleave.
  * - Touch uses touch-pan-y so vertical scrolling is never trapped.
  * - Horizontal touch drag scrubs and pins on lift; tapping pins/unpins.
+ * - Keyboard ArrowLeft/ArrowRight/Home/End/Escape scrub when `count` is provided.
  */
-export function createChartTouchScrub(options: {
-  container: () => HTMLElement | null;
-  resolveIndex: (clientX: number, rect: DOMRect) => number | null;
-  width?: () => number;
-}) {
+export function createChartTouchScrub(options: ChartTouchScrubOptions) {
   const [hoverIdx, setHoverIdx] = createSignal<number | null>(null);
   const [pinned, setPinned] = createSignal(false);
   const rectCache = createCachedRectTracker(options.width);
@@ -169,18 +204,33 @@ export function createChartTouchScrub(options: {
   }
 
   createEffect(
+    () => true,
+    () => {
+      if (typeof window === "undefined") return;
+      const invalidate = () => rectCache.clear();
+      window.addEventListener("scroll", invalidate, { capture: true, passive: true });
+      window.addEventListener("resize", invalidate, { passive: true });
+      return () => {
+        window.removeEventListener("scroll", invalidate, { capture: true });
+        window.removeEventListener("resize", invalidate);
+      };
+    }
+  );
+
+  createEffect(
     () => pinned(),
     (isPinned) => {
       if (!isPinned || typeof document === "undefined") return;
       const onOutsidePointerDown = (e: PointerEvent) => {
         const node = options.container();
-        if (node && !node.contains(e.target as Node)) {
+        if (!node?.contains(e.target as Node)) {
           setPinned(false);
           setHoverIdx(null);
         }
       };
-      document.addEventListener("pointerdown", onOutsidePointerDown);
-      return () => document.removeEventListener("pointerdown", onOutsidePointerDown);
+      document.addEventListener("pointerdown", onOutsidePointerDown, { capture: true });
+      return () =>
+        document.removeEventListener("pointerdown", onOutsidePointerDown, { capture: true });
     }
   );
 
@@ -239,6 +289,28 @@ export function createChartTouchScrub(options: {
     if (e.pointerType === "mouse" && !pinned()) setHoverIdx(null);
   };
 
+  const onKeyDown = (e: KeyboardEvent & { currentTarget: SVGSVGElement }) => {
+    if (e.key === "Escape") {
+      if (hoverIdx() !== null || pinned()) {
+        e.preventDefault();
+        clear();
+      }
+      return;
+    }
+    const rawCount = options.count;
+    const total = typeof rawCount === "function" ? rawCount() : (rawCount ?? 0);
+    if (total <= 0) return;
+    const isRtl =
+      typeof window !== "undefined" &&
+      typeof window.getComputedStyle === "function" &&
+      window.getComputedStyle(e.currentTarget).direction === "rtl";
+    const nextIdx = resolveKeyboardStep(e.key, hoverIdx(), total, isRtl);
+    if (nextIdx === null) return;
+    e.preventDefault();
+    setPinned(true);
+    setHoverIdx(nextIdx);
+  };
+
   return {
     hoverIdx,
     pinned,
@@ -250,6 +322,7 @@ export function createChartTouchScrub(options: {
       onPointerUp,
       onPointerCancel,
       onPointerLeave,
+      onKeyDown,
     },
   };
 }

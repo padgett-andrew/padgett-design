@@ -56,9 +56,9 @@ function usage() {
   console.log(`Usage: npm run bump:consumers -- <tag> [options]
 
 Examples:
-  npm run bump:consumers -- v1.6.0 --dry-run
-  npm run bump:consumers -- v1.6.0
-  npm run bump:consumers -- v1.6.0 --only=apadgett-com,weather --skip-checks
+  npm run bump:consumers -- v1.7.0 --dry-run
+  npm run bump:consumers -- v1.7.0
+  npm run bump:consumers -- v1.7.0 --only=apadgett-com,weather --skip-checks
 
 Options:
   --dry-run                Print planned changes without modifying files or running commands
@@ -113,10 +113,10 @@ function parseArgs(argv) {
 
   if (!tag) {
     usage();
-    throw new Error("Missing required release tag (e.g. v1.6.0)");
+    throw new Error("Missing required release tag (e.g. v1.7.0)");
   }
   if (!/^v\d+\.\d+\.\d+([-.][a-zA-Z0-9.]+)?$/.test(tag)) {
-    throw new Error(`Invalid tag "${tag}". Expected semver tag like v1.6.0.`);
+    throw new Error(`Invalid tag "${tag}". Expected semver tag like v1.7.0.`);
   }
   validateOnlyConsumers(only);
 

@@ -1,3 +1,4 @@
+import { type AccentName, SANCTUARY_TOKENS } from "../tokens";
 import type { ContrastPair, DesignViolation } from "./types";
 
 export interface RgbaColor {
@@ -7,16 +8,33 @@ export interface RgbaColor {
   readonly a: number;
 }
 
+function parseAlpha(raw: string | undefined): number {
+  if (raw === undefined) return 1;
+  const trimmed = raw.trim();
+  if (trimmed.endsWith("%")) {
+    return Number.parseFloat(trimmed.slice(0, -1)) / 100;
+  }
+  return Number.parseFloat(trimmed);
+}
+
+function parseRgbChannel(raw: string): number {
+  const trimmed = raw.trim();
+  if (trimmed.endsWith("%")) {
+    return (Number.parseFloat(trimmed.slice(0, -1)) / 100) * 255;
+  }
+  return Number.parseFloat(trimmed);
+}
+
 export function parseColor(value: string): RgbaColor {
   const raw = value.trim();
-  const shortHex = /^#([0-9a-f]{3})$/i.exec(raw);
+  const shortHex = /^#([0-9a-f]{3,4})$/i.exec(raw);
   if (shortHex) {
     const h = shortHex[1]!;
     return {
       r: Number.parseInt(h[0]! + h[0]!, 16),
       g: Number.parseInt(h[1]! + h[1]!, 16),
       b: Number.parseInt(h[2]! + h[2]!, 16),
-      a: 1,
+      a: h.length === 4 ? Number.parseInt(h[3]! + h[3]!, 16) / 255 : 1,
     };
   }
   const hex6 = /^#([0-9a-f]{6})$/i.exec(raw);
@@ -39,14 +57,26 @@ export function parseColor(value: string): RgbaColor {
       a: Number.parseInt(h.slice(6, 8), 16) / 255,
     };
   }
-  const rgbaMatch =
-    /^rgba?\(\s*([0-9.]+)\s*,\s*([0-9.]+)\s*,\s*([0-9.]+)(?:\s*,\s*([0-9.]+))?\s*\)$/i.exec(raw);
-  if (rgbaMatch) {
+  const commaRgba =
+    /^rgba?\(\s*([0-9.]+%?)\s*,\s*([0-9.]+%?)\s*,\s*([0-9.]+%?)(?:\s*,\s*([0-9.]+%?))?\s*\)$/i.exec(
+      raw
+    );
+  if (commaRgba) {
     return {
-      r: Number.parseFloat(rgbaMatch[1]!),
-      g: Number.parseFloat(rgbaMatch[2]!),
-      b: Number.parseFloat(rgbaMatch[3]!),
-      a: rgbaMatch[4] !== undefined ? Number.parseFloat(rgbaMatch[4]) : 1,
+      r: parseRgbChannel(commaRgba[1]!),
+      g: parseRgbChannel(commaRgba[2]!),
+      b: parseRgbChannel(commaRgba[3]!),
+      a: parseAlpha(commaRgba[4]),
+    };
+  }
+  const spaceRgba =
+    /^rgba?\(\s*([0-9.]+%?)\s+([0-9.]+%?)\s+([0-9.]+%?)(?:\s*\/\s*([0-9.]+%?))?\s*\)$/i.exec(raw);
+  if (spaceRgba) {
+    return {
+      r: parseRgbChannel(spaceRgba[1]!),
+      g: parseRgbChannel(spaceRgba[2]!),
+      b: parseRgbChannel(spaceRgba[3]!),
+      a: parseAlpha(spaceRgba[4]),
     };
   }
   throw new Error(`Unsupported color format: "${value}"`);
@@ -108,4 +138,109 @@ export function checkContrastPairs(pairs: readonly ContrastPair[]): DesignViolat
     }
   }
   return violations;
+}
+
+/**
+ * Builds the canonical WCAG 2.1 AA contrast matrix for a signature `@apadgett/design`
+ * accent across both Dark and Light themes and all 6 opaque surfaces.
+ */
+export function buildAccentContrastPairs(
+  accent: AccentName,
+  options?: {
+    minRatio?: number | undefined;
+    includeSoftPills?: boolean | undefined;
+    extraPairs?: readonly ContrastPair[] | undefined;
+  }
+): ContrastPair[] {
+  const minRatio = options?.minRatio ?? 4.5;
+  const includeSoftPills = options?.includeSoftPills !== false;
+  const pairs: ContrastPair[] = [];
+
+  for (const mode of ["dark", "light"] as const) {
+    const palette = SANCTUARY_TOKENS[mode];
+    const sig = palette.minerals[accent];
+    const rose = palette.minerals.rose;
+    const surfaces: ReadonlyArray<readonly [string, string]> = [
+      ["bg", palette.surfaces.bg],
+      ["surface", palette.surfaces.surface],
+      ["surface-elevated", palette.surfaces.surfaceElevated],
+      ["surface-calm", palette.surfaces.surfaceCalm],
+      ["surface-sheet", palette.surfaces.surfaceSheet],
+      ["surface-hover", palette.surfaces.surfaceHover],
+    ];
+
+    const fgTokens: ReadonlyArray<readonly [string, string]> = [
+      ["text", palette.text.text],
+      ["text-secondary", palette.text.textSecondary],
+      ["muted", palette.text.muted],
+      [`${accent}.base`, sig.base],
+      [`${accent}.bright`, sig.bright],
+      ["rose.base", rose.base],
+    ];
+
+    for (const [fgName, fgVal] of fgTokens) {
+      for (const [surfName, surfVal] of surfaces) {
+        pairs.push({
+          name: `${mode}: ${fgName} on ${surfName}`,
+          fg: fgVal,
+          bg: surfVal,
+          minRatio,
+        });
+      }
+    }
+
+    for (const [surfName, surfVal] of [
+      ["bg", palette.surfaces.bg],
+      ["surface", palette.surfaces.surface],
+      ["surface-calm", palette.surfaces.surfaceCalm],
+    ] as const) {
+      pairs.push({
+        name: `${mode}: chart-axis on ${surfName}`,
+        fg: palette.chart.axis,
+        bg: surfVal,
+        minRatio,
+      });
+    }
+
+    if (includeSoftPills) {
+      for (const [surfName, surfVal] of surfaces) {
+        pairs.push({
+          name: `${mode}: ${accent}.bright on ${accent}.soft@${surfName}`,
+          fg: sig.bright,
+          bg: sig.soft,
+          backdrop: surfVal,
+          minRatio,
+        });
+        pairs.push({
+          name: `${mode}: rose.bright on rose.soft@${surfName}`,
+          fg: rose.bright,
+          bg: rose.soft,
+          backdrop: surfVal,
+          minRatio,
+        });
+      }
+    }
+
+    pairs.push(
+      { name: `${mode}: on-${accent} on ${accent}.base`, fg: sig.on, bg: sig.base, minRatio },
+      { name: `${mode}: on-${accent} on ${accent}.bright`, fg: sig.on, bg: sig.bright, minRatio },
+      { name: `${mode}: on-danger on rose.base`, fg: rose.on, bg: rose.base, minRatio }
+    );
+  }
+
+  if (options?.extraPairs) {
+    pairs.push(...options.extraPairs);
+  }
+  return pairs;
+}
+
+export function checkAccentContrastMatrix(
+  accent: AccentName,
+  options?: {
+    minRatio?: number | undefined;
+    includeSoftPills?: boolean | undefined;
+    extraPairs?: readonly ContrastPair[] | undefined;
+  }
+): DesignViolation[] {
+  return checkContrastPairs(buildAccentContrastPairs(accent, options));
 }

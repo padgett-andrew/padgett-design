@@ -28,6 +28,8 @@ import type {
 } from "./types";
 
 export {
+  buildAccentContrastPairs,
+  checkAccentContrastMatrix,
   checkContrastPairs,
   compositeOver,
   computeContrastRatio,
@@ -35,6 +37,7 @@ export {
   type RgbaColor,
 } from "./color-contrast";
 export {
+  type AccentContrastMatrixOptions,
   type AuditResult,
   type ContrastPair,
   type DesignComplianceOptions,
@@ -91,6 +94,7 @@ export function auditDesignCompliance(options: DesignComplianceOptions): AuditRe
       allowedCopyFiles: options.allowedCopyFiles,
     }),
     maxOneContainment: checkMaxOneContainment(allUiFiles, options.allowedNestedBorderFiles),
+    wcagContrast: options.contrastPairs ? checkContrastPairs(options.contrastPairs) : [],
   };
 
   return flattenChecks(checks);

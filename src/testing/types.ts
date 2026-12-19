@@ -67,6 +67,20 @@ export interface DesignComplianceOptions {
   readonly allowedCopyFiles?: readonly string[] | undefined;
   /** Relative file paths or globs exempt from nested-border containment checks. */
   readonly allowedNestedBorderFiles?: readonly string[] | undefined;
+  /** Optional custom WCAG 2.1 AA contrast assertions to verify alongside design rules. */
+  readonly contrastPairs?: readonly ContrastPair[] | undefined;
+  /** Optional Vitest API override (defaults to importing describe/it/expect from "vitest"). */
+  readonly vitest?: VitestApi | undefined;
+}
+
+export interface AccentContrastMatrixOptions {
+  readonly suiteName?: string | undefined;
+  /** Minimum WCAG contrast ratio (default: 4.5 for AA normal text). */
+  readonly minRatio?: number | undefined;
+  /** Verify alpha-composited soft-pill contrast across all 6 opaque surfaces (default: true). */
+  readonly includeSoftPills?: boolean | undefined;
+  /** Optional extra app-specific contrast pairs to check alongside the accent matrix. */
+  readonly extraPairs?: readonly ContrastPair[] | undefined;
   /** Optional Vitest API override (defaults to importing describe/it/expect from "vitest"). */
   readonly vitest?: VitestApi | undefined;
 }

@@ -3,11 +3,13 @@ import { lineNumberAt, matchesAnyPattern, stripCommentsPreserveLines } from "./f
 import type { DesignViolation, ScannedFile } from "./types";
 
 const RAW_TAILWIND_PALETTE_RE =
-  /(?:^|[\s"'`:/!])(?:[a-z0-9-]+:)*(?:bg|text|border|ring|fill|stroke|from|via|to|divide|outline|decoration|placeholder|caret|accent|shadow)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-(?:50|100|200|300|400|500|600|700|800|900|950)(?:\/\d+)?(?=$|[\s"'`},;)])/g;
+  /(?:^|[\s"'`:/!])(?:[a-z0-9-]+:)*(?:bg|text|border|ring|fill|stroke|from|via|to|divide|outline|decoration|placeholder|caret|accent|shadow)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-(?:50|100|200|300|400|500|600|700|800|900|950)(?:\/(?:\d+|\[[^\]]+\]))?(?=$|[\s"'`},;)])/g;
 
 const RAW_HEX_RE =
   /(?<![a-zA-Z0-9_&(#])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![0-9a-zA-Z_-])/g;
-const RAW_RGBA_RE = /\brgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}(?:\s*,\s*[0-9.]+)?\s*\)/g;
+
+const RAW_COLOR_FN_RE =
+  /\b(?:rgba?\(\s*\d{1,3}%?(?:\s*,\s*|\s+)\d{1,3}%?(?:\s*,\s*|\s+)\d{1,3}%?(?:\s*(?:,|\/)\s*[0-9.]+%?)?\s*\)|hsla?\(\s*[0-9.]+(?:deg|rad|grad|turn)?(?:\s*,\s*|\s+)[0-9.]+%(?:\s*,\s*|\s+)[0-9.]+%(?:\s*(?:,|\/)\s*[0-9.]+%?)?\s*\)|oklch\(\s*[0-9.]+%?\s+[0-9.]+\s+[0-9.]+(?:deg|rad|grad|turn)?(?:\s*\/\s*[0-9.]+%?)?\s*\))/gi;
 
 const CSS_COLOR_PRECEDING_WORDS = new Set([
   "solid",
@@ -99,13 +101,13 @@ export function checkRawHexAndRgba(
       });
     }
 
-    for (const match of clean.matchAll(RAW_RGBA_RE)) {
+    for (const match of clean.matchAll(RAW_COLOR_FN_RE)) {
       rawViolations.push({
         ruleId: "DESIGN-RAW-HEX",
         file: file.rel,
         line: lineNumberAt(clean, match.index ?? 0),
         what: `Found hardcoded color literal "${match[0]}"`,
-        why: "Inline rgb()/rgba() literals drift from @apadgett/design tokens across themes",
+        why: "Inline rgb()/rgba()/hsl()/oklch() literals drift from @apadgett/design tokens across themes",
         fix: "Use semantic CSS tokens or import SANCTUARY_TOKENS / getChartTheme from @apadgett/design/tokens.",
       });
     }

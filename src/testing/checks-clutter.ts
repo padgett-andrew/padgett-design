@@ -18,6 +18,8 @@ import type { DesignViolation, ScannedFile } from "./types";
 const DEFAULT_FORBIDDEN_COPY: readonly RegExp[] = [
   /\bWarm Midnight Sanctuary\b/i,
   /\bAlabaster Linen\b/i,
+  /\bWarm Alabaster\b/i,
+  /\bStone Linen\b/i,
 ];
 
 const BORDERED_CARD_CLASS_RE = /\b(?:surface-card|hero-card|sanctuary-card|reflection-card)\b/;
@@ -25,6 +27,15 @@ const FULL_BORDER_UTILITY_RE = /(?:^|[\s"'`])border(?=$|[\s"'`])/;
 const BORDER_SUPPRESSED_RE = /\bborder-(?:0|none|transparent)\b/;
 const BOX_RADIUS_RE = /\brounded-(?:md|lg|xl|2xl|3xl|\[)/;
 const CONTAINER_TAGS = new Set(["div", "section", "article", "aside", "main", "Card"]);
+const UPPERCASE_EXEMPT_INPUT_TAGS = new Set(["input", "Input", "textarea", "Textarea"]);
+
+function isRawTailwindBorderedBox(tag: ParsedTag, cls: string): boolean {
+  if (!CONTAINER_TAGS.has(tag.tagName) || tag.tagName === "Card") return false;
+  if (/\b(?:tonal-tile|tonal-panel|sanctuary-subcard|pill)\b/.test(cls)) return false;
+  return (
+    FULL_BORDER_UTILITY_RE.test(cls) && !BORDER_SUPPRESSED_RE.test(cls) && BOX_RADIUS_RE.test(cls)
+  );
+}
 
 function isBorderedOuterContainer(tag: ParsedTag, cls: string): boolean {
   if (tag.tagName === "Card") {
@@ -38,16 +49,15 @@ function isBorderedOuterContainer(tag: ParsedTag, cls: string): boolean {
       BORDERED_CARD_CLASS_RE.test(cls)
     );
   }
-  return CONTAINER_TAGS.has(tag.tagName) && BORDERED_CARD_CLASS_RE.test(cls);
+  return (
+    (CONTAINER_TAGS.has(tag.tagName) && BORDERED_CARD_CLASS_RE.test(cls)) ||
+    isRawTailwindBorderedBox(tag, cls)
+  );
 }
 
 function isNestedBorderedBox(tag: ParsedTag, cls: string): boolean {
   if (!CONTAINER_TAGS.has(tag.tagName)) return false;
-  if (isBorderedOuterContainer(tag, cls)) return true;
-  if (/\b(?:tonal-tile|tonal-panel|sanctuary-subcard|pill)\b/.test(cls)) return false;
-  return (
-    FULL_BORDER_UTILITY_RE.test(cls) && !BORDER_SUPPRESSED_RE.test(cls) && BOX_RADIUS_RE.test(cls)
-  );
+  return isBorderedOuterContainer(tag, cls);
 }
 
 export function checkNoUppercaseEyebrows(
@@ -63,6 +73,7 @@ export function checkNoUppercaseEyebrows(
     if (matchesAnyPattern(file.rel, options.allowedUppercaseFiles)) continue;
     for (const tag of scanTags(file.content)) {
       if (tag.kind !== "open") continue;
+      if (UPPERCASE_EXEMPT_INPUT_TAGS.has(tag.tagName)) continue;
       const cls = extractClassAttr(tag);
       if (/(?:^|[\s"'`])uppercase(?=$|[\s"'`}])/.test(cls)) {
         violations.push({

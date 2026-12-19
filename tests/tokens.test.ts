@@ -13,26 +13,57 @@ import {
   toOpaqueRgb,
 } from "./css-test-utils";
 
-const FOUR_SURFACES = [
+const ALL_OPAQUE_SURFACES = [
   "--pd-color-bg",
+  "--pd-color-bg-outer",
   "--pd-color-surface",
   "--pd-color-surface-calm",
   "--pd-color-surface-elevated",
+  "--pd-color-surface-sheet",
+  "--pd-color-surface-hover",
 ] as const;
 
 describe("@apadgett/design package integrity", () => {
-  it("exports all documented CSS, JS, and Newsreader + Plus Jakarta Sans font files on disk", () => {
-    const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, "package.json"), "utf8"));
+  it("exports all documented CSS, JS, wildcard subpaths, and Newsreader (normal + italic) + Plus Jakarta Sans font files on disk", () => {
+    const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, "package.json"), "utf8")) as {
+      exports: Record<string, string | { default: string; types?: string; solid?: string }>;
+    };
     for (const [key, target] of Object.entries(pkg.exports)) {
-      if (key.includes("*")) continue;
-      const rel = typeof target === "string" ? target : (target as { default: string }).default;
-      expect(fs.existsSync(path.join(rootDir, rel)), `Missing export target ${rel}`).toBe(true);
+      const rel = typeof target === "string" ? target : target.default;
+      if (!key.includes("*")) {
+        expect(fs.existsSync(path.join(rootDir, rel)), `Missing export target ${rel}`).toBe(true);
+        continue;
+      }
+
+      // Verify wildcard export patterns match actual files on disk
+      const [prefix, suffix] = rel.split("*");
+      const dir = path.join(rootDir, prefix ?? "");
+      expect(fs.existsSync(dir), `Missing wildcard export dir ${dir}`).toBe(true);
+      const matches = fs
+        .readdirSync(dir)
+        .filter(
+          (name) => name.endsWith(suffix ?? "") && fs.statSync(path.join(dir, name)).isFile()
+        );
+      expect(
+        matches.length,
+        `Wildcard export "${key}" -> "${rel}" matched 0 files`
+      ).toBeGreaterThan(0);
+    }
+
+    // Verify specific .ts and nested primitives/* solid subpath exports resolve cleanly
+    for (const subpath of [
+      "./solid/charts",
+      "./solid/sheet-swipe",
+      "./solid/primitives/*",
+      "./solid/*",
+    ]) {
+      expect(pkg.exports[subpath], `Missing export map entry "${subpath}"`).toBeDefined();
     }
 
     const fontFiles = fs
       .readdirSync(path.join(rootDir, "fonts"))
       .filter((f) => f.endsWith(".woff2"));
-    expect(fontFiles.length).toBeGreaterThanOrEqual(6);
+    expect(fontFiles.length).toBeGreaterThanOrEqual(9);
     for (const file of fontFiles) {
       const size = fs.statSync(path.join(rootDir, "fonts", file)).size;
       expect(size, `${file} must be >= 8KB to avoid Vite data-URL inlining`).toBeGreaterThanOrEqual(
@@ -48,18 +79,21 @@ describe("@apadgett/design package integrity", () => {
     const fontsCss = readCss("fonts.css");
     expect(fontsCss).toContain('font-family: "Newsreader Variable"');
     expect(fontsCss).toContain('font-family: "Plus Jakarta Sans Variable"');
+    expect(fontsCss).toContain("font-style: italic;");
+    expect(fontsCss).toContain('format("woff2")');
+    expect(fontsCss).not.toContain("woff2-variations");
     expect(fontsCss).not.toMatch(/fraunces/i);
 
     const referencedFonts = [...fontsCss.matchAll(/url\("\.\.\/\.\.\/fonts\/([^"]+\.woff2)"\)/g)]
       .map((m) => m[1])
       .filter((file): file is string => typeof file === "string");
-    expect(referencedFonts.length).toBeGreaterThanOrEqual(6);
+    expect(referencedFonts.length).toBeGreaterThanOrEqual(9);
     for (const file of referencedFonts) {
       expect(fs.existsSync(path.join(rootDir, "fonts", file)), `Missing font ${file}`).toBe(true);
     }
   });
 
-  it("maintains Dark/Light token parity and 100% Tailwind @theme inline coverage", () => {
+  it("maintains Dark/Light token parity and 100% Tailwind @theme inline coverage including shadows", () => {
     const tokensRaw = readCss("tokens.css");
     const tokenBlocks = parseCssBlocks(tokensRaw);
     const darkBlock = tokenBlocks.find((b) => b.selector === ":root, html.dark");
@@ -80,7 +114,6 @@ describe("@apadgett/design package integrity", () => {
     expect(lightDecls.has("--pd-color-skeleton")).toBe(true);
     expect(lightDecls.has("--pd-color-skeleton-shine")).toBe(true);
 
-    // Every non-alias themeable --pd-* token in dark must have a light override, and no stray light tokens
     const nonThemeablePrefixes = ["--pd-font-", "--pd-radius-"];
     const aliasOnlyTokens = new Set([
       "--pd-color-accent",
@@ -107,7 +140,7 @@ describe("@apadgett/design package integrity", () => {
       expect(darkDecls.has(key), `Stray html.light token missing from dark: ${key}`).toBe(true);
     }
 
-    // Verify 100% --pd-color-* <-> plain-CSS --color-* <-> Tailwind @theme inline parity
+    // Verify 100% --pd-color-* & --pd-shadow-* <-> plain-CSS <-> Tailwind @theme inline parity
     const tailwindBlocks = parseCssBlocks(readCss("tailwind.css"));
     const themeInline = tailwindBlocks.find((b) => b.selector === "@theme inline");
     expect(themeInline, "tailwind.css must declare @theme inline").toBeDefined();
@@ -126,6 +159,17 @@ describe("@apadgett/design package integrity", () => {
         themeDecls.get(publicKey),
         `tailwind.css @theme inline missing ${publicKey} -> var(${pdKey})`
       ).toBe(`var(${pdKey})`);
+    }
+
+    for (const shadowKey of [
+      "--shadow-card",
+      "--shadow-card-sm",
+      "--shadow-card-hover",
+      "--shadow-sheet",
+    ]) {
+      const pdKey = shadowKey.replace(/^--/, "--pd-");
+      expect(darkDecls.get(shadowKey)).toBe(`var(${pdKey})`);
+      expect(themeDecls.get(shadowKey)).toBe(`var(${pdKey})`);
     }
   });
 
@@ -146,7 +190,6 @@ describe("@apadgett/design package integrity", () => {
       const darkSels = darkRule!.selector.split(",").map((s) => s.trim());
       expect(darkSels).toContain(`html.dark[data-accent="${accent}"]`);
       expect(darkSels).toContain(`html[data-accent="${accent}"]`);
-      // Keep [data-accent="<id>"] final before `{` for downstream consumer regexes
       expect(darkSels[darkSels.length - 1]).toBe(`[data-accent="${accent}"]`);
 
       const consumerAccentRegex = new RegExp(
@@ -208,7 +251,6 @@ describe("@apadgett/design package integrity", () => {
       const expectedDarkGlow = parseDeclarations(accentDarkRule.body).get("--pd-glow-primary")!;
       const expectedLightGlow = parseDeclarations(accentLightRule.body).get("--pd-glow-primary")!;
 
-      // 1. <html class="dark" data-accent="...">
       const darkResolved = resolveCascadedHtmlTokens(combinedBlocks, {
         themeClass: "dark",
         accent,
@@ -222,14 +264,12 @@ describe("@apadgett/design package integrity", () => {
         expect(darkResolved.get("--pd-glow-primary")).not.toBe(blueDarkGlow);
       }
 
-      // 2. <html data-accent="..."> (SSR / pre-JS, no theme class)
       const ssrResolved = resolveCascadedHtmlTokens(combinedBlocks, { accent });
       expect(ssrResolved.get("--pd-color-accent")).toBe(`var(--pd-color-${accent})`);
       expect(resolveCssToken("--pd-color-accent", ssrResolved)).toBe(
         darkBase.get(`--pd-color-${accent}`)
       );
 
-      // 3. <html class="light" data-accent="...">
       const lightResolved = resolveCascadedHtmlTokens(combinedBlocks, {
         themeClass: "light",
         accent,
@@ -243,7 +283,7 @@ describe("@apadgett/design package integrity", () => {
     }
   });
 
-  it("enforces WCAG 2.1 AA contrast (>= 4.5:1) from real tokens.css across all 9 mineral hues and 4 surfaces", () => {
+  it("enforces WCAG 2.1 AA contrast (>= 4.5:1) from real tokens.css across all 9 mineral hues and all 6 opaque surfaces", () => {
     const tokenBlocks = parseCssBlocks(readCss("tokens.css"));
     const darkDecls = parseDeclarations(
       tokenBlocks.find((b) => b.selector === ":root, html.dark")!.body
@@ -260,14 +300,12 @@ describe("@apadgett/design package integrity", () => {
 
     for (const { name, tokens } of themes) {
       const bg = toOpaqueRgb(resolveCssToken("--pd-color-bg", tokens));
-      const surface = toOpaqueRgb(resolveCssToken("--pd-color-surface", tokens));
       const text = toOpaqueRgb(resolveCssToken("--pd-color-text", tokens));
 
-      // Primary text on page canvas must meet high-contrast editorial floor
       expect(contrastRatio(text, bg), `${name}: text on bg`).toBeGreaterThanOrEqual(14);
 
-      // Text hierarchy across all 4 surfaces
-      for (const surfaceToken of FOUR_SURFACES) {
+      // Text hierarchy across all opaque surfaces
+      for (const surfaceToken of ALL_OPAQUE_SURFACES) {
         const surfRgb = toOpaqueRgb(resolveCssToken(surfaceToken, tokens));
         for (const textToken of [
           "--pd-color-text",
@@ -282,7 +320,7 @@ describe("@apadgett/design package integrity", () => {
         }
       }
 
-      // Chart axis legibility on canvas, surface, and calm surface
+      // Chart axis legibility
       const chartAxis = toOpaqueRgb(resolveCssToken("--pd-color-chart-axis", tokens));
       for (const surfTok of ["--pd-color-bg", "--pd-color-surface", "--pd-color-surface-calm"]) {
         const surfRgb = toOpaqueRgb(resolveCssToken(surfTok, tokens));
@@ -292,6 +330,24 @@ describe("@apadgett/design package integrity", () => {
         ).toBeGreaterThanOrEqual(4.5);
       }
 
+      // Toast semantic pairs
+      const toastSuccessBg = toOpaqueRgb(
+        resolveCssToken("--pd-color-toast-success-bg", tokens),
+        bg
+      );
+      const sageBright = toOpaqueRgb(resolveCssToken("--pd-color-sage-bright", tokens));
+      expect(
+        contrastRatio(sageBright, toastSuccessBg),
+        `${name}: sage-bright on toast-success-bg`
+      ).toBeGreaterThanOrEqual(4.5);
+
+      const toastErrorBg = toOpaqueRgb(resolveCssToken("--pd-color-toast-error-bg", tokens), bg);
+      const roseBase = toOpaqueRgb(resolveCssToken("--pd-color-rose", tokens));
+      expect(
+        contrastRatio(roseBase, toastErrorBg),
+        `${name}: rose on toast-error-bg`
+      ).toBeGreaterThanOrEqual(4.5);
+
       // Default accent checks
       const defaultAccent = toOpaqueRgb(resolveCssToken("--pd-color-accent", tokens));
       const defaultOnAccent = toOpaqueRgb(resolveCssToken("--pd-color-on-accent", tokens));
@@ -300,7 +356,7 @@ describe("@apadgett/design package integrity", () => {
         `${name}: on-accent on accent`
       ).toBeGreaterThanOrEqual(4.5);
 
-      // All 9 mineral hues: on-color button, hue on bg/surface, and *-bright on alpha-composited *-soft across all 4 surfaces
+      // All 9 mineral hues across ALL 6 opaque surfaces (base, soft pill, and on-color fills)
       for (const hue of ALL_MINERAL_HUES) {
         const baseColor = toOpaqueRgb(resolveCssToken(`--pd-color-${hue}`, tokens));
         const brightColor = toOpaqueRgb(resolveCssToken(`--pd-color-${hue}-bright`, tokens));
@@ -312,19 +368,18 @@ describe("@apadgett/design package integrity", () => {
           contrastRatio(onColor, baseColor),
           `${name}: ${onToken} on --pd-color-${hue}`
         ).toBeGreaterThanOrEqual(4.5);
-
         expect(
-          contrastRatio(baseColor, bg),
-          `${name}: --pd-color-${hue} on bg`
+          contrastRatio(onColor, brightColor),
+          `${name}: ${onToken} on --pd-color-${hue}-bright`
         ).toBeGreaterThanOrEqual(4.5);
 
-        expect(
-          contrastRatio(baseColor, surface),
-          `${name}: --pd-color-${hue} on surface`
-        ).toBeGreaterThanOrEqual(4.5);
-
-        for (const surfTok of FOUR_SURFACES) {
+        for (const surfTok of ALL_OPAQUE_SURFACES) {
           const surfRgb = toOpaqueRgb(resolveCssToken(surfTok, tokens));
+          expect(
+            contrastRatio(baseColor, surfRgb),
+            `${name}: --pd-color-${hue} on ${surfTok}`
+          ).toBeGreaterThanOrEqual(4.5);
+
           const compositedSoft = toOpaqueRgb(softRaw, surfRgb);
           expect(
             contrastRatio(brightColor, compositedSoft),
@@ -335,11 +390,12 @@ describe("@apadgett/design package integrity", () => {
     }
   });
 
-  it("enforces tonal, skeleton, AA soft-pill, focus-visible, reduced-motion, and print invariants", () => {
+  it("enforces tonal, skeleton, AA soft-pill, button hardening, cascade layering, focus-visible, reduced-motion, and dark-mode print invariants", () => {
     const primitivesCss = readCss("primitives.css");
+    const motionPrintCss = readCss("motion-print.css");
     const baseCss = readCss("base.css");
 
-    // Tonal & mobile primitives
+    expect(primitivesCss).toContain('@import "./motion-print.css";');
     expect(primitivesCss).toContain(".tonal-panel");
     expect(primitivesCss).toContain(".tonal-tile");
     expect(primitivesCss).toContain(".scroll-strip");
@@ -349,23 +405,48 @@ describe("@apadgett/design package integrity", () => {
     expect(primitivesCss).toContain(".safe-pb-bare");
     expect(primitivesCss).toContain("min-height: 44px");
 
-    // Skeleton shimmer keyframes & borderless transparent-stop rules
-    expect(primitivesCss).toContain("@keyframes pdShimmer");
     const primitiveTopBlocks = parseCssBlocks(primitivesCss);
     const componentsLayer = primitiveTopBlocks.find((b) => b.selector === "@layer components");
     expect(componentsLayer).toBeDefined();
     const componentBlocks = parseCssBlocks(componentsLayer!.body);
 
+    // Layered atmospheric & motion utilities live inside @layer components (never unlayered)
+    for (const sel of [".ambient-glow", ".animate-fade-slide-in", ".pd-sheet-motion"]) {
+      const rule = componentBlocks.find((b) => b.selector === sel);
+      expect(rule, `Expected ${sel} inside @layer components`).toBeDefined();
+    }
+    const ambientDecls = parseDeclarations(
+      componentBlocks.find((b) => b.selector === ".ambient-glow")!.body
+    );
+    expect(ambientDecls.has("transition")).toBe(false);
+
+    // Hardened .btn-primary for non-Tailwind consumers
+    const btnPrimary = componentBlocks.find((b) => b.selector === ".btn-primary");
+    expect(btnPrimary).toBeDefined();
+    const btnPrimaryDecls = parseDeclarations(btnPrimary!.body);
+    expect(btnPrimaryDecls.get("border")).toBe("0");
+    expect(btnPrimaryDecls.get("cursor")).toBe("pointer");
+    expect(btnPrimaryDecls.get("font-family")).toBe("inherit");
+
+    // Radii aligned onto --pd-radius-*
+    const sanctuaryCardDecls = parseDeclarations(
+      componentBlocks.find((b) => b.selector === ".sanctuary-card")!.body
+    );
+    expect(sanctuaryCardDecls.get("border-radius")).toBe("var(--pd-radius-xl)");
+    const sanctuarySubDecls = parseDeclarations(
+      componentBlocks.find((b) => b.selector === ".sanctuary-subcard")!.body
+    );
+    expect(sanctuarySubDecls.get("border-radius")).toBe("var(--pd-radius-md)");
+
+    // Skeleton shimmer & borderless transparent-stop rules
+    expect(motionPrintCss).toContain("@keyframes pdShimmer");
     const skeletonShared = componentBlocks.find(
       (b) =>
         b.selector.includes(".skeleton") &&
         b.selector.includes(".skeleton-text") &&
         b.selector.includes(".skeleton-circle")
     );
-    expect(
-      skeletonShared,
-      "Missing shared .skeleton/.skeleton-text/.skeleton-circle rule"
-    ).toBeDefined();
+    expect(skeletonShared).toBeDefined();
     const skeletonDecls = parseDeclarations(skeletonShared!.body);
     expect(skeletonDecls.get("border")).toBe("0");
     expect(skeletonDecls.get("background-color")).toBe("var(--pd-color-skeleton)");
@@ -373,7 +454,7 @@ describe("@apadgett/design package integrity", () => {
     expect(skeletonDecls.get("background-image")).toContain("var(--pd-color-skeleton-shine) 50%");
     expect(skeletonDecls.get("background-image")).toContain("transparent 100%");
 
-    // All 10 soft pills must pair *-soft background with *-bright foreground
+    // All 10 soft pills pair *-soft background with *-bright foreground
     const pillTones = ["accent", ...ALL_MINERAL_HUES] as const;
     for (const tone of pillTones) {
       const pillBlock = componentBlocks.find((b) => b.selector === `.pill-${tone}`);
@@ -392,7 +473,7 @@ describe("@apadgett/design package integrity", () => {
       expect(decls.get("outline-offset")).toBe("2px");
     }
 
-    // base.css :focus-visible preserves native radius (no border-radius override)
+    // base.css :focus-visible & @layer utilities
     const baseTopBlocks = parseCssBlocks(baseCss);
     const baseLayer = baseTopBlocks.find((b) => b.selector === "@layer base");
     expect(baseLayer).toBeDefined();
@@ -403,14 +484,20 @@ describe("@apadgett/design package integrity", () => {
     expect(baseFocusDecls.get("outline-offset")).toBe("2px");
     expect(baseFocusDecls.has("border-radius")).toBe(false);
 
-    // Unlayered prefers-reduced-motion in base.css and primitives.css
+    const baseUtilsLayer = baseTopBlocks.find((b) => b.selector === "@layer utilities");
+    expect(baseUtilsLayer).toBeDefined();
+    expect(baseUtilsLayer!.body).toContain(".num");
+    expect(baseUtilsLayer!.body).toContain(".font-display");
+
+    // Unlayered prefers-reduced-motion in base.css and motion-print.css
     const baseReduced = baseTopBlocks.find(
       (b) => b.selector === "@media (prefers-reduced-motion: reduce)"
     );
     expect(baseReduced).toBeDefined();
     expect(baseReduced!.body).toContain("scroll-behavior: auto");
 
-    const primReduced = primitiveTopBlocks.find(
+    const motionPrintBlocks = parseCssBlocks(motionPrintCss);
+    const primReduced = motionPrintBlocks.find(
       (b) => b.selector === "@media (prefers-reduced-motion: reduce)"
     );
     expect(primReduced).toBeDefined();
@@ -420,10 +507,16 @@ describe("@apadgett/design package integrity", () => {
     expect(primReduced!.body).toContain(".animate-fade-slide-in");
     expect(primReduced!.body).toContain("transform: none");
 
-    // @media print covers .tonal-panel and .tonal-tile
-    const printBlock = primitiveTopBlocks.find((b) => b.selector === "@media print");
+    // @media print resets dark-mode text & surface CSS custom properties and covers sanctuary cards
+    const printBlock = motionPrintBlocks.find((b) => b.selector === "@media print");
     expect(printBlock).toBeDefined();
+    expect(printBlock!.body).toContain("--pd-color-text: #111111");
+    expect(printBlock!.body).toContain("--pd-color-text-secondary:");
+    expect(printBlock!.body).toContain("--pd-color-muted:");
+    expect(printBlock!.body).toContain("--pd-color-bg: #ffffff");
     expect(printBlock!.body).toContain(".tonal-panel");
     expect(printBlock!.body).toContain(".tonal-tile");
+    expect(printBlock!.body).toContain(".sanctuary-card");
+    expect(printBlock!.body).toContain(".sanctuary-subcard");
   });
 });

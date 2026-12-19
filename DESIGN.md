@@ -17,9 +17,9 @@ Set `data-accent` on `<html>`:
 |---|---|---|---|
 | `apadgett-com` | `blue` | `#7bbbe3` | `#276084` |
 | `personal-finance` | `sage` | `#58a484` | `#376a54` |
-| `padgett-home` | `plum` | `#b87aa8` | `#6b3a5e` |
-| `weather` | `cerulean` | `#6aa0cc` | `#2f6b99` |
-| `macros` | `terracotta` | `#d88464` | `#a85134` |
+| `padgett-home` | `plum` | `#c082b0` | `#6b3a5e` |
+| `weather` | `cerulean` | `#6aa0cc` | `#2c6692` |
+| `macros` | `terracotta` | `#d88464` | `#9e4a2e` |
 
 ## Theme Contract
 - `<html>` carries `.dark` or `.light` plus `data-theme="dark" | "light"` and `data-accent="<id>"`.
@@ -30,7 +30,7 @@ Set `data-accent` on `<html>`:
 ## Rules for Contributors & AI Agents
 1. **Never hardcode Tailwind zinc/slate/sky colors** for surfaces, borders, or body text. Always use semantic tokens (`bg-bg`, `bg-surface`, `bg-surface-elevated`, `text-text`, `text-text-secondary`, `text-muted`, `border-border`, `border-border-strong`, `text-accent`, `bg-accent-soft`, `--pd-color-skeleton`).
 2. **Use mineral tones** (`blue`, `sage`, `plum`, `teal`, `amber`, `violet`, `rose`, `terracotta`, `cerulean`) for charts, semantic data emphasis, and genuine status exceptions. When soft pills (`.pill-*` or Solid `<Badge>`) are warranted for non-obvious categorical alerts, they always pair `*-bright` text over `*-soft` backgrounds so every accent clears WCAG AA (`>= 4.5:1`) across all surfaces in both themes.
-3. **Reuse `@apadgett/design/solid` primitives** (`Button`, `Badge`, `Card`, `Sheet`, `SegmentedControl`, `Field`/`Input`/`Select`/`Textarea`, `ConfirmButton`, `Skeleton`, `PageSkeleton`, `ThemeProvider`, `ThemeToggleButton`, `ToastProvider`, `createChartWidth`, `createChartTouchScrub`) in SolidJS 2 apps (`personal-finance`, `macros`, `weather`) instead of duplicating them per repo.
+3. **Reuse `@apadgett/design/solid` primitives** (`Button`, `Badge`, `Card`, `Sheet`, `ConfirmDialog`, `SegmentedControl`, `Field`/`Input`/`Select`/`Textarea`, `ProgressBar`, `EmptyState`, `ConfirmButton`, `Skeleton`, `PageSkeleton`, `ThemeProvider`, `ThemeSegmentedControl`, `ThemeToggleButton`, `ToastProvider`, `createChartWidth`, `createChartTouchScrub`) in SolidJS 2 apps (`personal-finance`, `macros`, `weather`) instead of duplicating them per repo.
 4. **Apply `.num`** to any currency, macro count, temperature, percentage, or timestamp column.
 5. **Respect focus & reduced motion:** Never force a hardcoded `border-radius` on `:focus-visible` (preserve each control's native radius), provide crisp `:focus-visible` outlines on custom buttons, and honor `@media (prefers-reduced-motion: reduce)` across CSS animations, transitions, smooth scrolling, and `Sheet` drawer motion.
 
@@ -40,7 +40,7 @@ Set `data-accent` on `<html>`:
 - **Touch targets & inputs:** Maintain `>=44px` mobile touch targets on interactive controls (`Button`, `.btn-primary`/`.btn-secondary`, `ThemeToggleButton`, `Input`/`Select`, `SegmentedControl`, `Sheet` close button, `ConfirmButton`) and `16px` (`text-base sm:text-sm`) font size on mobile inputs to prevent iOS auto-zoom.
 - **Horizontal control strips:** Wrap interactive filter controls, layer toggles, and chip strips in `.scroll-strip` so narrow viewports scroll smoothly without ugly multi-row wrapping.
 - **Edge-to-edge media & responsive lists:** Use `.bleed-mobile` (`-mx-4 sm:mx-0`) for mobile maps and dense visualizations where horizontal room matters. Replace wide multi-column tables with stacked mobile rows (`sm:hidden` / `hidden sm:table`) instead of forcing horizontal page overflow.
-- **Hide desktop-only affordances on touch viewports:** Hide keyboard shortcut hints (`.kbd-badge`, `⌘K` hints) below `640px`.
+- **Hide desktop-only affordances on touch viewports:** Hide desktop-only keyboard shortcut hints (`⌘K` hints) below `640px`.
 
 ## Chart & Data Visualization Standards
 - **Open-canvas charts:** Do not wrap an `<svg>` chart in nested bordered sub-cards; place charts directly on the page or inside a borderless `.chart-card` / `.tonal-panel`.

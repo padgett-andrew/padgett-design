@@ -44,15 +44,21 @@ const CONSUMERS = [
     syncThemeInit: "public/theme-init.js",
     checkCmd: "npm run typecheck && npm run build && npm test",
   },
+  {
+    name: "kantorei",
+    relDir: "kantorei",
+    depField: "devDependencies",
+    checkCmd: "npm run verify",
+  },
 ];
 
 function usage() {
   console.log(`Usage: npm run bump:consumers -- <tag> [options]
 
 Examples:
-  npm run bump:consumers -- v1.1.0 --dry-run
-  npm run bump:consumers -- v1.1.0
-  npm run bump:consumers -- v1.1.0 --only=apadgett-com,weather --skip-checks
+  npm run bump:consumers -- v1.6.0 --dry-run
+  npm run bump:consumers -- v1.6.0
+  npm run bump:consumers -- v1.6.0 --only=apadgett-com,weather --skip-checks
 
 Options:
   --dry-run                Print planned changes without modifying files or running commands
@@ -60,6 +66,17 @@ Options:
   --only=a,b               Only update a comma-separated subset of consumers
   --workspace-root=<dir>   Parent directory containing consumer repos (default: ${DEFAULT_WORKSPACE_ROOT})
 `);
+}
+
+function validateOnlyConsumers(only) {
+  if (!only) return;
+  const known = new Set(CONSUMERS.map((c) => c.name));
+  const unknown = [...only].filter((name) => !known.has(name));
+  if (unknown.length > 0) {
+    throw new Error(
+      `Unknown consumer(s) in --only: ${unknown.join(", ")}. Valid consumers: ${[...known].join(", ")}.`
+    );
+  }
 }
 
 function parseArgs(argv) {
@@ -96,11 +113,12 @@ function parseArgs(argv) {
 
   if (!tag) {
     usage();
-    throw new Error("Missing required release tag (e.g. v1.1.0)");
+    throw new Error("Missing required release tag (e.g. v1.6.0)");
   }
   if (!/^v\d+\.\d+\.\d+([-.][a-zA-Z0-9.]+)?$/.test(tag)) {
-    throw new Error(`Invalid tag "${tag}". Expected semver tag like v1.1.0.`);
+    throw new Error(`Invalid tag "${tag}". Expected semver tag like v1.6.0.`);
   }
+  validateOnlyConsumers(only);
 
   return { tag, dryRun, skipChecks, only, workspaceRoot };
 }

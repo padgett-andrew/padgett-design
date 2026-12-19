@@ -11,7 +11,7 @@ export function EmptyState(props: {
   return (
     <div
       class={[
-        "flex flex-col items-center justify-center rounded-[20px] bg-surface-calm/80 px-6 py-10 text-center",
+        "flex flex-col items-center justify-center rounded-[var(--pd-radius-xl)] bg-surface-calm/80 px-6 py-10 text-center",
         props.class,
       ]}
     >
@@ -32,10 +32,10 @@ export function EmptyState(props: {
 }
 
 export interface SkeletonProps {
-  variant?: "rect" | "text" | "circle";
-  lines?: number;
-  class?: string;
-  "aria-label"?: string;
+  variant?: "rect" | "text" | "circle" | undefined;
+  lines?: number | undefined;
+  class?: string | undefined;
+  "aria-label"?: string | undefined;
 }
 
 export function Skeleton(props: SkeletonProps) {
@@ -86,7 +86,7 @@ export function Skeleton(props: SkeletonProps) {
   );
 }
 
-export function PageSkeleton(props?: { rows?: number; class?: string }) {
+export function PageSkeleton(props?: { rows?: number | undefined; class?: string | undefined }) {
   const rowCount = () => {
     const raw = props?.rows;
     if (raw === undefined) return 3;
@@ -96,8 +96,10 @@ export function PageSkeleton(props?: { rows?: number; class?: string }) {
   const count = () => Array.from({ length: rowCount() }, (_, i) => i);
   return (
     <div role="status" aria-label="Loading content" class={["flex flex-col gap-4", props?.class]}>
-      <Skeleton class="h-32 w-full rounded-[20px]" />
-      <For each={count()}>{() => <Skeleton class="h-24 w-full rounded-[20px]" />}</For>
+      <Skeleton class="h-32 w-full rounded-[var(--pd-radius-xl)]" />
+      <For each={count()}>
+        {() => <Skeleton class="h-24 w-full rounded-[var(--pd-radius-xl)]" />}
+      </For>
     </div>
   );
 }

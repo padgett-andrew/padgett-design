@@ -1,8 +1,11 @@
 import { describe as vitestDescribe, expect as vitestExpect, it as vitestIt } from "vitest";
+import type { AccentName } from "../tokens";
 import {
+  type AccentContrastMatrixOptions,
   type AuditResult,
   auditDesignCompliance,
   auditUiHygiene,
+  checkAccentContrastMatrix,
   type DesignComplianceOptions,
   type DesignViolation,
   formatDesignViolations,
@@ -11,10 +14,13 @@ import {
 } from "./audit";
 
 export {
+  type AccentContrastMatrixOptions,
   type AuditResult,
   auditDesignCompliance,
   auditUiHygiene,
+  buildAccentContrastPairs,
   type ContrastPair,
+  checkAccentContrastMatrix,
   checkContrastPairs,
   compositeOver,
   computeContrastRatio,
@@ -94,7 +100,7 @@ export function describeDesignCompliance(options: DesignComplianceOptions): void
     });
 
     api.it(
-      "enforces chart touch-pan-y, >=12px SVG labels, unique IDs, and shared chart utils",
+      "enforces chart touch-pan-y, responsive viewBox, >=12px SVG labels, unique IDs, and shared chart utils",
       () => {
         assertClean(api, getResult().checks.chartContracts ?? []);
       }
@@ -112,6 +118,40 @@ export function describeDesignCompliance(options: DesignComplianceOptions): void
         ...(result.checks.maxOneContainment ?? []),
       ]);
     });
+
+    if (options.contrastPairs && options.contrastPairs.length > 0) {
+      api.it("meets WCAG 2.1 AA contrast ratios for declared color pairs", () => {
+        assertClean(api, getResult().checks.wcagContrast ?? []);
+      });
+    }
+  });
+}
+
+/**
+ * Registers Vitest WCAG 2.1 AA contrast assertions for a signature `@apadgett/design`
+ * accent across Dark and Light modes and all 6 opaque surfaces.
+ */
+export function describeAccentContrastMatrix(
+  accent: AccentName,
+  options: AccentContrastMatrixOptions = {}
+): void {
+  const api = options.vitest ?? DEFAULT_VITEST_API;
+  const name = options.suiteName ?? `@apadgett/design WCAG AA contrast matrix (${accent})`;
+
+  api.describe(name, () => {
+    api.it(
+      `meets WCAG 2.1 AA across Dark and Light modes for "${accent}" on all 6 opaque surfaces`,
+      () => {
+        assertClean(
+          api,
+          checkAccentContrastMatrix(accent, {
+            minRatio: options.minRatio,
+            includeSoftPills: options.includeSoftPills,
+            extraPairs: options.extraPairs,
+          })
+        );
+      }
+    );
   });
 }
 

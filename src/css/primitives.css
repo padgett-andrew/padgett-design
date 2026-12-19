@@ -2,6 +2,8 @@
  * @apadgett/design — Shared Surface, Button, Pill & Atmospheric Primitives
  */
 
+@import "./motion-print.css";
+
 @layer components {
   .hero-card {
     background: var(--pd-gradient-hero);
@@ -23,6 +25,13 @@
       box-shadow 0.2s ease;
   }
 
+  .surface-card-interactive {
+    transition:
+      border-color 0.2s ease,
+      transform 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
   .surface-card-interactive:hover {
     border-color: var(--pd-color-border-strong);
     transform: translateY(-2px);
@@ -33,6 +42,12 @@
     background: var(--pd-gradient-surface);
     border-radius: var(--pd-radius-xl);
     box-shadow: var(--pd-shadow-card-sm);
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .tonal-panel-interactive {
     transition:
       transform 0.2s ease,
       box-shadow 0.2s ease;
@@ -82,14 +97,14 @@
   }
 
   .sanctuary-card {
-    border-radius: 1.25rem;
+    border-radius: var(--pd-radius-xl);
     border: 1px solid var(--pd-color-border);
     background-color: var(--pd-color-surface);
     box-shadow: var(--pd-shadow-card-sm);
   }
 
   .sanctuary-subcard {
-    border-radius: 0.95rem;
+    border-radius: var(--pd-radius-md);
     background-color: var(--pd-color-surface-calm);
   }
 
@@ -236,7 +251,10 @@
     gap: 0.5rem;
     min-height: 44px;
     padding: 0.625rem 1.125rem;
+    border: 0;
     border-radius: var(--pd-radius-sm);
+    cursor: pointer;
+    font-family: inherit;
     font-size: 0.875rem;
     font-weight: 600;
     background: var(--pd-color-accent);
@@ -262,12 +280,14 @@
     gap: 0.5rem;
     min-height: 44px;
     padding: 0.625rem 1.125rem;
+    border: 1px solid var(--pd-color-border);
     border-radius: var(--pd-radius-sm);
+    cursor: pointer;
+    font-family: inherit;
     font-size: 0.875rem;
     font-weight: 500;
     background: var(--pd-color-surface-elevated);
     color: var(--pd-color-text);
-    border: 1px solid var(--pd-color-border);
     transition:
       background-color 0.18s ease,
       border-color 0.18s ease;
@@ -289,107 +309,33 @@
       min-height: 40px;
     }
   }
-}
 
-/* Ambient atmospheric horizon glow */
-.ambient-glow {
-  position: fixed;
-  top: -120px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100%;
-  max-width: 1440px;
-  height: 400px;
-  pointer-events: none;
-  background: radial-gradient(
-    ellipse at 50% 20%,
-    var(--pd-glow-primary),
-    var(--pd-glow-secondary) 45%,
-    transparent 75%
-  );
-  transition: background 0.4s ease;
-  z-index: 0;
-}
-
-@keyframes pdShimmer {
-  0% {
-    background-position: 200% 0;
-  }
-  100% {
-    background-position: -200% 0;
-  }
-}
-
-@keyframes pdFadeSlideIn {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-fade-slide-in {
-  animation: pdFadeSlideIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.pd-sheet-motion {
-  transition:
-    transform 0.22s ease,
-    max-height 0.22s ease;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .skeleton,
-  .skeleton-text,
-  .skeleton-circle {
-    animation: none;
-    background-image: none;
-    background-color: var(--pd-color-skeleton);
+  /* Ambient atmospheric horizon glow */
+  .ambient-glow {
+    position: fixed;
+    top: -120px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 1440px;
+    height: 400px;
+    pointer-events: none;
+    background: radial-gradient(
+      ellipse at 50% 20%,
+      var(--pd-glow-primary),
+      var(--pd-glow-secondary) 45%,
+      transparent 75%
+    );
+    z-index: 0;
   }
 
   .animate-fade-slide-in {
-    animation: none;
+    animation: pdFadeSlideIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .surface-card,
-  .tonal-panel,
-  .btn-primary,
-  .btn-secondary,
-  .ambient-glow,
   .pd-sheet-motion {
-    transition: none;
-  }
-
-  .surface-card-interactive:hover,
-  .tonal-panel-interactive:hover {
-    transform: none;
-  }
-}
-
-@media print {
-  .no-print,
-  .ambient-glow {
-    display: none;
-  }
-
-  html,
-  body {
-    background: #ffffff;
-    color: #111111;
-  }
-
-  .hero-card,
-  .surface-card,
-  .tonal-panel,
-  .tonal-tile,
-  .reflection-card,
-  .chart-card {
-    background: #ffffff;
-    border: 1px solid #d4d4d8;
-    box-shadow: none;
-    break-inside: avoid;
+    transition:
+      transform 0.22s ease,
+      max-height 0.22s ease;
   }
 }

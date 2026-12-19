@@ -42,7 +42,7 @@ export const IOS_STATUS_BAR_STYLES = {
 const DARK_MINERALS = {
   blue: { base: "#7bbbe3", bright: "#a3d2ee", soft: "rgba(123, 187, 227, 0.14)", on: "#071520" },
   sage: { base: "#58a484", bright: "#83c6a7", soft: "rgba(88, 164, 132, 0.13)", on: "#071a12" },
-  plum: { base: "#b87aa8", bright: "#cf99c1", soft: "rgba(184, 122, 168, 0.14)", on: "#1a0d17" },
+  plum: { base: "#c082b0", bright: "#cf99c1", soft: "rgba(192, 130, 176, 0.14)", on: "#1a0d17" },
   violet: { base: "#afa2e8", bright: "#c7bef1", soft: "rgba(175, 162, 232, 0.13)", on: "#120d22" },
   amber: { base: "#dfb267", bright: "#ecc98e", soft: "rgba(223, 178, 103, 0.13)", on: "#1c1205" },
   rose: { base: "#e5929a", bright: "#f0b2b8", soft: "rgba(229, 146, 154, 0.13)", on: "#1a0709" },
@@ -70,15 +70,15 @@ const LIGHT_MINERALS = {
   rose: { base: "#983241", bright: "#7d2533", soft: "rgba(152, 50, 65, 0.1)", on: "#fcfbf9" },
   teal: { base: "#1d605d", bright: "#154b48", soft: "rgba(29, 96, 93, 0.1)", on: "#fcfbf9" },
   terracotta: {
-    base: "#a85134",
+    base: "#9e4a2e",
     bright: "#8a3f26",
-    soft: "rgba(168, 81, 52, 0.11)",
+    soft: "rgba(158, 74, 46, 0.11)",
     on: "#fcfbf9",
   },
   cerulean: {
-    base: "#2f6b99",
+    base: "#2c6692",
     bright: "#22547c",
-    soft: "rgba(47, 107, 153, 0.12)",
+    soft: "rgba(44, 102, 146, 0.12)",
     on: "#fafaf8",
   },
 };
@@ -131,7 +131,7 @@ export const SANCTUARY_TOKENS = {
     glows: {
       blue: { primary: "rgba(123, 187, 227, 0.11)", secondary: "rgba(88, 164, 132, 0.05)" },
       sage: { primary: "rgba(88, 164, 132, 0.1)", secondary: "rgba(123, 187, 227, 0.05)" },
-      plum: { primary: "rgba(184, 122, 168, 0.1)", secondary: "rgba(123, 187, 227, 0.05)" },
+      plum: { primary: "rgba(192, 130, 176, 0.1)", secondary: "rgba(123, 187, 227, 0.05)" },
       teal: { primary: "rgba(110, 194, 185, 0.11)", secondary: "rgba(123, 187, 227, 0.05)" },
       amber: { primary: "rgba(223, 178, 103, 0.1)", secondary: "rgba(88, 164, 132, 0.05)" },
       terracotta: { primary: "rgba(216, 132, 100, 0.11)", secondary: "rgba(88, 164, 132, 0.05)" },
@@ -189,8 +189,8 @@ export const SANCTUARY_TOKENS = {
       plum: { primary: "rgba(107, 58, 94, 0.08)", secondary: "rgba(92, 74, 151, 0.04)" },
       teal: { primary: "rgba(29, 96, 93, 0.075)", secondary: "rgba(39, 96, 132, 0.04)" },
       amber: { primary: "rgba(162, 108, 30, 0.075)", secondary: "rgba(55, 106, 84, 0.035)" },
-      terracotta: { primary: "rgba(168, 81, 52, 0.065)", secondary: "rgba(55, 106, 84, 0.035)" },
-      cerulean: { primary: "rgba(47, 107, 153, 0.09)", secondary: "rgba(29, 96, 93, 0.05)" },
+      terracotta: { primary: "rgba(158, 74, 46, 0.065)", secondary: "rgba(55, 106, 84, 0.035)" },
+      cerulean: { primary: "rgba(44, 102, 146, 0.09)", secondary: "rgba(29, 96, 93, 0.05)" },
       violet: { primary: "rgba(92, 74, 151, 0.075)", secondary: "rgba(39, 96, 132, 0.04)" },
     },
   },
@@ -250,6 +250,10 @@ export function getChartTheme(resolved, accent = "blue") {
   };
 }
 
+function safeInlineJson(value) {
+  return JSON.stringify(value).replace(/</g, "\\u003c");
+}
+
 /**
  * Builds a deterministic, CSP-hashable (SHA-256 / nonce) inline theme-boot script
  * matching `src/theme-init.js` behavior for SSR and hash-CSP apps.
@@ -257,21 +261,24 @@ export function getChartTheme(resolved, accent = "blue") {
 export function createThemeInitScript(opts = {}) {
   const storageKey = opts.storageKey ?? opts.cookieName ?? "pd-theme";
   const cookieName = opts.cookieName;
-  const rawDefault = opts.defaultTheme ?? "auto";
-  const defaultPref = rawDefault === "auto" ? "system" : rawDefault;
-  const fallbackTheme = opts.fallbackTheme ?? "dark";
+  const rawDefault = opts.defaultTheme ?? "system";
+  const defaultPref =
+    rawDefault === "light" || rawDefault === "dark" || rawDefault === "system"
+      ? rawDefault
+      : "system";
+  const fallbackTheme = opts.fallbackTheme === "light" ? "light" : "dark";
 
-  const storageKeyJson = JSON.stringify(storageKey);
-  const defaultPrefJson = JSON.stringify(defaultPref);
-  const fallbackJson = JSON.stringify(fallbackTheme);
-  const lightHex = JSON.stringify(THEME_META_COLORS.light);
-  const darkHex = JSON.stringify(THEME_META_COLORS.dark);
-  const lightBar = JSON.stringify(IOS_STATUS_BAR_STYLES.light);
-  const darkBar = JSON.stringify(IOS_STATUS_BAR_STYLES.dark);
+  const storageKeyJson = safeInlineJson(storageKey);
+  const defaultPrefJson = safeInlineJson(defaultPref);
+  const fallbackJson = safeInlineJson(fallbackTheme);
+  const lightHex = safeInlineJson(THEME_META_COLORS.light);
+  const darkHex = safeInlineJson(THEME_META_COLORS.dark);
+  const lightBar = safeInlineJson(IOS_STATUS_BAR_STYLES.light);
+  const darkBar = safeInlineJson(IOS_STATUS_BAR_STYLES.dark);
 
   const cookieLookup = cookieName
-    ? `try{var ck=("; "+document.cookie).split("; "+${JSON.stringify(cookieName)}+"=");if(ck.length>=2){var cv=ck.pop().split(";")[0].trim().toLowerCase();if(cv==="light"||cv==="dark"||cv==="system"||cv==="auto"){pref=cv==="auto"?"system":cv;fromCookie=true;}}}catch(_){}`
+    ? `try{var ck=("; "+document.cookie).split("; "+${safeInlineJson(cookieName)}+"=");if(ck.length>=2){var raw=ck.pop().split(";")[0].trim();var cv=raw;try{cv=decodeURIComponent(raw);}catch(_){}cv=cv.toLowerCase();if(cv==="light"||cv==="dark"||cv==="system"||cv==="auto"){pref=cv==="auto"?"system":cv;fromCookie=true;}}}catch(_){}`
     : "";
 
-  return `(function(){var pref=${defaultPrefJson};var fromCookie=false;${cookieLookup}if(!fromCookie){try{var saved=localStorage.getItem(${storageKeyJson});if(saved==="light"||saved==="dark"||saved==="system"||saved==="auto"){pref=saved==="auto"?"system":saved;}}catch(_){pref=${defaultPrefJson};}}var resolved=${fallbackJson};if(pref==="light"||pref==="dark"){resolved=pref;}else if(typeof window.matchMedia==="function"){resolved=window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";}var root=document.documentElement;root.classList.remove("light","dark");root.classList.add(resolved);root.setAttribute("data-theme",resolved);root.setAttribute("data-theme-preference",pref);try{if(window.navigator&&window.navigator.standalone){root.classList.add("is-ios-standalone");}}catch(_){}var metaTheme=document.querySelector('meta[name="theme-color"]');if(metaTheme){metaTheme.setAttribute("content",resolved==="light"?${lightHex}:${darkHex});}var statusMeta=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');if(statusMeta){statusMeta.setAttribute("content",resolved==="light"?${lightBar}:${darkBar});}})();`;
+  return `(function(){var pref=${defaultPrefJson};var fromCookie=false;${cookieLookup}if(!fromCookie){try{var saved=localStorage.getItem(${storageKeyJson});if(saved==="light"||saved==="dark"||saved==="system"||saved==="auto"){pref=saved==="auto"?"system":saved;}}catch(_){pref=${defaultPrefJson};}}var resolved=${fallbackJson};if(pref==="light"||pref==="dark"){resolved=pref;}else if(typeof window.matchMedia==="function"){if(window.matchMedia("(prefers-color-scheme: light)").matches){resolved="light";}else if(window.matchMedia("(prefers-color-scheme: dark)").matches){resolved="dark";}}var root=document.documentElement;root.classList.remove("light","dark");root.classList.add(resolved);root.setAttribute("data-theme",resolved);root.setAttribute("data-theme-preference",pref);try{if(window.navigator&&window.navigator.standalone){root.classList.add("is-ios-standalone");}}catch(_){}var metaTheme=document.querySelector('meta[name="theme-color"]');if(metaTheme){metaTheme.setAttribute("content",resolved==="light"?${lightHex}:${darkHex});}var statusMeta=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');if(statusMeta){statusMeta.setAttribute("content",resolved==="light"?${lightBar}:${darkBar});}})();`;
 }

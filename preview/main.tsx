@@ -127,7 +127,7 @@ function PreviewContent() {
             <div class="grid gap-3 sm:grid-cols-3">
               <div class="tonal-tile p-3.5">
                 <p class="text-xs text-muted">Contrast Floor</p>
-                <p class="num mt-1 font-display text-2xl font-medium text-text">≥ 5.4:1</p>
+                <p class="num mt-1 font-display text-2xl font-medium text-text">≥ 4.8:1</p>
                 <p class="mt-0.5 text-xs text-text-secondary">Soft pills on all surfaces</p>
               </div>
               <div class="tonal-tile p-3.5">
@@ -137,7 +137,7 @@ function PreviewContent() {
               </div>
               <div class="tonal-tile p-3.5">
                 <p class="text-xs text-muted">Font Subsets</p>
-                <p class="num mt-1 font-display text-2xl font-medium text-text">6 woff2</p>
+                <p class="num mt-1 font-display text-2xl font-medium text-text">9 woff2</p>
                 <p class="mt-0.5 text-xs text-text-secondary">Self-hosted fonts</p>
               </div>
             </div>
@@ -181,7 +181,7 @@ function PreviewContent() {
               <Button variant="primary" onClick={() => setSheetOpen(true)}>
                 Open Sheet
               </Button>
-              <Button variant="secondary" onClick={() => toast.show("Settings updated")}>
+              <Button variant="secondary" onClick={() => toast.info("Settings updated")}>
                 Info Toast
               </Button>
               <Button variant="ghost" onClick={() => toast.error("Something went wrong")}>

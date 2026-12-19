@@ -27,7 +27,9 @@ const BADGE_TONES: Record<BadgeTone, string> = {
   cerulean: "bg-cerulean-soft text-cerulean-bright border-transparent",
 };
 
-export function Badge(props: ParentProps<{ tone?: BadgeTone; class?: string }>) {
+export function Badge(
+  props: ParentProps<{ tone?: BadgeTone | undefined; class?: string | undefined }>
+) {
   return (
     <span
       class={[

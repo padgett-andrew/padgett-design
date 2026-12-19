@@ -25,6 +25,21 @@ const FONT_ASSETS = [
     dest: "newsreader-vietnamese.woff2",
   },
   {
+    pkg: "@fontsource-variable/newsreader",
+    src: "files/newsreader-latin-opsz-italic.woff2",
+    dest: "newsreader-latin-italic.woff2",
+  },
+  {
+    pkg: "@fontsource-variable/newsreader",
+    src: "files/newsreader-latin-ext-opsz-italic.woff2",
+    dest: "newsreader-latin-ext-italic.woff2",
+  },
+  {
+    pkg: "@fontsource-variable/newsreader",
+    src: "files/newsreader-vietnamese-opsz-italic.woff2",
+    dest: "newsreader-vietnamese-italic.woff2",
+  },
+  {
     pkg: "@fontsource-variable/plus-jakarta-sans",
     src: "files/plus-jakarta-sans-latin-wght-normal.woff2",
     dest: "plus-jakarta-sans-latin.woff2",

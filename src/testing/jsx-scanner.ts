@@ -180,6 +180,11 @@ function tryReadCloseTag(clean: string, i: number, limit: number): ParsedTag | n
   };
 }
 
+function isTypeScriptGenericSyntax(rawInner: string): boolean {
+  if (/^\s*(?:extends\b|=|,)/.test(rawInner)) return true;
+  return false;
+}
+
 function tryReadOpenTag(clean: string, i: number, limit: number): ParsedTag | null {
   const prevChar = i > 0 ? clean[i - 1]! : "";
   if (/[A-Za-z0-9_$]/.test(prevChar)) return null;
@@ -191,7 +196,10 @@ function tryReadOpenTag(clean: string, i: number, limit: number): ParsedTag | nu
   const tagEnd = scanTagEnd(clean, attrStart, limit);
   if (tagEnd === -1) return null;
 
-  const trimmedEnd = clean.slice(attrStart, tagEnd).trimEnd();
+  const rawInner = clean.slice(attrStart, tagEnd);
+  if (isTypeScriptGenericSyntax(rawInner)) return null;
+
+  const trimmedEnd = rawInner.trimEnd();
   const selfClosing = trimmedEnd.endsWith("/");
   const attrLimit = selfClosing ? attrStart + trimmedEnd.length - 1 : tagEnd;
   const ownAttrs = parseTopLevelAttrs(clean, attrStart, attrLimit);

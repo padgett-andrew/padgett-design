@@ -32,6 +32,11 @@ function walkTsFiles(dir: string): string[] {
 
 const originalMatchMedia = window.matchMedia;
 const originalCookieDesc = Object.getOwnPropertyDescriptor(Document.prototype, "cookie");
+const originalCurrentScriptDesc = Object.getOwnPropertyDescriptor(
+  Document.prototype,
+  "currentScript"
+);
+const originalStandaloneDesc = Object.getOwnPropertyDescriptor(window.navigator, "standalone");
 
 function setMockCookie(cookieString: string): void {
   Object.defineProperty(document, "cookie", {
@@ -40,10 +45,32 @@ function setMockCookie(cookieString: string): void {
   });
 }
 
+function setMockCurrentScript(attrs: Record<string, string> | null): void {
+  Object.defineProperty(document, "currentScript", {
+    configurable: true,
+    get: () =>
+      attrs
+        ? {
+            getAttribute: (name: string) => attrs[name] ?? null,
+          }
+        : null,
+  });
+}
+
 afterEach(() => {
   window.localStorage.clear();
   if (originalCookieDesc) {
     Object.defineProperty(document, "cookie", originalCookieDesc);
+  }
+  if (originalCurrentScriptDesc) {
+    Object.defineProperty(document, "currentScript", originalCurrentScriptDesc);
+  } else {
+    delete (document as unknown as Record<string, unknown>).currentScript;
+  }
+  if (originalStandaloneDesc) {
+    Object.defineProperty(window.navigator, "standalone", originalStandaloneDesc);
+  } else {
+    delete (window.navigator as unknown as Record<string, unknown>).standalone;
   }
   document.head.innerHTML = "";
   document.documentElement.className = "";
@@ -58,14 +85,20 @@ afterEach(() => {
 });
 
 describe("@apadgett/design/tokens machine-readable parity", () => {
-  it("matches src/css/tokens.css, src/css/accents.css, tokens.json, and design-manifest.json 100%", () => {
+  it("matches src/css/tokens.css, src/css/accents.css, primitives.css, tokens.json, and design-manifest.json 100%", () => {
     const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, "package.json"), "utf8")) as {
       version: string;
     };
     const tokensJson = JSON.parse(fs.readFileSync(path.join(rootDir, "tokens.json"), "utf8"));
     const manifestJson = JSON.parse(
       fs.readFileSync(path.join(rootDir, "design-manifest.json"), "utf8")
-    );
+    ) as {
+      version: string;
+      themeMetaColors: typeof THEME_META_COLORS;
+      iosStatusBarStyles: typeof IOS_STATUS_BAR_STYLES;
+      cssUtilities: string[];
+      solidPrimitives: { Card: { defaultVariant: string } };
+    };
 
     expect(tokensJson.version).toBe(pkg.version);
     expect(manifestJson.version).toBe(pkg.version);
@@ -74,6 +107,8 @@ describe("@apadgett/design/tokens machine-readable parity", () => {
     expect(tokensJson.appAccents).toEqual(APP_ACCENTS);
     expect(tokensJson.themeMetaColors).toEqual(THEME_META_COLORS);
     expect(manifestJson.themeMetaColors).toEqual(THEME_META_COLORS);
+    expect(tokensJson.iosStatusBarStyles).toEqual(IOS_STATUS_BAR_STYLES);
+    expect(manifestJson.iosStatusBarStyles).toEqual(IOS_STATUS_BAR_STYLES);
     expect(manifestJson.solidPrimitives.Card.defaultVariant).toBe("tonal");
 
     // Deep parity between TS SANCTUARY_TOKENS and generated tokens.json
@@ -97,12 +132,23 @@ describe("@apadgett/design/tokens machine-readable parity", () => {
     );
     const lightDecls = new Map([...darkDecls, ...lightOverrides]);
 
+    // Typography & radii parity
+    expect(SANCTUARY_TOKENS.typography.display).toBe(resolveCssVar("--pd-font-display", darkDecls));
+    expect(SANCTUARY_TOKENS.typography.sans).toBe(resolveCssVar("--pd-font-sans", darkDecls));
+    expect(SANCTUARY_TOKENS.typography.mono).toBe(resolveCssVar("--pd-font-mono", darkDecls));
+    expect(SANCTUARY_TOKENS.radii.hero).toBe(resolveCssVar("--pd-radius-hero", darkDecls));
+    expect(SANCTUARY_TOKENS.radii.xl).toBe(resolveCssVar("--pd-radius-xl", darkDecls));
+    expect(SANCTUARY_TOKENS.radii.lg).toBe(resolveCssVar("--pd-radius-lg", darkDecls));
+    expect(SANCTUARY_TOKENS.radii.md).toBe(resolveCssVar("--pd-radius-md", darkDecls));
+    expect(SANCTUARY_TOKENS.radii.sm).toBe(resolveCssVar("--pd-radius-sm", darkDecls));
+
     for (const [mode, decls] of [
       ["dark", darkDecls],
       ["light", lightDecls],
     ] as const) {
       const tsMode = SANCTUARY_TOKENS[mode];
       expect(tsMode.surfaces.bg).toBe(resolveCssVar("--pd-color-bg", decls));
+      expect(tsMode.surfaces.bgOuter).toBe(resolveCssVar("--pd-color-bg-outer", decls));
       expect(tsMode.surfaces.surface).toBe(resolveCssVar("--pd-color-surface", decls));
       expect(tsMode.surfaces.surfaceElevated).toBe(
         resolveCssVar("--pd-color-surface-elevated", decls)
@@ -116,6 +162,20 @@ describe("@apadgett/design/tokens machine-readable parity", () => {
       expect(tsMode.text.text).toBe(resolveCssVar("--pd-color-text", decls));
       expect(tsMode.text.textSecondary).toBe(resolveCssVar("--pd-color-text-secondary", decls));
       expect(tsMode.text.muted).toBe(resolveCssVar("--pd-color-muted", decls));
+      expect(tsMode.status.up).toBe(resolveCssVar("--pd-color-status-up", decls));
+      expect(tsMode.status.upSoft).toBe(resolveCssVar("--pd-color-status-up-soft", decls));
+      expect(tsMode.status.down).toBe(resolveCssVar("--pd-color-status-down", decls));
+      expect(tsMode.status.downSoft).toBe(resolveCssVar("--pd-color-status-down-soft", decls));
+      expect(tsMode.status.checking).toBe(resolveCssVar("--pd-color-status-checking", decls));
+      expect(tsMode.status.checkingSoft).toBe(
+        resolveCssVar("--pd-color-status-checking-soft", decls)
+      );
+      expect(tsMode.ui.track).toBe(resolveCssVar("--pd-color-track", decls));
+      expect(tsMode.ui.handle).toBe(resolveCssVar("--pd-color-handle", decls));
+      expect(tsMode.ui.skeleton).toBe(resolveCssVar("--pd-color-skeleton", decls));
+      expect(tsMode.ui.skeletonShine).toBe(resolveCssVar("--pd-color-skeleton-shine", decls));
+      expect(tsMode.ui.toastSuccessBg).toBe(resolveCssVar("--pd-color-toast-success-bg", decls));
+      expect(tsMode.ui.toastErrorBg).toBe(resolveCssVar("--pd-color-toast-error-bg", decls));
       expect(tsMode.chart.grid).toBe(resolveCssVar("--pd-color-chart-grid", decls));
       expect(tsMode.chart.axis).toBe(resolveCssVar("--pd-color-chart-axis", decls));
       expect(tsMode.chart.crosshair).toBe(resolveCssVar("--pd-color-chart-crosshair", decls));
@@ -151,10 +211,22 @@ describe("@apadgett/design/tokens machine-readable parity", () => {
       }
     }
 
-    // Verify theme-init.js embeds the exact THEME_META_COLORS
+    // Verify design-manifest.json cssUtilities exist in base.css, primitives.css, or motion-print.css
+    const combinedUtilityCss = [
+      fs.readFileSync(path.join(rootDir, "src/css/base.css"), "utf8"),
+      fs.readFileSync(path.join(rootDir, "src/css/primitives.css"), "utf8"),
+      fs.readFileSync(path.join(rootDir, "src/css/motion-print.css"), "utf8"),
+    ].join("\n");
+    for (const util of manifestJson.cssUtilities) {
+      expect(combinedUtilityCss, `Manifest utility ${util} missing from CSS`).toContain(util);
+    }
+
+    // Verify theme-init.js embeds the exact THEME_META_COLORS and IOS_STATUS_BAR_STYLES
     const themeInitJs = fs.readFileSync(path.join(rootDir, "src/theme-init.js"), "utf8");
     expect(themeInitJs).toContain(`"${THEME_META_COLORS.light}"`);
     expect(themeInitJs).toContain(`"${THEME_META_COLORS.dark}"`);
+    expect(themeInitJs).toContain(`"${IOS_STATUS_BAR_STYLES.light}"`);
+    expect(themeInitJs).toContain(`"${IOS_STATUS_BAR_STYLES.dark}"`);
   });
 
   it("returns accurate semantic chart palettes from getChartTheme() across themes and accents", () => {
@@ -175,7 +247,7 @@ describe("@apadgett/design/tokens machine-readable parity", () => {
     expect(defaultBlue.accent).toBe(SANCTUARY_TOKENS.dark.minerals.blue.base);
   });
 
-  it("generates deterministic, CSP-safe createThemeInitScript() matching src/theme-init.js behavior", () => {
+  it("generates deterministic, CSP-safe, XSS-escaped createThemeInitScript() honoring fallbackTheme", () => {
     const scriptA = createThemeInitScript({
       storageKey: "pf-theme",
       cookieName: "pf-theme",
@@ -195,7 +267,11 @@ describe("@apadgett/design/tokens machine-readable parity", () => {
     expect(scriptA).not.toMatch(/\b(eval|Function|innerHTML|outerHTML|document\.write)\b/);
     expect(scriptA).not.toContain(".style.");
 
-    // Setup meta tags
+    // Escapes `<` to prevent inline </script> breakout
+    const xssScript = createThemeInitScript({ storageKey: "x</script><img src=x>" });
+    expect(xssScript).not.toContain("</script>");
+    expect(xssScript).toContain("\\u003c/script>");
+
     document.head.innerHTML =
       '<meta name="theme-color" content="#000000" /><meta name="apple-mobile-web-app-status-bar-style" content="default" />';
 
@@ -215,13 +291,13 @@ describe("@apadgett/design/tokens machine-readable parity", () => {
         ?.getAttribute("content")
     ).toBe(IOS_STATUS_BAR_STYLES.light);
 
-    // 1b. Duplicate cookie names resolve cleanly (last value wins without failing on length !== 2)
+    // 1b. Duplicate cookie names resolve cleanly (last value wins)
     setMockCookie("pf-theme=dark; pf-theme=light");
     vm.runInThisContext(scriptA);
     expect(document.documentElement.classList.contains("light")).toBe(true);
     expect(document.documentElement.getAttribute("data-theme")).toBe("light");
 
-    // 2. Falls back to localStorage ("auto" normalized to "system") and matchMedia when cookie absent
+    // 2. Falls back to localStorage ("auto" -> "system") and honors fallbackTheme="light" when OS has no preference
     setMockCookie("");
     window.localStorage.setItem("pf-theme", "auto");
     Object.defineProperty(window, "matchMedia", {
@@ -229,10 +305,15 @@ describe("@apadgett/design/tokens machine-readable parity", () => {
       writable: true,
       value: vi.fn(() => ({ matches: false })),
     });
+    vm.runInThisContext(createThemeInitScript({ storageKey: "pf-theme", fallbackTheme: "light" }));
+    expect(document.documentElement.classList.contains("light")).toBe(true);
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+    expect(document.documentElement.getAttribute("data-theme-preference")).toBe("system");
+
+    // 2b. Default fallbackTheme="dark" when OS has no preference
     vm.runInThisContext(scriptA);
     expect(document.documentElement.classList.contains("dark")).toBe(true);
     expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
-    expect(document.documentElement.getAttribute("data-theme-preference")).toBe("system");
     expect(document.querySelector('meta[name="theme-color"]')?.getAttribute("content")).toBe(
       THEME_META_COLORS.dark
     );
@@ -242,16 +323,79 @@ describe("@apadgett/design/tokens machine-readable parity", () => {
         ?.getAttribute("content")
     ).toBe(IOS_STATUS_BAR_STYLES.dark);
 
-    // 3. Default script (no cookie) matches src/theme-init.js behavior on light matchMedia
+    // 3. Light matchMedia resolves light
     window.localStorage.clear();
     Object.defineProperty(window, "matchMedia", {
       configurable: true,
       writable: true,
-      value: vi.fn(() => ({ matches: true })),
+      value: vi.fn((q: string) => ({ matches: q.includes("light") })),
     });
     vm.runInThisContext(createThemeInitScript());
     expect(document.documentElement.classList.contains("light")).toBe(true);
     expect(document.documentElement.getAttribute("data-theme-preference")).toBe("system");
+  });
+
+  it("executes src/theme-init.js directly in vm with full parity for fallbackTheme, auto normalization, iOS standalone, and status bar meta", () => {
+    const themeInitCode = fs.readFileSync(path.join(rootDir, "src/theme-init.js"), "utf8");
+    expect(themeInitCode).not.toContain(".style.");
+
+    document.head.innerHTML =
+      '<meta name="theme-color" content="#000000" /><meta name="apple-mobile-web-app-status-bar-style" content="default" />';
+
+    // 1. data-default-theme="auto" normalizes to "system", and data-fallback-theme="light" wins when OS has no preference
+    setMockCurrentScript({
+      "data-storage-key": "vm-theme",
+      "data-default-theme": "auto",
+      "data-fallback-theme": "light",
+    });
+    Object.defineProperty(window, "matchMedia", {
+      configurable: true,
+      writable: true,
+      value: vi.fn(() => ({ matches: false })),
+    });
+    Object.defineProperty(window.navigator, "standalone", {
+      configurable: true,
+      value: true,
+    });
+    vm.runInThisContext(themeInitCode);
+
+    expect(document.documentElement.classList.contains("light")).toBe(true);
+    expect(document.documentElement.classList.contains("is-ios-standalone")).toBe(true);
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+    expect(document.documentElement.getAttribute("data-theme-preference")).toBe("system");
+    expect(document.querySelector('meta[name="theme-color"]')?.getAttribute("content")).toBe(
+      THEME_META_COLORS.light
+    );
+    expect(
+      document
+        .querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')
+        ?.getAttribute("content")
+    ).toBe(IOS_STATUS_BAR_STYLES.light);
+
+    // 2. Stored "dark" overrides default & fallback and updates both meta tags
+    window.localStorage.setItem("vm-theme", "dark");
+    vm.runInThisContext(themeInitCode);
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
+    expect(document.documentElement.getAttribute("data-theme-preference")).toBe("dark");
+    expect(document.querySelector('meta[name="theme-color"]')?.getAttribute("content")).toBe(
+      THEME_META_COLORS.dark
+    );
+    expect(
+      document
+        .querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')
+        ?.getAttribute("content")
+    ).toBe(IOS_STATUS_BAR_STYLES.dark);
+
+    // 3. Survives localStorage throwing cleanly
+    const getItemSpy = vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new Error("SecurityError");
+    });
+    setMockCurrentScript({ "data-default-theme": "light" });
+    vm.runInThisContext(themeInitCode);
+    expect(document.documentElement.classList.contains("light")).toBe(true);
+    expect(document.documentElement.getAttribute("data-theme-preference")).toBe("light");
+    getItemSpy.mockRestore();
   });
 
   it("keeps browser/Worker runtime exports free of node:* imports, keeps audit.ts vitest-free, and syncs ProgressBar tones with manifest", () => {

@@ -7,6 +7,7 @@
 export type TouchAxisLock = "pending" | "horizontal" | "vertical";
 
 const DEFAULT_TOUCH_SLOP_PX = 8;
+const MAX_TICK_DECIMALS = 6;
 
 export function classifyTouchScrubAxis(
   startX: number,
@@ -50,17 +51,34 @@ export function computeXTickIndices(n: number, plotW: number, minSpacingPx = 76)
   return out;
 }
 
+function resolveTickDecimals(v: number, step: number): number {
+  if (step === 0) {
+    const absV = Math.abs(v);
+    if (absV > 0 && absV < 1) {
+      return Math.min(MAX_TICK_DECIMALS, Math.max(1, Math.ceil(-Math.log10(absV)) + 1));
+    }
+    return 0;
+  }
+  if (step < 0.002) {
+    return Math.min(MAX_TICK_DECIMALS, Math.max(3, Math.ceil(-Math.log10(step)) + 1));
+  }
+  if (step < 0.02) return 3;
+  if (step < 0.3) return 2;
+  if (step < 2) return 1;
+  return 0;
+}
+
 /**
- * Formats Y-axis tick values with sensible precision for the visible domain span.
+ * Formats Y-axis tick values with sensible precision for the visible domain span,
+ * handling tiny sub-thousandth spans and non-finite inputs cleanly.
  */
 export function formatChartTick(v: number, min: number, max: number, yUnit?: string): string {
-  const step = Math.abs(max - min) / 4;
-  let decimals = 0;
-  if (step < 0.02) decimals = 3;
-  else if (step < 0.3) decimals = 2;
-  else if (step < 2) decimals = 1;
+  if (!Number.isFinite(v)) return "";
+  const span = Number.isFinite(min) && Number.isFinite(max) ? Math.abs(max - min) : 0;
+  const decimals = resolveTickDecimals(v, span / 4);
   const rounded = decimals === 0 ? Math.round(v) : Number(v.toFixed(decimals));
-  return `${rounded}${yUnit ?? ""}`;
+  const normalized = Object.is(rounded, -0) ? 0 : rounded;
+  return `${normalized}${yUnit ?? ""}`;
 }
 
 /**
@@ -92,36 +110,77 @@ export function buildChartLinePath(
       penDown = false;
       return;
     }
-    const x = xAt(i).toFixed(1);
-    const y = yAt(v).toFixed(1);
+    const rawX = xAt(i);
+    const rawY = yAt(v);
+    if (!Number.isFinite(rawX) || !Number.isFinite(rawY)) {
+      penDown = false;
+      return;
+    }
+    const x = rawX.toFixed(1);
+    const y = rawY.toFixed(1);
     d += penDown ? ` L ${x} ${y}` : ` M ${x} ${y}`;
     penDown = true;
   });
   return d.trim();
 }
 
+function flushAreaSegment(segment: readonly { x: string; y: string }[], base: string): string {
+  if (segment.length < 2) return "";
+  const first = segment[0]!;
+  const last = segment[segment.length - 1]!;
+  const top = segment.map((pt, idx) => `${idx === 0 ? "M" : "L"} ${pt.x} ${pt.y}`).join(" ");
+  return `${top} L ${last.x} ${base} L ${first.x} ${base} Z`;
+}
+
+/**
+ * Builds closed SVG area subpaths, emitting disjoint polygons across null/NaN gaps
+ * so missing observations never produce diagonal cross-gap fills.
+ */
 export function buildChartAreaPath(
   values: readonly (number | null)[],
   xAt: (i: number) => number,
   yAt: (v: number) => number,
   baseY: number
 ): string {
-  const line = buildChartLinePath(values, xAt, yAt);
-  if (!line) return "";
-  let first = -1;
-  let last = -1;
+  if (!Number.isFinite(baseY)) return "";
+  const base = baseY.toFixed(1);
+  const subpaths: string[] = [];
+  let current: Array<{ x: string; y: string }> = [];
+
   for (let i = 0; i < values.length; i++) {
     const v = values[i];
-    if (v !== null && Number.isFinite(v)) {
-      if (first === -1) first = i;
-      last = i;
+    if (v !== null && v !== undefined && Number.isFinite(v)) {
+      const rawX = xAt(i);
+      const rawY = yAt(v);
+      if (Number.isFinite(rawX) && Number.isFinite(rawY)) {
+        current.push({ x: rawX.toFixed(1), y: rawY.toFixed(1) });
+        continue;
+      }
     }
+    const closed = flushAreaSegment(current, base);
+    if (closed) subpaths.push(closed);
+    current = [];
   }
-  if (first === -1) return "";
-  const base = baseY.toFixed(1);
-  return `${line} L ${xAt(last).toFixed(1)} ${base} L ${xAt(first).toFixed(1)} ${base} Z`;
+
+  const trailing = flushAreaSegment(current, base);
+  if (trailing) subpaths.push(trailing);
+  return subpaths.join(" ");
 }
 
+function flushBandSegment(segment: readonly { x: string; yLo: string; yHi: string }[]): string {
+  if (segment.length < 2) return "";
+  const top = segment.map((p, idx) => `${idx === 0 ? "M" : "L"} ${p.x} ${p.yHi}`).join(" ");
+  const bottom = [...segment]
+    .reverse()
+    .map((p) => `L ${p.x} ${p.yLo}`)
+    .join(" ");
+  return `${top} ${bottom} Z`;
+}
+
+/**
+ * Builds closed SVG band subpaths between `lower` and `upper`, emitting disjoint
+ * polygons across null/NaN gaps instead of bridging across missing segments.
+ */
 export function buildChartBandPath(
   labelCount: number,
   lower: readonly (number | null)[],
@@ -129,7 +188,9 @@ export function buildChartBandPath(
   xAt: (i: number) => number,
   yAt: (v: number) => number
 ): string {
-  const pts: Array<{ i: number; lo: number; hi: number }> = [];
+  const subpaths: string[] = [];
+  let current: Array<{ x: string; yLo: string; yHi: string }> = [];
+
   for (let i = 0; i < labelCount; i++) {
     const lo = lower[i];
     const hi = upper[i];
@@ -139,16 +200,20 @@ export function buildChartBandPath(
       Number.isFinite(lo) &&
       Number.isFinite(hi)
     ) {
-      pts.push({ i, lo, hi });
+      const rawX = xAt(i);
+      const rawLo = yAt(lo);
+      const rawHi = yAt(hi);
+      if (Number.isFinite(rawX) && Number.isFinite(rawLo) && Number.isFinite(rawHi)) {
+        current.push({ x: rawX.toFixed(1), yLo: rawLo.toFixed(1), yHi: rawHi.toFixed(1) });
+        continue;
+      }
     }
+    const closed = flushBandSegment(current);
+    if (closed) subpaths.push(closed);
+    current = [];
   }
-  if (pts.length < 2) return "";
-  const top = pts
-    .map((p, idx) => `${idx === 0 ? "M" : "L"} ${xAt(p.i).toFixed(1)} ${yAt(p.hi).toFixed(1)}`)
-    .join(" ");
-  const bottom = [...pts]
-    .reverse()
-    .map((p) => `L ${xAt(p.i).toFixed(1)} ${yAt(p.lo).toFixed(1)}`)
-    .join(" ");
-  return `${top} ${bottom} Z`;
+
+  const trailing = flushBandSegment(current);
+  if (trailing) subpaths.push(trailing);
+  return subpaths.join(" ");
 }

@@ -12,15 +12,15 @@ const CARD_PADDING: Record<CardPadding, string> = {
 };
 
 export type CardProps = JSX.HTMLAttributes<HTMLDivElement> & {
-  hero?: boolean;
-  calm?: boolean;
-  chart?: boolean;
+  hero?: boolean | undefined;
+  calm?: boolean | undefined;
+  chart?: boolean | undefined;
   /** Defaults to true (minimal-border tonal depth). Set tonal={false} or variant="bordered" for a hairline border. */
-  tonal?: boolean;
-  variant?: CardVariant;
-  interactive?: boolean;
-  padding?: CardPadding;
-  children?: JSX.Element;
+  tonal?: boolean | undefined;
+  variant?: CardVariant | undefined;
+  interactive?: boolean | undefined;
+  padding?: CardPadding | undefined;
+  children?: JSX.Element | undefined;
 };
 
 interface CardAppearance {
@@ -30,35 +30,52 @@ interface CardAppearance {
   tonal?: boolean | undefined;
   variant?: CardVariant | undefined;
   interactive?: boolean | undefined;
+  clickable?: boolean | undefined;
   padding?: CardPadding | undefined;
 }
 
-function getCardVariantClasses(appearance: CardAppearance): string[] {
+function resolveCardSurface(appearance: CardAppearance): {
+  base: string;
+  interactiveClass: string;
+  defaultPad: string;
+} {
   if (appearance.hero) {
-    return ["hero-card", appearance.padding ? CARD_PADDING[appearance.padding] : "p-6"];
+    return {
+      base: "hero-card",
+      interactiveClass: "surface-card-interactive",
+      defaultPad: "p-6",
+    };
   }
   if (appearance.calm) {
-    return ["reflection-card", CARD_PADDING[appearance.padding ?? "lg"]];
+    return {
+      base: "reflection-card",
+      interactiveClass: "surface-card-interactive",
+      defaultPad: CARD_PADDING.lg,
+    };
   }
   if (appearance.chart) {
-    return ["chart-card", CARD_PADDING[appearance.padding ?? "md"]];
+    return {
+      base: "chart-card",
+      interactiveClass: "tonal-panel-interactive",
+      defaultPad: CARD_PADDING.md,
+    };
   }
-  const pad = CARD_PADDING[appearance.padding ?? "md"];
   const isBordered =
     appearance.tonal === false ||
     (appearance.tonal === undefined && appearance.variant === "bordered");
-  if (isBordered) {
-    return [
-      "surface-card",
-      pad,
-      appearance.interactive ? "cursor-pointer surface-card-interactive" : "",
-    ];
-  }
-  return [
-    "tonal-panel",
-    pad,
-    appearance.interactive ? "cursor-pointer tonal-panel-interactive" : "",
-  ];
+  return {
+    base: isBordered ? "surface-card" : "tonal-panel",
+    interactiveClass: isBordered ? "surface-card-interactive" : "tonal-panel-interactive",
+    defaultPad: CARD_PADDING.md,
+  };
+}
+
+function getCardVariantClasses(appearance: CardAppearance): string[] {
+  const { base, interactiveClass, defaultPad } = resolveCardSurface(appearance);
+  const pad = appearance.padding ? CARD_PADDING[appearance.padding] : defaultPad;
+  const interactive = appearance.interactive ? interactiveClass : "";
+  const cursor = appearance.interactive && appearance.clickable ? "cursor-pointer" : "";
+  return [base, pad, interactive, cursor];
 }
 
 export function Card(props: CardProps) {
@@ -85,6 +102,7 @@ export function Card(props: CardProps) {
           tonal: props.tonal,
           variant: props.variant,
           interactive: props.interactive,
+          clickable: props.onClick !== undefined,
           padding: props.padding,
         }),
         props.class,

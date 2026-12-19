@@ -55,7 +55,7 @@ html[data-accent="plum"],
   --pd-color-accent-bright: var(--pd-color-plum-bright);
   --pd-color-accent-soft: var(--pd-color-plum-soft);
   --pd-color-on-accent: var(--pd-color-on-plum);
-  --pd-glow-primary: rgba(184, 122, 168, 0.1);
+  --pd-glow-primary: rgba(192, 130, 176, 0.1);
   --pd-glow-secondary: rgba(123, 187, 227, 0.05);
 }
 
@@ -115,7 +115,7 @@ html[data-accent="terracotta"],
 
 html.light[data-accent="terracotta"],
 html.light [data-accent="terracotta"] {
-  --pd-glow-primary: rgba(168, 81, 52, 0.065);
+  --pd-glow-primary: rgba(158, 74, 46, 0.065);
   --pd-glow-secondary: rgba(55, 106, 84, 0.035);
 }
 
@@ -133,7 +133,7 @@ html[data-accent="cerulean"],
 
 html.light[data-accent="cerulean"],
 html.light [data-accent="cerulean"] {
-  --pd-glow-primary: rgba(47, 107, 153, 0.09);
+  --pd-glow-primary: rgba(44, 102, 146, 0.09);
   --pd-glow-secondary: rgba(29, 96, 93, 0.05);
 }
 

@@ -1,4 +1,4 @@
-import { Show } from "solid-js";
+import { createMemo, Show } from "solid-js";
 
 const FILL_BY_TONE = {
   accent: "fill-accent",
@@ -15,15 +15,28 @@ const FILL_BY_TONE = {
 
 export type ProgressBarTone = keyof typeof FILL_BY_TONE;
 
+function clampPct(value: number): number {
+  if (!Number.isFinite(value)) return 0;
+  return Math.max(0, Math.min(100, value));
+}
+
 export function ProgressBar(props: {
   pct: number;
-  tone?: ProgressBarTone;
-  bandRange?: [number, number];
-  class?: string;
-  "aria-label"?: string;
+  tone?: ProgressBarTone | undefined;
+  bandRange?: [number, number] | undefined;
+  class?: string | undefined;
+  "aria-label"?: string | undefined;
 }) {
   const fill = () => FILL_BY_TONE[props.tone ?? "accent"];
-  const clamped = () => Math.max(0, Math.min(100, props.pct));
+  const clamped = () => clampPct(props.pct);
+  const validBand = createMemo(() => {
+    const range = props.bandRange;
+    if (!range || !Number.isFinite(range[0]) || !Number.isFinite(range[1])) return null;
+    const start = clampPct(range[0]);
+    const end = Math.max(start, clampPct(range[1]));
+    return { start, end };
+  });
+
   return (
     <div
       role="progressbar"
@@ -39,38 +52,36 @@ export function ProgressBar(props: {
         aria-hidden="true"
         class="block h-full w-full"
       >
-        <Show when={props.bandRange}>
-          {(range) => {
-            const start = () => Math.max(0, Math.min(100, range()[0]));
-            const end = () => Math.max(start(), Math.min(100, range()[1]));
-            return (
-              <g>
-                <rect
-                  x={start()}
-                  y="0"
-                  width={end() - start()}
-                  height="6"
-                  class="fill-text/[0.08]"
-                />
-                <line
-                  x1={start()}
-                  y1="0"
-                  x2={start()}
-                  y2="6"
-                  stroke-width="0.5"
-                  class="stroke-text/20"
-                />
-                <line
-                  x1={end()}
-                  y1="0"
-                  x2={end()}
-                  y2="6"
-                  stroke-width="0.5"
-                  class="stroke-text/20"
-                />
-              </g>
-            );
-          }}
+        <Show when={validBand()}>
+          {(band) => (
+            <g>
+              <rect
+                x={band().start}
+                y="0"
+                width={band().end - band().start}
+                height="6"
+                class="fill-text/[0.08]"
+              />
+              <line
+                x1={band().start}
+                y1="0"
+                x2={band().start}
+                y2="6"
+                stroke-width="1"
+                vector-effect="non-scaling-stroke"
+                class="stroke-text/20"
+              />
+              <line
+                x1={band().end}
+                y1="0"
+                x2={band().end}
+                y2="6"
+                stroke-width="1"
+                vector-effect="non-scaling-stroke"
+                class="stroke-text/20"
+              />
+            </g>
+          )}
         </Show>
         <rect
           x="0"

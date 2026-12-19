@@ -1,5 +1,5 @@
 import type { JSX } from "@solidjs/web";
-import { createEffect, createSignal, Show } from "solid-js";
+import { createEffect, createSignal, Show, untrack } from "solid-js";
 import { Button, type ButtonSize, type ButtonVariant } from "./primitives";
 
 export interface ConfirmButtonProps {
@@ -36,6 +36,7 @@ export function ConfirmButton(props: ConfirmButtonProps) {
   const isBusy = () => Boolean(props.busy || localBusy());
 
   const disarm = (restoreFocus: boolean) => {
+    if (!untrack(confirming)) return;
     restoreTriggerFocus = restoreFocus;
     setConfirming(false);
   };
@@ -59,8 +60,8 @@ export function ConfirmButton(props: ConfirmButtonProps) {
       if (typeof document === "undefined") return;
 
       if (!isConfirming) {
-        if (wasConfirming && restoreTriggerFocus) {
-          triggerRef?.focus();
+        if (wasConfirming && restoreTriggerFocus && triggerRef?.isConnected) {
+          triggerRef.focus();
         }
         wasConfirming = false;
         restoreTriggerFocus = false;

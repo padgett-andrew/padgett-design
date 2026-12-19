@@ -152,7 +152,7 @@ function resolveKeyboardStep(
     return current === null ? 0 : Math.min(total - 1, current + 1);
   }
   if (key === backwardKey) {
-    return current === null ? total - 1 : Math.max(0, current - 1);
+    return current === null ? total - 1 : Math.min(total - 1, Math.max(0, current - 1));
   }
   if (key === "Home") return 0;
   if (key === "End") return total - 1;

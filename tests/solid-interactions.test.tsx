@@ -211,7 +211,9 @@ describe("@apadgett/design/solid interactive edge cases & a11y", () => {
     await Promise.resolve();
     flush();
     expect(onConfirm).toHaveBeenCalledTimes(1);
-    expect(getByRole("button", { name: "Delete Item" })).toBeTruthy();
+    const restoredTrigger = getByRole("button", { name: "Delete Item" });
+    expect(restoredTrigger).toBeTruthy();
+    expect(document.activeElement).toBe(restoredTrigger);
   });
 
   it("supports Toast info(), sage success styling, persistent aria-live, hover/focus pause, durationMs <= 0 sticky, swipe dismiss, and useToast error", () => {

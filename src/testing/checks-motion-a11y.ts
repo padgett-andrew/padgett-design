@@ -10,7 +10,7 @@ import type { DesignViolation, ScannedFile } from "./types";
 
 const OUTLINE_NONE_RE = /\b(?:focus:|focus-visible:)?outline-(?:none|hidden|0)\b/;
 const RING_UTILITY_RE = /\b(?:focus:|focus-visible:)?ring-(?!0\b|none\b)[a-z0-9[\]/]+/;
-const STRING_LITERAL_RE = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`/g;
+const STRING_LITERAL_RE = /"(?:\\.|[^"\\\r\n])*"|'(?:\\.|[^'\\\r\n])*'|`(?:\\.|[^`\\])*`/g;
 
 const INPUT_TAGS = new Set(["input", "select", "textarea", "Input", "Select", "Textarea"]);
 const TOUCH_TARGET_TAGS = new Set(["button", "Button", "a"]);

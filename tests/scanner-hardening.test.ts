@@ -61,6 +61,10 @@ describe("@apadgett/design/testing — scanner hardening regressions", () => {
             <div>
               <p>Don't forget your notes.</p>
               {/* bg-zinc-900 #ff0000 animate-pulse Warm Midnight Sanctuary */}
+              <button type="button" class="min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                <span class="animate-spin motion-reduce:animate-none" />
+                Save
+              </button>
               <p>It's ready whenever you're done.</p>
             </div>
           );

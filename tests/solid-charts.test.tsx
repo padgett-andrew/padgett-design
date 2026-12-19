@@ -121,6 +121,7 @@ describe("@apadgett/design/solid/charts hooks", () => {
     let containerEl: HTMLDivElement | null = null;
     let svgEl!: SVGSVGElement;
     let useNullContainer = false;
+    let seriesCount = 5;
 
     const getRect = vi.fn(
       () =>
@@ -140,10 +141,10 @@ describe("@apadgett/design/solid/charts hooks", () => {
     function Harness() {
       scrubApi = createChartTouchScrub({
         container: () => (useNullContainer ? null : containerEl),
-        count: 5,
+        count: () => seriesCount,
         resolveIndex: (clientX, rect) => {
           const frac = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-          return Math.round(frac * 4);
+          return Math.round(frac * (seriesCount - 1));
         },
       });
       return (
@@ -285,9 +286,11 @@ describe("@apadgett/design/solid/charts hooks", () => {
     svgEl.dispatchEvent(new KeyboardEvent("keydown", { key: "End", bubbles: true }));
     flush();
     expect(scrubApi.hoverIdx()).toBe(4);
+    seriesCount = 3;
     svgEl.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }));
     flush();
-    expect(scrubApi.hoverIdx()).toBe(3);
+    expect(scrubApi.hoverIdx()).toBe(2);
+    seriesCount = 5;
     svgEl.dispatchEvent(new KeyboardEvent("keydown", { key: "Home", bubbles: true }));
     flush();
     expect(scrubApi.hoverIdx()).toBe(0);

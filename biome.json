@@ -6,6 +6,7 @@
       "src/**/*.ts",
       "src/**/*.tsx",
       "src/tokens.js",
+      "src/theme-init.js",
       "src/**/*.css",
       "preview/**/*.ts",
       "preview/**/*.tsx",

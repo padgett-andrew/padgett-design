@@ -101,6 +101,12 @@
   --font-sans: var(--pd-font-sans);
   --font-mono: var(--pd-font-mono);
 
+  /* Shadows */
+  --shadow-card: var(--pd-shadow-card);
+  --shadow-card-sm: var(--pd-shadow-card-sm);
+  --shadow-card-hover: var(--pd-shadow-card-hover);
+  --shadow-sheet: var(--pd-shadow-sheet);
+
   /* Border Radii */
   --radius-hero: var(--pd-radius-hero);
   --radius-xl: var(--pd-radius-xl);

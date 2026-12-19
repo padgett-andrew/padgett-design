@@ -55,14 +55,16 @@
   }
 }
 
-/* Tabular numerals for currency, macros, weather, and telemetry */
-.num {
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum" 1;
-}
+@layer utilities {
+  /* Tabular numerals for currency, macros, weather, and telemetry */
+  .num {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
 
-.font-display {
-  font-family: var(--pd-font-display);
+  .font-display {
+    font-family: var(--pd-font-display);
+  }
 }
 
 /* Crisp custom scrollbars */

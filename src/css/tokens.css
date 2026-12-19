@@ -41,9 +41,9 @@ html.dark {
   --pd-color-sage-soft: rgba(88, 164, 132, 0.13);
   --pd-color-on-sage: #071a12;
 
-  --pd-color-plum: #b87aa8;
+  --pd-color-plum: #c082b0;
   --pd-color-plum-bright: #cf99c1;
-  --pd-color-plum-soft: rgba(184, 122, 168, 0.14);
+  --pd-color-plum-soft: rgba(192, 130, 176, 0.14);
   --pd-color-on-plum: #1a0d17;
 
   --pd-color-violet: #afa2e8;
@@ -284,14 +284,14 @@ html.light {
   --pd-color-teal-soft: rgba(29, 96, 93, 0.1);
   --pd-color-on-teal: #fcfbf9;
 
-  --pd-color-terracotta: #a85134;
+  --pd-color-terracotta: #9e4a2e;
   --pd-color-terracotta-bright: #8a3f26;
-  --pd-color-terracotta-soft: rgba(168, 81, 52, 0.11);
+  --pd-color-terracotta-soft: rgba(158, 74, 46, 0.11);
   --pd-color-on-terracotta: #fcfbf9;
 
-  --pd-color-cerulean: #2f6b99;
+  --pd-color-cerulean: #2c6692;
   --pd-color-cerulean-bright: #22547c;
-  --pd-color-cerulean-soft: rgba(47, 107, 153, 0.12);
+  --pd-color-cerulean-soft: rgba(44, 102, 146, 0.12);
   --pd-color-on-cerulean: #fafaf8;
 
   --pd-color-track: rgba(28, 25, 23, 0.08);

@@ -1,15 +1,59 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import * as solidSwipe from "../src/solid/sheet-swipe";
 import {
   cancelSwipe,
   computeInstantVelocity,
   createIdleSwipeState,
   endSwipe,
   isInteractiveTouchTarget,
+  isMobileViewport,
   moveSwipe,
   startSwipe,
-} from "../src/solid/sheet-swipe";
+} from "../src/swipe";
 
-describe("@apadgett/design/solid/sheet-swipe state machine", () => {
+const originalMatchMedia = window.matchMedia;
+
+afterEach(() => {
+  Object.defineProperty(window, "matchMedia", {
+    configurable: true,
+    writable: true,
+    value: originalMatchMedia,
+  });
+  vi.restoreAllMocks();
+});
+
+describe("@apadgett/design/swipe framework-agnostic state machine", () => {
+  it("exports pure swipe helpers from src/swipe.ts and re-exports them identically from src/solid/sheet-swipe.ts", () => {
+    expect(solidSwipe.createIdleSwipeState).toBe(createIdleSwipeState);
+    expect(solidSwipe.startSwipe).toBe(startSwipe);
+    expect(solidSwipe.computeInstantVelocity).toBe(computeInstantVelocity);
+    expect(solidSwipe.moveSwipe).toBe(moveSwipe);
+    expect(solidSwipe.endSwipe).toBe(endSwipe);
+    expect(solidSwipe.cancelSwipe).toBe(cancelSwipe);
+    expect(solidSwipe.isInteractiveTouchTarget).toBe(isInteractiveTouchTarget);
+    expect(solidSwipe.isMobileViewport).toBe(isMobileViewport);
+  });
+
+  it("checks mobile viewport via matchMedia with innerWidth fallback", () => {
+    Object.defineProperty(window, "matchMedia", {
+      configurable: true,
+      writable: true,
+      value: vi.fn((q: string) => ({ matches: q.includes("639px") })),
+    });
+    expect(isMobileViewport()).toBe(true);
+    expect(isMobileViewport(480)).toBe(false);
+
+    Object.defineProperty(window, "matchMedia", {
+      configurable: true,
+      writable: true,
+      value: undefined,
+    });
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: 390 });
+    expect(isMobileViewport()).toBe(true);
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: 1024 });
+    expect(isMobileViewport()).toBe(false);
+  });
+
   it("initializes idle state, starts active swipe, and resets cleanly via cancelSwipe", () => {
     const idle = createIdleSwipeState();
     expect(idle.active).toBe(false);

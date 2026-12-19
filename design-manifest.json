@@ -116,6 +116,23 @@
         "chart"
       ]
     },
+    "CardButton": {
+      "semanticElement": "button",
+      "mobileMinTargetPx": 44
+    },
+    "CardLink": {
+      "semanticElement": "a",
+      "mobileMinTargetPx": 44
+    },
+    "Menu": {
+      "waiAria": "menu",
+      "keyboardNav": true,
+      "mobileMinTargetPx": 44
+    },
+    "SkipLink": {
+      "defaultHref": "#main-content",
+      "mobileMinTargetPx": 44
+    },
     "SegmentedControl": {
       "mobileMinTargetPx": 44
     },
@@ -168,6 +185,12 @@
     "ConfirmButton": {
       "twoStep": true
     },
+    "ChartLiveRegion": {
+      "ariaLive": [
+        "polite",
+        "assertive"
+      ]
+    },
     "ThemeProvider": {
       "modes": [
         "dark",
@@ -191,7 +214,8 @@
         "info",
         "success",
         "error"
-      ]
+      ],
+      "actions": true
     }
   },
   "chartHelpers": {
@@ -204,9 +228,20 @@
       "buildChartAreaPath",
       "buildChartBandPath"
     ],
+    "swipe": [
+      "createIdleSwipeState",
+      "startSwipe",
+      "computeInstantVelocity",
+      "moveSwipe",
+      "endSwipe",
+      "cancelSwipe",
+      "isInteractiveTouchTarget",
+      "isMobileViewport"
+    ],
     "solid": [
       "createChartWidth",
-      "createChartTouchScrub"
+      "createChartTouchScrub",
+      "ChartLiveRegion"
     ],
     "tokens": [
       "SANCTUARY_TOKENS",
@@ -261,6 +296,14 @@
     {
       "id": "DESIGN-CHART-TOUCH-ACTION",
       "check": "Charts use touch-pan-y and never touch-none"
+    },
+    {
+      "id": "DESIGN-CHART-KEYBOARD",
+      "check": "Interactive SVG charts must be keyboard focusable (tabindex/svgProps), bind onKeyDown, and pass count to createChartTouchScrub"
+    },
+    {
+      "id": "DESIGN-CHART-LIVE-REGION",
+      "check": "Interactive chart files must include a screen-reader live region (<ChartLiveRegion> or aria-live)"
     },
     {
       "id": "DESIGN-CHART-RESPONSIVE-VIEWBOX",

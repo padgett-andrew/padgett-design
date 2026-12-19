@@ -4,9 +4,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   Button,
   Card,
+  CardButton,
+  CardLink,
   ConfirmButton,
   ConfirmDialog,
   Field,
+  getCardClasses,
   Input,
   ProgressBar,
   resetSheetScrollLockForTests,
@@ -216,7 +219,7 @@ describe("@apadgett/design/solid interactive edge cases & a11y", () => {
     expect(document.activeElement).toBe(restoredTrigger);
   });
 
-  it("supports Toast info(), sage success styling, persistent aria-live, hover/focus pause, durationMs <= 0 sticky, swipe dismiss, and useToast error", () => {
+  it("supports Toast per-item aria-atomic, action/Undo buttons, >=44px dismiss target, tap/swipe dismiss, hover/focus pause, durationMs <= 0 sticky, and useToast error", () => {
     vi.useFakeTimers();
 
     expect(() => {
@@ -227,12 +230,35 @@ describe("@apadgett/design/solid interactive edge cases & a11y", () => {
       render(() => <Bad />);
     }).toThrow(/ToastProvider/);
 
+    const onUndo = vi.fn();
+    const onUndoUpdated = vi.fn();
+
     function Trigger() {
       const toast = useToast();
       return (
         <div>
           <Button onClick={() => toast.info("Heads up")}>Info</Button>
           <Button onClick={() => toast.success("Synced")}>Success</Button>
+          <Button
+            onClick={() =>
+              toast.success("Logged 16 oz water", {
+                action: { label: "Undo", onClick: onUndo },
+              })
+            }
+          >
+            With Undo
+          </Button>
+          <Button
+            onClick={() =>
+              toast.show("Logged 16 oz water", {
+                variant: "success",
+                action: { label: "Undo", onClick: onUndoUpdated },
+                durationMs: 2500,
+              })
+            }
+          >
+            Update Undo
+          </Button>
         </div>
       );
     }
@@ -243,40 +269,84 @@ describe("@apadgett/design/solid interactive edge cases & a11y", () => {
       </ToastProvider>
     ));
 
-    // Persistent live regions exist even before any toast is shown
+    // Persistent live regions exist even before any toast is shown, without list-level aria-atomic
     const statusLive = getByRole("status");
     const alertLive = getByRole("alert");
     expect(statusLive.getAttribute("aria-live")).toBe("polite");
-    expect(statusLive.getAttribute("aria-atomic")).toBe("true");
+    expect(statusLive.getAttribute("aria-atomic")).toBeNull();
     expect(alertLive.getAttribute("aria-live")).toBe("assertive");
-    expect(alertLive.getAttribute("aria-atomic")).toBe("true");
+    expect(alertLive.getAttribute("aria-atomic")).toBeNull();
 
-    // Success toast uses sage semantic classes (not clashing accent text)
+    // Success toast item has aria-atomic="true", sage semantic classes, and >=44px dismiss button
     fireEvent.click(getByRole("button", { name: "Success" }));
     flush();
-    const successBtn = getByRole("button", { name: /Dismiss notification: Synced/ });
-    expect(successBtn.className).toContain("bg-toast-success-bg");
-    expect(successBtn.className).toContain("text-sage-bright");
-    expect(successBtn.className).not.toContain("text-accent-bright");
+    const dismissBtn = getByRole("button", { name: /Dismiss notification: Synced/ });
+    expect(dismissBtn.className).toContain("h-11");
+    expect(dismissBtn.className).toContain("w-11");
+    const successCard = dismissBtn.closest<HTMLElement>("[data-toast-item]")!;
+    expect(successCard).toBeTruthy();
+    expect(successCard.tagName).toBe("DIV");
+    expect(successCard.getAttribute("aria-atomic")).toBe("true");
+    expect(successCard.className).toContain("bg-toast-success-bg");
+    expect(successCard.className).toContain("text-sage-bright");
+    expect(successCard.className).not.toContain("text-accent-bright");
 
     // Hover pauses auto-dismiss; mouse leave resumes timer
-    fireEvent.mouseEnter(successBtn);
+    fireEvent.mouseEnter(successCard);
     vi.advanceTimersByTime(2000);
     flush();
     expect(queryByText("Synced")).toBeTruthy();
 
-    fireEvent.mouseLeave(successBtn);
+    fireEvent.mouseLeave(successCard);
     vi.advanceTimersByTime(1000);
     flush();
     expect(queryByText("Synced")).toBeNull();
 
-    // Info toast and horizontal swipe dismiss
+    // Toast with Undo action: no nested buttons, focus pauses timer, duplicate updates action, clicking Undo triggers handler & dismisses
+    fireEvent.click(getByRole("button", { name: "With Undo" }));
+    flush();
+    const undoBtn = getByRole("button", { name: "Undo" });
+    expect(undoBtn.closest("button")).toBe(undoBtn);
+    expect(undoBtn.className).toContain("min-h-[44px]");
+    expect(undoBtn.className).toContain("min-w-[44px]");
+
+    fireEvent.focusIn(undoBtn);
+    vi.advanceTimersByTime(2000);
+    flush();
+    expect(queryByText("Logged 16 oz water")).toBeTruthy();
+
+    fireEvent.click(getByRole("button", { name: "Update Undo" }));
+    flush();
+    fireEvent.focusOut(undoBtn, { relatedTarget: document.body });
+    vi.advanceTimersByTime(1000);
+    flush();
+    // Still visible because Update Undo requested durationMs: 2500
+    expect(queryByText("Logged 16 oz water")).toBeTruthy();
+
+    fireEvent.click(getByRole("button", { name: "Undo" }));
+    flush();
+    expect(onUndo).not.toHaveBeenCalled();
+    expect(onUndoUpdated).toHaveBeenCalledTimes(1);
+    expect(queryByText("Logged 16 oz water")).toBeNull();
+
+    // Info toast: dismiss button stretches over toast body (after:inset-0) while Undo sits above at z-10; horizontal swipe dismisses
     fireEvent.click(getByRole("button", { name: "Info" }));
     flush();
-    const infoBtn = getByRole("button", { name: /Dismiss notification: Heads up/ });
-    expect(infoBtn.className).toContain("text-blue-bright");
-    fireEvent.touchStart(infoBtn, { touches: [{ clientX: 20, clientY: 10 }] });
-    fireEvent.touchEnd(infoBtn, { changedTouches: [{ clientX: 110, clientY: 12 }] });
+    const infoDismissBtn = getByRole("button", { name: /Dismiss notification: Heads up/ });
+    const infoCard = infoDismissBtn.closest<HTMLElement>("[data-toast-item]")!;
+    expect(infoCard.className).toContain("text-blue-bright");
+    expect(infoDismissBtn.className).toContain("after:inset-0");
+    fireEvent.click(infoDismissBtn);
+    flush();
+    expect(queryByText("Heads up")).toBeNull();
+
+    fireEvent.click(getByRole("button", { name: "Info" }));
+    flush();
+    const swipeCard = getByRole("button", {
+      name: /Dismiss notification: Heads up/,
+    }).closest<HTMLElement>("[data-toast-item]")!;
+    fireEvent.touchStart(swipeCard, { touches: [{ clientX: 20, clientY: 10 }] });
+    fireEvent.touchEnd(swipeCard, { changedTouches: [{ clientX: 110, clientY: 12 }] });
     flush();
     expect(queryByText("Heads up")).toBeNull();
 
@@ -402,8 +472,12 @@ describe("@apadgett/design/solid interactive edge cases & a11y", () => {
           Hero Interactive
         </Card>
         <Card chart interactive onClick={onCardClick}>
-          Chart Clickable
+          Chart Div Container
         </Card>
+        <CardButton onClick={onCardClick}>Semantic Card Action</CardButton>
+        <CardLink href="/details" variant="bordered">
+          Semantic Card Link
+        </CardLink>
       </div>
     ));
     flush();
@@ -448,13 +522,36 @@ describe("@apadgett/design/solid interactive edge cases & a11y", () => {
     const savingBtn = getByRole("button", { name: "Saving" });
     expect(savingBtn.getAttribute("aria-busy")).toBe("true");
 
-    // Card interactive works on hero/chart; cursor-pointer only when onClick is attached
+    // Plain Card div never adds cursor-pointer (even if onClick is passed); semantic CardButton & CardLink do
     const heroCard = getByText("Hero Interactive");
     expect(heroCard.className).toContain("surface-card-interactive");
     expect(heroCard.className).not.toContain("cursor-pointer");
-    const chartCard = getByText("Chart Clickable");
+    const chartCard = getByText("Chart Div Container");
     expect(chartCard.className).toContain("tonal-panel-interactive");
-    expect(chartCard.className).toContain("cursor-pointer");
+    expect(chartCard.className).not.toContain("cursor-pointer");
+
+    const cardBtn = getByRole("button", { name: "Semantic Card Action" }) as HTMLButtonElement;
+    expect(cardBtn.type).toBe("button");
+    expect(cardBtn.className).toContain("tonal-panel");
+    expect(cardBtn.className).toContain("tonal-panel-interactive");
+    expect(cardBtn.className).toContain("cursor-pointer");
+    expect(cardBtn.className).toContain("focus-visible:ring-2");
+    expect(cardBtn.className).toContain("min-h-[44px]");
+    fireEvent.click(cardBtn);
+    expect(onCardClick).toHaveBeenCalledTimes(1);
+
+    const cardLink = getByRole("link", { name: "Semantic Card Link" }) as HTMLAnchorElement;
+    expect(cardLink.getAttribute("href")).toBe("/details");
+    expect(cardLink.className).toContain("surface-card");
+    expect(cardLink.className).toContain("surface-card-interactive");
+    expect(cardLink.className).toContain("cursor-pointer");
+    expect(cardLink.className).toContain("focus-visible:ring-2");
+
+    expect(getCardClasses({ calm: true, interactive: true })).toEqual([
+      "reflection-card",
+      "p-5 sm:p-6",
+      "surface-card-interactive",
+    ]);
     expect(container.querySelectorAll("dialog")).toHaveLength(0);
   });
 });

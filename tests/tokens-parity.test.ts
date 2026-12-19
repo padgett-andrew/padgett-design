@@ -398,11 +398,15 @@ describe("@apadgett/design/tokens machine-readable parity", () => {
     getItemSpy.mockRestore();
   });
 
-  it("keeps browser/Worker runtime exports free of node:* imports, keeps audit.ts vitest-free, and syncs ProgressBar tones with manifest", () => {
-    const runtimeFiles = [
+  it("keeps browser/Worker runtime exports free of node:* imports, keeps framework-agnostic modules Solid-free, keeps audit.ts vitest-free, and syncs ProgressBar tones with manifest", () => {
+    const frameworkAgnosticFiles = [
       path.join(rootDir, "src/tokens.js"),
       path.join(rootDir, "src/charts.ts"),
+      path.join(rootDir, "src/swipe.ts"),
       path.join(rootDir, "src/theme-init.js"),
+    ];
+    const runtimeFiles = [
+      ...frameworkAgnosticFiles,
       ...walkTsFiles(path.join(rootDir, "src/solid")),
     ];
     for (const abs of runtimeFiles) {
@@ -410,6 +414,13 @@ describe("@apadgett/design/tokens machine-readable parity", () => {
       expect(content, `${path.relative(rootDir, abs)} must not import node:*`).not.toMatch(
         /from\s+["']node:/
       );
+    }
+    for (const abs of frameworkAgnosticFiles) {
+      const content = fs.readFileSync(abs, "utf8");
+      expect(
+        content,
+        `${path.relative(rootDir, abs)} must stay framework-agnostic (no solid-js imports)`
+      ).not.toMatch(/from\s+["'](?:solid-js|@solidjs\/)/);
     }
 
     const auditSrc = fs.readFileSync(path.join(rootDir, "src/testing/audit.ts"), "utf8");

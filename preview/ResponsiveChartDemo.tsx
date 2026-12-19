@@ -5,6 +5,7 @@ import {
   buildChartBandPath,
   buildChartLinePath,
   Card,
+  ChartLiveRegion,
   computeChartLeftPad,
   computeXTickIndices,
   createChartTouchScrub,
@@ -62,6 +63,7 @@ export function ResponsiveChartDemo() {
 
   const scrub = createChartTouchScrub({
     container: chartWidth.element,
+    count: ENSEMBLE_SERIES.length,
     width: chartWidth.width,
     resolveIndex: (clientX, rect) => {
       if (rect.width <= 0) return null;
@@ -87,6 +89,12 @@ export function ResponsiveChartDemo() {
     const pt = ENSEMBLE_SERIES[idx];
     if (!pt) return null;
     return { idx, pt, x: xAt(idx), y: yAt(pt.median) };
+  });
+
+  const liveAnnouncement = createMemo(() => {
+    const state = activeState();
+    if (!state) return "";
+    return `${state.pt.label}: ${state.pt.median}°F median, 10 to 90 percent spread ${state.pt.low}° to ${state.pt.high}°F`;
   });
 
   return (
@@ -136,18 +144,14 @@ export function ResponsiveChartDemo() {
         </Show>
       </div>
 
+      <ChartLiveRegion text={liveAnnouncement()} />
+
       <div ref={chartWidth.ref} class="w-full select-none">
         <svg
-          role="img"
           aria-label="Open-canvas 1:1 responsive ensemble temperature trend chart"
           viewBox={`0 0 ${chartWidth.width()} ${CHART_HEIGHT}`}
           class="block h-auto w-full touch-pan-y overflow-visible"
-          onPointerEnter={scrub.handlers.onPointerEnter}
-          onPointerDown={scrub.handlers.onPointerDown}
-          onPointerMove={scrub.handlers.onPointerMove}
-          onPointerUp={scrub.handlers.onPointerUp}
-          onPointerCancel={scrub.handlers.onPointerCancel}
-          onPointerLeave={scrub.handlers.onPointerLeave}
+          {...scrub.svgProps}
         >
           <defs>
             <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">

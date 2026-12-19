@@ -159,12 +159,14 @@ function resolveKeyboardStep(
   return null;
 }
 
+export { ChartLiveRegion, type ChartLiveRegionProps } from "./ChartLiveRegion";
+
 export interface ChartTouchScrubOptions {
   container: () => HTMLElement | null;
   resolveIndex: (clientX: number, rect: DOMRect) => number | null;
+  /** Series length enabling ArrowLeft/ArrowRight/Home/End/Escape keyboard scrubbing. */
+  count: (() => number) | number;
   width?: (() => number) | undefined;
-  /** Optional series length enabling ArrowLeft/ArrowRight/Home/End keyboard scrubbing. */
-  count?: (() => number) | number | undefined;
 }
 
 /**
@@ -172,7 +174,8 @@ export interface ChartTouchScrubOptions {
  * - Mouse hovers live and clears on pointerleave.
  * - Touch uses touch-pan-y so vertical scrolling is never trapped.
  * - Horizontal touch drag scrubs and pins on lift; tapping pins/unpins.
- * - Keyboard ArrowLeft/ArrowRight/Home/End/Escape scrub when `count` is provided.
+ * - Keyboard ArrowLeft/ArrowRight/Home/End/Escape scrub across `count` points.
+ * - Spread `{...scrub.svgProps}` onto `<svg>` for focusable ARIA + pointer + keyboard wiring.
  */
 export function createChartTouchScrub(options: ChartTouchScrubOptions) {
   const [hoverIdx, setHoverIdx] = createSignal<number | null>(null);
@@ -311,18 +314,28 @@ export function createChartTouchScrub(options: ChartTouchScrubOptions) {
     setHoverIdx(nextIdx);
   };
 
+  const handlers = {
+    onPointerEnter,
+    onPointerDown,
+    onPointerMove,
+    onPointerUp,
+    onPointerCancel,
+    onPointerLeave,
+    onKeyDown,
+  };
+
+  const svgProps = {
+    tabindex: 0 as const,
+    role: "img" as const,
+    "aria-roledescription": "interactive chart" as const,
+    ...handlers,
+  };
+
   return {
     hoverIdx,
     pinned,
     clear,
-    handlers: {
-      onPointerEnter,
-      onPointerDown,
-      onPointerMove,
-      onPointerUp,
-      onPointerCancel,
-      onPointerLeave,
-      onKeyDown,
-    },
+    handlers,
+    svgProps,
   };
 }

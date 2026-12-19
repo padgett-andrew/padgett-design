@@ -82,7 +82,10 @@ export function auditDesignCompliance(options: DesignComplianceOptions): AuditRe
     focusRingPairing: checkFocusRingPairing(allUiFiles),
     mobileInputFontSize: checkMobileInputFontSize(allUiFiles),
     mobileTouchTargets: checkMobileTouchTargets(allUiFiles, options.allowedCompactButtons),
-    chartContracts: checkChartContracts(chartFiles, allUiFiles),
+    chartContracts: checkChartContracts(chartFiles, allUiFiles, {
+      checkChartA11y: options.checkChartA11y,
+      allowedChartA11yFiles: options.allowedChartA11yFiles,
+    }),
     noInlineStyles: checkNoInlineStyles(allUiFiles, options.allowInlineStyleFiles),
     noUppercaseEyebrows: checkNoUppercaseEyebrows(allUiFiles, {
       maxLegacyUppercase: options.maxLegacyUppercase,

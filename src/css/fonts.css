@@ -104,3 +104,37 @@
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
+
+/*
+ * Metric-adjusted local fallbacks calibrated against the bundled `.woff2` tables
+ * (OS/2, hhea, hmtx) to minimize Cumulative Layout Shift (CLS) during font swap.
+ */
+@font-face {
+  font-family: "Newsreader Fallback";
+  font-style: normal;
+  src: local("Times New Roman"), local("Times"), local("Liberation Serif");
+  ascent-override: 73.24%;
+  descent-override: 26.41%;
+  line-gap-override: 0%;
+  size-adjust: 100.35%;
+}
+
+@font-face {
+  font-family: "Newsreader Fallback";
+  font-style: italic;
+  src: local("Times New Roman Italic"), local("Times Italic"), local("Liberation Serif Italic");
+  ascent-override: 79.86%;
+  descent-override: 28.79%;
+  line-gap-override: 0%;
+  size-adjust: 92.04%;
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans Fallback";
+  font-style: normal;
+  src: local("Arial"), local("Helvetica Neue"), local("Liberation Sans");
+  ascent-override: 98.93%;
+  descent-override: 21.16%;
+  line-gap-override: 0%;
+  size-adjust: 104.92%;
+}

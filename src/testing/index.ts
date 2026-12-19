@@ -100,7 +100,7 @@ export function describeDesignCompliance(options: DesignComplianceOptions): void
     });
 
     api.it(
-      "enforces chart touch-pan-y, responsive viewBox, >=12px SVG labels, unique IDs, and shared chart utils",
+      "enforces chart touch-pan-y, keyboard/live-region a11y, responsive viewBox, >=12px SVG labels, unique IDs, and shared chart utils",
       () => {
         assertClean(api, getResult().checks.chartContracts ?? []);
       }

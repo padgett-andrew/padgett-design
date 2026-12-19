@@ -3,5 +3,5 @@
   "compilerOptions": {
     "types": []
   },
-  "include": ["src/charts.ts", "src/tokens.d.ts", "src/solid/**/*"]
+  "include": ["src/charts.ts", "src/swipe.ts", "src/tokens.d.ts", "src/solid/**/*"]
 }

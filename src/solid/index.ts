@@ -10,6 +10,8 @@ export {
 } from "../charts";
 export { ConfirmButton, type ConfirmButtonProps } from "./ConfirmButton";
 export {
+  ChartLiveRegion,
+  type ChartLiveRegionProps,
   type ChartTouchScrubOptions,
   type ChartWidthOptions,
   createChartTouchScrub,
@@ -23,12 +25,21 @@ export {
   type ButtonSize,
   type ButtonVariant,
   Card,
+  type CardAppearanceProps,
+  CardButton,
+  type CardButtonProps,
+  CardLink,
+  type CardLinkProps,
   type CardPadding,
   type CardProps,
   type CardVariant,
   EmptyState,
   Field,
+  getCardClasses,
   Input,
+  Menu,
+  type MenuItem,
+  type MenuProps,
   PageSkeleton,
   ProgressBar,
   type ProgressBarTone,
@@ -37,6 +48,8 @@ export {
   Select,
   Skeleton,
   type SkeletonProps,
+  SkipLink,
+  type SkipLinkProps,
   Textarea,
 } from "./primitives";
 export {
@@ -51,6 +64,7 @@ export {
   createIdleSwipeState,
   endSwipe,
   isInteractiveTouchTarget,
+  isMobileViewport,
   moveSwipe,
   type SheetSwipeOutcome,
   type SheetSwipeState,
@@ -67,8 +81,10 @@ export {
   useTheme,
 } from "./Theme";
 export {
+  type ToastAction,
   type ToastContextValue,
   type ToastItem,
+  type ToastOptions,
   ToastProvider,
   type ToastVariant,
   useToast,

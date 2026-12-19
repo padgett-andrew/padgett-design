@@ -76,6 +76,63 @@
     --pd-color-text: #111111;
     --pd-color-text-secondary: #3f3f46;
     --pd-color-muted: #52525b;
+
+    /* Print-safe light-ink mineral & accent tokens (WCAG AA on white paper) */
+    --pd-color-blue: #276084;
+    --pd-color-blue-bright: #1d4a66;
+    --pd-color-blue-soft: rgba(39, 96, 132, 0.11);
+    --pd-color-on-blue: #ffffff;
+
+    --pd-color-sage: #376a54;
+    --pd-color-sage-bright: #2a5543;
+    --pd-color-sage-soft: rgba(55, 106, 84, 0.1);
+    --pd-color-on-sage: #ffffff;
+
+    --pd-color-plum: #6b3a5e;
+    --pd-color-plum-bright: #542b49;
+    --pd-color-plum-soft: rgba(107, 58, 94, 0.11);
+    --pd-color-on-plum: #ffffff;
+
+    --pd-color-violet: #5c4a97;
+    --pd-color-violet-bright: #48387c;
+    --pd-color-violet-soft: rgba(92, 74, 151, 0.1);
+    --pd-color-on-violet: #ffffff;
+
+    --pd-color-amber: #7a4d10;
+    --pd-color-amber-bright: #603b0a;
+    --pd-color-amber-soft: rgba(162, 108, 30, 0.11);
+    --pd-color-on-amber: #ffffff;
+
+    --pd-color-rose: #983241;
+    --pd-color-rose-bright: #7d2533;
+    --pd-color-rose-soft: rgba(152, 50, 65, 0.1);
+    --pd-color-on-danger: #ffffff;
+
+    --pd-color-teal: #1d605d;
+    --pd-color-teal-bright: #154b48;
+    --pd-color-teal-soft: rgba(29, 96, 93, 0.1);
+    --pd-color-on-teal: #ffffff;
+
+    --pd-color-terracotta: #9e4a2e;
+    --pd-color-terracotta-bright: #8a3f26;
+    --pd-color-terracotta-soft: rgba(158, 74, 46, 0.11);
+    --pd-color-on-terracotta: #ffffff;
+
+    --pd-color-cerulean: #2c6692;
+    --pd-color-cerulean-bright: #22547c;
+    --pd-color-cerulean-soft: rgba(44, 102, 146, 0.12);
+    --pd-color-on-cerulean: #ffffff;
+
+    --pd-color-accent: var(--pd-color-blue);
+    --pd-color-accent-bright: var(--pd-color-blue-bright);
+    --pd-color-accent-soft: var(--pd-color-blue-soft);
+    --pd-color-on-accent: var(--pd-color-on-blue);
+
+    --pd-color-chart-grid: rgba(28, 25, 23, 0.12);
+    --pd-color-chart-axis: #52525b;
+    --pd-color-chart-crosshair: rgba(28, 25, 23, 0.26);
+    --pd-color-chart-dot-stroke: #ffffff;
+    --pd-color-chart-hover-band: rgba(28, 25, 23, 0.04);
   }
 
   html,

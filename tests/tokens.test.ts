@@ -540,15 +540,14 @@ describe("@apadgett/design package integrity", () => {
     expect(primReduced!.body).toContain(".animate-fade-slide-in");
     expect(primReduced!.body).toContain("transform: none");
 
-    // @media print resets dark-mode text, surface, mineral, accent, and chart tokens for WCAG AA on white paper
+    // @media print resets dark-mode text, surface, mineral, and chart tokens for WCAG AA on white paper
     const printBlock = motionPrintBlocks.find((b) => b.selector === "@media print");
     expect(printBlock).toBeDefined();
     expect(printBlock!.body).toContain("--pd-color-text: #111111");
     expect(printBlock!.body).toContain("--pd-color-text-secondary:");
     expect(printBlock!.body).toContain("--pd-color-muted:");
     expect(printBlock!.body).toContain("--pd-color-bg: #ffffff");
-    expect(printBlock!.body).toContain("--pd-color-accent:");
-    expect(printBlock!.body).toContain("--pd-color-accent-bright:");
+    expect(printBlock!.body).toContain("--pd-color-blue-bright:");
     expect(printBlock!.body).toContain(".tonal-panel");
     expect(printBlock!.body).toContain(".tonal-tile");
     expect(printBlock!.body).toContain(".sanctuary-card");
@@ -556,43 +555,60 @@ describe("@apadgett/design package integrity", () => {
 
     const tokenBlocks = parseCssBlocks(readCss("tokens.css"));
     const accentBlocks = parseCssBlocks(readCss("accents.css"));
+    const lightBase = parseDeclarations(tokenBlocks.find((b) => b.selector === "html.light")!.body);
     const printInnerBlocks = parseCssBlocks(printBlock!.body);
     const whitePaper = toOpaqueRgb("#ffffff");
 
-    for (const accent of ALL_ACCENTS) {
-      const printTokens = resolveCascadedHtmlTokens(
-        [...tokenBlocks, ...accentBlocks, ...printInnerBlocks],
-        { themeClass: "dark", accent }
-      );
-      const accentBase = toOpaqueRgb(resolveCssToken("--pd-color-accent", printTokens));
-      const accentBright = toOpaqueRgb(resolveCssToken("--pd-color-accent-bright", printTokens));
-      const accentSoft = toOpaqueRgb(
-        resolveCssToken("--pd-color-accent-soft", printTokens),
-        whitePaper
-      );
-      const onAccent = toOpaqueRgb(resolveCssToken("--pd-color-on-accent", printTokens));
-      const chartAxis = toOpaqueRgb(resolveCssToken("--pd-color-chart-axis", printTokens));
+    for (const themeClass of ["dark", "light"] as const) {
+      for (const accent of ALL_ACCENTS) {
+        const printTokens = resolveCascadedHtmlTokens(
+          [...tokenBlocks, ...accentBlocks, ...printInnerBlocks],
+          { themeClass, accent }
+        );
+        expect(
+          printTokens.get("--pd-color-accent"),
+          `print ${themeClass} ${accent}: --pd-color-accent must preserve signature hue`
+        ).toBe(`var(--pd-color-${accent})`);
+        expect(
+          printTokens.get("--pd-color-accent-bright"),
+          `print ${themeClass} ${accent}: --pd-color-accent-bright must preserve signature hue`
+        ).toBe(`var(--pd-color-${accent}-bright)`);
 
-      expect(
-        contrastRatio(accentBase, whitePaper),
-        `print dark ${accent}: --pd-color-accent on #ffffff`
-      ).toBeGreaterThanOrEqual(4.5);
-      expect(
-        contrastRatio(accentBright, whitePaper),
-        `print dark ${accent}: --pd-color-accent-bright on #ffffff`
-      ).toBeGreaterThanOrEqual(4.5);
-      expect(
-        contrastRatio(accentBright, accentSoft),
-        `print dark ${accent}: --pd-color-accent-bright on accent-soft over #ffffff`
-      ).toBeGreaterThanOrEqual(4.5);
-      expect(
-        contrastRatio(onAccent, accentBase),
-        `print dark ${accent}: --pd-color-on-accent on accent`
-      ).toBeGreaterThanOrEqual(4.5);
-      expect(
-        contrastRatio(chartAxis, whitePaper),
-        `print dark ${accent}: --pd-color-chart-axis on #ffffff`
-      ).toBeGreaterThanOrEqual(4.5);
+        const resolvedBase = resolveCssToken("--pd-color-accent", printTokens);
+        const resolvedBright = resolveCssToken("--pd-color-accent-bright", printTokens);
+        expect(resolvedBase).toBe(lightBase.get(`--pd-color-${accent}`));
+        expect(resolvedBright).toBe(lightBase.get(`--pd-color-${accent}-bright`));
+
+        const accentBase = toOpaqueRgb(resolvedBase);
+        const accentBright = toOpaqueRgb(resolvedBright);
+        const accentSoft = toOpaqueRgb(
+          resolveCssToken("--pd-color-accent-soft", printTokens),
+          whitePaper
+        );
+        const onAccent = toOpaqueRgb(resolveCssToken("--pd-color-on-accent", printTokens));
+        const chartAxis = toOpaqueRgb(resolveCssToken("--pd-color-chart-axis", printTokens));
+
+        expect(
+          contrastRatio(accentBase, whitePaper),
+          `print ${themeClass} ${accent}: --pd-color-accent on #ffffff`
+        ).toBeGreaterThanOrEqual(4.5);
+        expect(
+          contrastRatio(accentBright, whitePaper),
+          `print ${themeClass} ${accent}: --pd-color-accent-bright on #ffffff`
+        ).toBeGreaterThanOrEqual(4.5);
+        expect(
+          contrastRatio(accentBright, accentSoft),
+          `print ${themeClass} ${accent}: --pd-color-accent-bright on accent-soft over #ffffff`
+        ).toBeGreaterThanOrEqual(4.5);
+        expect(
+          contrastRatio(onAccent, accentBase),
+          `print ${themeClass} ${accent}: --pd-color-on-accent on accent`
+        ).toBeGreaterThanOrEqual(4.5);
+        expect(
+          contrastRatio(chartAxis, whitePaper),
+          `print ${themeClass} ${accent}: --pd-color-chart-axis on #ffffff`
+        ).toBeGreaterThanOrEqual(4.5);
+      }
     }
 
     const defaultPrintTokens = resolveCascadedHtmlTokens([...tokenBlocks, ...printInnerBlocks], {

@@ -232,7 +232,7 @@ export function Menu(props: MenuProps) {
       return;
     }
     if (e.key === "Tab") {
-      setOpenState(false);
+      closeAndRestoreFocus();
       return;
     }
 

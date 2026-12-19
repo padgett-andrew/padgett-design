@@ -123,11 +123,6 @@
     --pd-color-cerulean-soft: rgba(44, 102, 146, 0.12);
     --pd-color-on-cerulean: #ffffff;
 
-    --pd-color-accent: var(--pd-color-blue);
-    --pd-color-accent-bright: var(--pd-color-blue-bright);
-    --pd-color-accent-soft: var(--pd-color-blue-soft);
-    --pd-color-on-accent: var(--pd-color-on-blue);
-
     --pd-color-chart-grid: rgba(28, 25, 23, 0.12);
     --pd-color-chart-axis: #52525b;
     --pd-color-chart-crosshair: rgba(28, 25, 23, 0.26);

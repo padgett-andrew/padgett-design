@@ -120,13 +120,17 @@ describe("@apadgett/design/solid Menu & SkipLink primitives", () => {
     expect(queryByRole("menu")).toBeNull();
     expect(document.activeElement).toBe(outside);
 
-    // 6. Tab closes open menu without trapping focus
+    // 6. Tab closes open menu, leaves default traversal unblocked, and restores focus to trigger (not body)
     fireEvent.keyDown(trigger, { key: "Enter" });
     flush();
-    expect(getByRole("menu")).toBeTruthy();
-    fireEvent.keyDown(getByRole("menu"), { key: "Tab" });
+    const openMenuForTab = getByRole("menu");
+    expect(openMenuForTab).toBeTruthy();
+    const tabEvent = new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true });
+    openMenuForTab.dispatchEvent(tabEvent);
     flush();
+    expect(tabEvent.defaultPrevented).toBe(false);
     expect(queryByRole("menu")).toBeNull();
+    expect(document.activeElement).toBe(trigger);
 
     // 7. Clicking disabled item never triggers callback
     fireEvent.click(trigger);

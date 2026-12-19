@@ -83,7 +83,7 @@ function resolveShowOptions(
 }
 
 function ToastCard(props: {
-  toast: ToastItem;
+  toast: ToastItem | undefined;
   onDismiss: (id: number) => void;
   onPause: (id: number) => void;
   onResume: (id: number, durationMs?: number) => void;
@@ -100,93 +100,126 @@ function ToastCard(props: {
     () => cardEl(),
     (node) => {
       if (!node) return;
-      const pause = () => props.onPause(props.toast.id);
-      const resume = () => props.onResume(props.toast.id, props.toast.durationMs);
-      const handleFocusOut = (e: FocusEvent) => {
-        if (!node.contains(e.relatedTarget as Node | null)) resume();
+      let isHovered = false;
+      let isFocused = false;
+
+      const pauseCurrent = () => {
+        const current = props.toast;
+        if (current) props.onPause(current.id);
       };
-      node.addEventListener("mouseenter", pause);
-      node.addEventListener("mouseleave", resume);
-      node.addEventListener("focusin", pause);
-      node.addEventListener("focusout", handleFocusOut);
+      const resumeIfIdle = () => {
+        if (isHovered || isFocused) return;
+        const current = props.toast;
+        if (current) props.onResume(current.id, current.durationMs);
+      };
+
+      const onMouseEnter = () => {
+        isHovered = true;
+        pauseCurrent();
+      };
+      const onMouseLeave = () => {
+        isHovered = false;
+        resumeIfIdle();
+      };
+      const onFocusIn = () => {
+        isFocused = true;
+        pauseCurrent();
+      };
+      const onFocusOut = (e: FocusEvent) => {
+        if (!node.contains(e.relatedTarget as Node | null)) {
+          isFocused = false;
+          resumeIfIdle();
+        }
+      };
+
+      node.addEventListener("mouseenter", onMouseEnter);
+      node.addEventListener("mouseleave", onMouseLeave);
+      node.addEventListener("focusin", onFocusIn);
+      node.addEventListener("focusout", onFocusOut);
       return () => {
-        node.removeEventListener("mouseenter", pause);
-        node.removeEventListener("mouseleave", resume);
-        node.removeEventListener("focusin", pause);
-        node.removeEventListener("focusout", handleFocusOut);
+        isHovered = false;
+        isFocused = false;
+        node.removeEventListener("mouseenter", onMouseEnter);
+        node.removeEventListener("mouseleave", onMouseLeave);
+        node.removeEventListener("focusin", onFocusIn);
+        node.removeEventListener("focusout", onFocusOut);
       };
     }
   );
 
   return (
-    <div
-      ref={setCardEl}
-      aria-atomic="true"
-      data-toast-item=""
-      onTouchStart={(e) => {
-        if (e.touches.length !== 1) {
-          resetTouch();
-          return;
-        }
-        touchStartX = e.touches[0]?.clientX ?? null;
-        touchStartY = e.touches[0]?.clientY ?? null;
-      }}
-      onTouchCancel={resetTouch}
-      onTouchEnd={(e) => {
-        if (touchStartX === null || touchStartY === null) return;
-        const touch = e.changedTouches[0];
-        if (!touch) {
-          resetTouch();
-          return;
-        }
-        const dx = touch.clientX - touchStartX;
-        const dy = touch.clientY - touchStartY;
-        resetTouch();
-        if (Math.abs(dx) >= 56 && Math.abs(dy) < 36 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-          props.onDismiss(props.toast.id);
-        }
-      }}
-      class={[
-        "pointer-events-auto relative flex min-h-[44px] w-full items-center justify-between gap-2 rounded-2xl border py-1.5 pl-4 pr-2 text-left text-xs font-semibold shadow-xl backdrop-blur-md transition motion-reduce:transition-none animate-fade-slide-in",
-        getToastTone(props.toast.variant),
-      ]}
-    >
-      <span class="min-w-0 flex-1 py-1 leading-snug">{props.toast.message}</span>
-      <div class="flex shrink-0 items-center gap-1">
-        <Show when={props.toast.action}>
-          {(action) => (
+    <Show when={props.toast}>
+      {(toast) => (
+        <div
+          ref={setCardEl}
+          aria-atomic="true"
+          data-toast-item=""
+          onTouchStart={(e) => {
+            if (e.touches.length !== 1) {
+              resetTouch();
+              return;
+            }
+            touchStartX = e.touches[0]?.clientX ?? null;
+            touchStartY = e.touches[0]?.clientY ?? null;
+          }}
+          onTouchCancel={resetTouch}
+          onTouchEnd={(e) => {
+            if (touchStartX === null || touchStartY === null) return;
+            const touch = e.changedTouches[0];
+            if (!touch) {
+              resetTouch();
+              return;
+            }
+            const dx = touch.clientX - touchStartX;
+            const dy = touch.clientY - touchStartY;
+            resetTouch();
+            if (Math.abs(dx) >= 56 && Math.abs(dy) < 36 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+              props.onDismiss(toast().id);
+            }
+          }}
+          class={[
+            "pointer-events-auto relative flex min-h-[44px] w-full items-center justify-between gap-2 rounded-2xl border py-1.5 pl-4 pr-2 text-left text-xs font-semibold shadow-xl backdrop-blur-md transition motion-reduce:transition-none animate-fade-slide-in",
+            getToastTone(toast().variant),
+          ]}
+        >
+          <span class="min-w-0 flex-1 py-1 leading-snug">{toast().message}</span>
+          <div class="flex shrink-0 items-center gap-1">
+            <Show when={toast().action}>
+              {(action) => (
+                <button
+                  type="button"
+                  onClick={() => {
+                    action().onClick();
+                    props.onDismiss(toast().id);
+                  }}
+                  class="relative z-10 inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-xl px-2.5 py-1.5 text-xs font-bold underline decoration-current/60 underline-offset-2 transition motion-reduce:transition-none hover:bg-current/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:min-h-[34px] sm:min-w-0"
+                >
+                  {action().label}
+                </button>
+              )}
+            </Show>
             <button
               type="button"
-              onClick={() => {
-                action().onClick();
-                props.onDismiss(props.toast.id);
-              }}
-              class="relative z-10 inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-xl px-2.5 py-1.5 text-xs font-bold underline decoration-current/60 underline-offset-2 transition motion-reduce:transition-none hover:bg-current/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:min-h-[34px] sm:min-w-0"
+              onClick={() => props.onDismiss(toast().id)}
+              aria-label={`Dismiss notification: ${toast().message}`}
+              class="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl opacity-80 transition motion-reduce:transition-none after:absolute after:inset-0 after:content-[''] hover:bg-current/10 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:h-9 sm:w-9"
             >
-              {action().label}
+              <svg
+                viewBox="0 0 20 20"
+                class="h-3.5 w-3.5 shrink-0"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <path d="M5 5l10 10M15 5 5 15" />
+              </svg>
             </button>
-          )}
-        </Show>
-        <button
-          type="button"
-          onClick={() => props.onDismiss(props.toast.id)}
-          aria-label={`Dismiss notification: ${props.toast.message}`}
-          class="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl opacity-80 transition motion-reduce:transition-none after:absolute after:inset-0 after:content-[''] hover:bg-current/10 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:h-9 sm:w-9"
-        >
-          <svg
-            viewBox="0 0 20 20"
-            class="h-3.5 w-3.5 shrink-0"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.75"
-            stroke-linecap="round"
-            aria-hidden="true"
-          >
-            <path d="M5 5l10 10M15 5 5 15" />
-          </svg>
-        </button>
-      </div>
-    </div>
+          </div>
+        </div>
+      )}
+    </Show>
   );
 }
 
@@ -277,8 +310,21 @@ export function ToastProvider(
     scheduleDismiss(id, durationMs);
   };
 
-  const politeToasts = createMemo(() => toasts().filter((t) => t.variant !== "error"));
-  const assertiveToasts = createMemo(() => toasts().filter((t) => t.variant === "error"));
+  const toastById = createMemo(() => {
+    const map = new Map<number, ToastItem>();
+    for (const item of toasts()) map.set(item.id, item);
+    return map;
+  });
+  const politeIds = createMemo(() =>
+    toasts()
+      .filter((t) => t.variant !== "error")
+      .map((t) => t.id)
+  );
+  const assertiveIds = createMemo(() =>
+    toasts()
+      .filter((t) => t.variant === "error")
+      .map((t) => t.id)
+  );
 
   const value: ToastContextValue = {
     show,
@@ -293,10 +339,10 @@ export function ToastProvider(
       {props.children}
       <div class="pointer-events-none fixed bottom-[calc(5rem+var(--safe-bottom))] left-1/2 z-50 flex w-full max-w-sm -translate-x-1/2 flex-col gap-2 px-4 md:bottom-6">
         <div role="status" aria-live="polite" class="flex flex-col gap-2">
-          <For each={politeToasts()}>
-            {(toast) => (
+          <For each={politeIds()}>
+            {(id) => (
               <ToastCard
-                toast={toast}
+                toast={toastById().get(id)}
                 onDismiss={dismiss}
                 onPause={clearTimer}
                 onResume={scheduleDismiss}
@@ -305,10 +351,10 @@ export function ToastProvider(
           </For>
         </div>
         <div role="alert" aria-live="assertive" class="flex flex-col gap-2">
-          <For each={assertiveToasts()}>
-            {(toast) => (
+          <For each={assertiveIds()}>
+            {(id) => (
               <ToastCard
-                toast={toast}
+                toast={toastById().get(id)}
                 onDismiss={dismiss}
                 onPause={clearTimer}
                 onResume={scheduleDismiss}

@@ -302,28 +302,45 @@ describe("@apadgett/design/solid interactive edge cases & a11y", () => {
     flush();
     expect(queryByText("Synced")).toBeNull();
 
-    // Toast with Undo action: no nested buttons, focus pauses timer, duplicate updates action, clicking Undo triggers handler & dismisses
+    // Toast with Undo action: no nested buttons, hover+focus pause stays active until both clear, dedup updates in place without remounting or losing focus
     fireEvent.click(getByRole("button", { name: "With Undo" }));
     flush();
-    const undoBtn = getByRole("button", { name: "Undo" });
+    const undoBtn = getByRole("button", { name: "Undo" }) as HTMLButtonElement;
+    const undoCard = undoBtn.closest<HTMLElement>("[data-toast-item]")!;
     expect(undoBtn.closest("button")).toBe(undoBtn);
     expect(undoBtn.className).toContain("min-h-[44px]");
     expect(undoBtn.className).toContain("min-w-[44px]");
 
+    // Focus + hover simultaneously: mouseleave while still focused must NOT resume auto-dismiss
+    undoBtn.focus();
     fireEvent.focusIn(undoBtn);
+    fireEvent.mouseEnter(undoCard);
+    fireEvent.mouseLeave(undoCard);
     vi.advanceTimersByTime(2000);
     flush();
     expect(queryByText("Logged 16 oz water")).toBeTruthy();
 
+    // Dedup update preserves exact DOM nodes and activeElement focus while swapping action + durationMs
     fireEvent.click(getByRole("button", { name: "Update Undo" }));
     flush();
+    expect(getByRole("button", { name: "Undo" })).toBe(undoBtn);
+    expect(undoBtn.closest<HTMLElement>("[data-toast-item]")).toBe(undoCard);
+    expect(document.activeElement).toBe(undoBtn);
+
+    // Focus out while hovered must NOT resume auto-dismiss until mouseleave too
+    fireEvent.mouseEnter(undoCard);
     fireEvent.focusOut(undoBtn, { relatedTarget: document.body });
-    vi.advanceTimersByTime(1000);
+    vi.advanceTimersByTime(3000);
     flush();
-    // Still visible because Update Undo requested durationMs: 2500
     expect(queryByText("Logged 16 oz water")).toBeTruthy();
 
-    fireEvent.click(getByRole("button", { name: "Undo" }));
+    // Once both focus and hover clear, updated durationMs: 2500 governs auto-dismiss
+    fireEvent.mouseLeave(undoCard);
+    vi.advanceTimersByTime(1000);
+    flush();
+    expect(queryByText("Logged 16 oz water")).toBeTruthy();
+
+    fireEvent.click(undoBtn);
     flush();
     expect(onUndo).not.toHaveBeenCalled();
     expect(onUndoUpdated).toHaveBeenCalledTimes(1);

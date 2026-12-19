@@ -25,6 +25,7 @@ src/css/ & fonts/ (canonical CSS) ◀── scripts/generate-tokens.mjs ──�
 | SolidJS 2 Kit | `src/solid/` (`primitives/` + `Sheet.tsx`, `Theme.tsx`, `Toast.tsx`, `ConfirmButton.tsx`, `charts.ts`) | Accessible tonal-default UI primitives & ResizeObserver chart hooks | `node:*`, `vitest` |
 | Governance Suite | `src/testing/` | `describeDesignCompliance`, `describeUiHygiene`, pure `audit.ts`, WCAG contrast math | Imported only by test suites |
 | Generated Artifacts | `tokens.json`, `design-manifest.json` | Machine-readable token tree & agent-ready rule/primitive catalog | Never hand-edit (`npm run build:tokens`) |
+| Reusable Skills | `skills/` | Bundled agent workflow skills for consumer repos (e.g., `skills/copy-restraint/SKILL.md`) | Markdown only |
 
 ## 3. Key Invariants
 1. **Zero Token Drift:** `tests/tokens.test.ts` parses `src/css/tokens.css` and `src/css/accents.css` directly, enforcing WCAG 2.1 AA (`>= 4.5:1`) across all 9 mineral hues × 4 surfaces plus 100% parity with `src/tokens.js`, `tokens.json`, `design-manifest.json`, and `src/theme-init.js`.

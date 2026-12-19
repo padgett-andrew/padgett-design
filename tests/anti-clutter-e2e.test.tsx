@@ -142,6 +142,18 @@ describe("Tier 1 — F1: DESIGN.md Value Test & Anti-Clutter Rules", () => {
     expect(s).toMatch(/One source of truth per metric, fact, and control/i);
     hasAll(s, ".num|0.0%|On Track|Steady|Neutral");
   });
+  it("PD-T1-5b: codifies reading-order, dynamic-state, and test-hygiene rules and bundles copy-restraint skill", () => {
+    const s = getCopySection();
+    expect(s).toMatch(/top-to-bottom visual reading order/i);
+    expect(s).toMatch(/Verify every dynamic state/i);
+    expect(s).toMatch(/Never let brittle copy tests protect bad copy/i);
+    hasAll(s, "2 live studies|Study 01|Upcoming|off-by-one|skills/copy-restraint/SKILL.md");
+
+    const pkg = JSON.parse(readFile("package.json")) as { files: string[] };
+    expect(pkg.files).toContain("skills");
+    const skill = readFile("skills/copy-restraint/SKILL.md");
+    hasAll(skill, "name: copy-restraint|# Copy Restraint & End-User Value|## The Core Test");
+  });
 });
 
 describe("Tier 1 — F2: Rendered preview/main.tsx Anti-Clutter Hygiene", () => {

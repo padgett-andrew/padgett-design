@@ -57,6 +57,9 @@ Custom-branded apps (such as `kantorei`) can import the brand-agnostic `describe
 ### SolidJS 2 UI Kit (`@apadgett/design/solid`) & Chart Helpers (`@apadgett/design/charts`)
 Import `Button`, `Badge`, `Card` (tonal by default; `tonal={false}` or `variant="bordered"` for hairline borders), `SegmentedControl`, `Field`/`Input`/`Select`/`Textarea`, `ProgressBar`, `EmptyState`, `Skeleton`, `PageSkeleton`, `Sheet`, `ConfirmDialog`, `ConfirmButton`, `ThemeProvider`, `ThemeSegmentedControl`, `ThemeToggleButton`, `ToastProvider`, `createChartWidth`, and `createChartTouchScrub` from `@apadgett/design/solid`.
 
+### Bundled Agent Skills (`skills/`)
+Ships reusable workflow skills under `skills/` (including [skills/copy-restraint/SKILL.md](./skills/copy-restraint/SKILL.md)) alongside [DESIGN.md](./DESIGN.md) for consumer repositories.
+
 ## What's New in `v1.5.0`
 
 - **Executable Design Governance (`@apadgett/design/testing`):** Shared `describeDesignCompliance()` and brand-agnostic `describeUiHygiene()` Vitest suites emitting self-remediating `[DESIGN-*]` diagnostics across assets, tokens, motion, focus rings, mobile ergonomics, charts, strict CSP, and anti-clutter containment.
@@ -74,4 +77,4 @@ npm run dev           # Launch interactive multi-accent dark/light preview
 npm run verify        # Full CI parity gate (lint, lint:solid, typecheck, sizes, knip, test, build)
 ```
 
-See [DESIGN.md](./DESIGN.md) for visual rules, [ARCHITECTURE.md](./ARCHITECTURE.md) for module boundaries, and [.agents/skills/release-and-bump/SKILL.md](./.agents/skills/release-and-bump/SKILL.md) for release propagation via `npm run bump:consumers`.
+See [DESIGN.md](./DESIGN.md) for visual and copy rules, [skills/copy-restraint/SKILL.md](./skills/copy-restraint/SKILL.md) for the bundled copy-audit skill, [ARCHITECTURE.md](./ARCHITECTURE.md) for module boundaries, and [.agents/skills/release-and-bump/SKILL.md](./.agents/skills/release-and-bump/SKILL.md) for release propagation via `npm run bump:consumers`.

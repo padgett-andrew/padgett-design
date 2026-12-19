@@ -52,6 +52,7 @@ describe("@apadgett/design package integrity", () => {
 
     // Verify specific .ts and nested primitives/* solid subpath exports resolve cleanly
     for (const subpath of [
+      "./swipe",
       "./solid/charts",
       "./solid/sheet-swipe",
       "./solid/primitives/*",
@@ -73,16 +74,48 @@ describe("@apadgett/design package integrity", () => {
     }
 
     const tokensCss = readCss("tokens.css");
-    expect(tokensCss).toContain('"Newsreader Variable"');
+    expect(tokensCss).toContain('"Newsreader Variable", "Newsreader Fallback"');
+    expect(tokensCss).toContain('"Plus Jakarta Sans Variable", "Plus Jakarta Sans Fallback"');
     expect(tokensCss).not.toMatch(/fraunces/i);
 
     const fontsCss = readCss("fonts.css");
     expect(fontsCss).toContain('font-family: "Newsreader Variable"');
+    expect(fontsCss).toContain('font-family: "Newsreader Fallback"');
     expect(fontsCss).toContain('font-family: "Plus Jakarta Sans Variable"');
+    expect(fontsCss).toContain('font-family: "Plus Jakarta Sans Fallback"');
     expect(fontsCss).toContain("font-style: italic;");
+    expect(fontsCss).toContain("size-adjust:");
+    expect(fontsCss).toContain("ascent-override:");
+    expect(fontsCss).toContain("descent-override:");
+    expect(fontsCss).toContain("line-gap-override:");
     expect(fontsCss).toContain('format("woff2")');
     expect(fontsCss).not.toContain("woff2-variations");
     expect(fontsCss).not.toMatch(/fraunces/i);
+
+    const fontBlocks = parseCssBlocks(fontsCss).filter((b) => b.selector === "@font-face");
+    const fallbackBlocks = fontBlocks.filter((b) => {
+      const fam = parseDeclarations(b.body).get("font-family") ?? "";
+      return fam.includes("Fallback");
+    });
+    expect(fallbackBlocks.length).toBeGreaterThanOrEqual(3);
+    for (const block of fallbackBlocks) {
+      const decls = parseDeclarations(block.body);
+      expect(decls.has("size-adjust"), `${decls.get("font-family")} missing size-adjust`).toBe(
+        true
+      );
+      expect(
+        decls.has("ascent-override"),
+        `${decls.get("font-family")} missing ascent-override`
+      ).toBe(true);
+      expect(
+        decls.has("descent-override"),
+        `${decls.get("font-family")} missing descent-override`
+      ).toBe(true);
+      expect(
+        decls.has("line-gap-override"),
+        `${decls.get("font-family")} missing line-gap-override`
+      ).toBe(true);
+    }
 
     const referencedFonts = [...fontsCss.matchAll(/url\("\.\.\/\.\.\/fonts\/([^"]+\.woff2)"\)/g)]
       .map((m) => m[1])
@@ -507,16 +540,93 @@ describe("@apadgett/design package integrity", () => {
     expect(primReduced!.body).toContain(".animate-fade-slide-in");
     expect(primReduced!.body).toContain("transform: none");
 
-    // @media print resets dark-mode text & surface CSS custom properties and covers sanctuary cards
+    // @media print resets dark-mode text, surface, mineral, and chart tokens for WCAG AA on white paper
     const printBlock = motionPrintBlocks.find((b) => b.selector === "@media print");
     expect(printBlock).toBeDefined();
     expect(printBlock!.body).toContain("--pd-color-text: #111111");
     expect(printBlock!.body).toContain("--pd-color-text-secondary:");
     expect(printBlock!.body).toContain("--pd-color-muted:");
     expect(printBlock!.body).toContain("--pd-color-bg: #ffffff");
+    expect(printBlock!.body).toContain("--pd-color-blue-bright:");
     expect(printBlock!.body).toContain(".tonal-panel");
     expect(printBlock!.body).toContain(".tonal-tile");
     expect(printBlock!.body).toContain(".sanctuary-card");
     expect(printBlock!.body).toContain(".sanctuary-subcard");
+
+    const tokenBlocks = parseCssBlocks(readCss("tokens.css"));
+    const accentBlocks = parseCssBlocks(readCss("accents.css"));
+    const lightBase = parseDeclarations(tokenBlocks.find((b) => b.selector === "html.light")!.body);
+    const printInnerBlocks = parseCssBlocks(printBlock!.body);
+    const whitePaper = toOpaqueRgb("#ffffff");
+
+    for (const themeClass of ["dark", "light"] as const) {
+      for (const accent of ALL_ACCENTS) {
+        const printTokens = resolveCascadedHtmlTokens(
+          [...tokenBlocks, ...accentBlocks, ...printInnerBlocks],
+          { themeClass, accent }
+        );
+        expect(
+          printTokens.get("--pd-color-accent"),
+          `print ${themeClass} ${accent}: --pd-color-accent must preserve signature hue`
+        ).toBe(`var(--pd-color-${accent})`);
+        expect(
+          printTokens.get("--pd-color-accent-bright"),
+          `print ${themeClass} ${accent}: --pd-color-accent-bright must preserve signature hue`
+        ).toBe(`var(--pd-color-${accent}-bright)`);
+
+        const resolvedBase = resolveCssToken("--pd-color-accent", printTokens);
+        const resolvedBright = resolveCssToken("--pd-color-accent-bright", printTokens);
+        expect(resolvedBase).toBe(lightBase.get(`--pd-color-${accent}`));
+        expect(resolvedBright).toBe(lightBase.get(`--pd-color-${accent}-bright`));
+
+        const accentBase = toOpaqueRgb(resolvedBase);
+        const accentBright = toOpaqueRgb(resolvedBright);
+        const accentSoft = toOpaqueRgb(
+          resolveCssToken("--pd-color-accent-soft", printTokens),
+          whitePaper
+        );
+        const onAccent = toOpaqueRgb(resolveCssToken("--pd-color-on-accent", printTokens));
+        const chartAxis = toOpaqueRgb(resolveCssToken("--pd-color-chart-axis", printTokens));
+
+        expect(
+          contrastRatio(accentBase, whitePaper),
+          `print ${themeClass} ${accent}: --pd-color-accent on #ffffff`
+        ).toBeGreaterThanOrEqual(4.5);
+        expect(
+          contrastRatio(accentBright, whitePaper),
+          `print ${themeClass} ${accent}: --pd-color-accent-bright on #ffffff`
+        ).toBeGreaterThanOrEqual(4.5);
+        expect(
+          contrastRatio(accentBright, accentSoft),
+          `print ${themeClass} ${accent}: --pd-color-accent-bright on accent-soft over #ffffff`
+        ).toBeGreaterThanOrEqual(4.5);
+        expect(
+          contrastRatio(onAccent, accentBase),
+          `print ${themeClass} ${accent}: --pd-color-on-accent on accent`
+        ).toBeGreaterThanOrEqual(4.5);
+        expect(
+          contrastRatio(chartAxis, whitePaper),
+          `print ${themeClass} ${accent}: --pd-color-chart-axis on #ffffff`
+        ).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+
+    const defaultPrintTokens = resolveCascadedHtmlTokens([...tokenBlocks, ...printInnerBlocks], {
+      themeClass: "dark",
+    });
+    for (const hue of ALL_MINERAL_HUES) {
+      const baseRgb = toOpaqueRgb(resolveCssToken(`--pd-color-${hue}`, defaultPrintTokens));
+      const brightRgb = toOpaqueRgb(
+        resolveCssToken(`--pd-color-${hue}-bright`, defaultPrintTokens)
+      );
+      expect(
+        contrastRatio(baseRgb, whitePaper),
+        `print dark: --pd-color-${hue} on #ffffff`
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(
+        contrastRatio(brightRgb, whitePaper),
+        `print dark: --pd-color-${hue}-bright on #ffffff`
+      ).toBeGreaterThanOrEqual(4.5);
+    }
   });
 });

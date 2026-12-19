@@ -89,15 +89,16 @@ export function CleanDashboard() {
 
 const CLEAN_CHART_TSX = `
 import { createUniqueId } from "solid-js";
-import { createChartTouchScrub, createChartWidth } from "@apadgett/design/solid";
+import { ChartLiveRegion, createChartTouchScrub, createChartWidth } from "@apadgett/design/solid";
 
 export function TrendChart() {
   const gradId = createUniqueId();
   const chart = createChartWidth(340);
-  const scrub = createChartTouchScrub({ container: chart.element, resolveIndex: () => 0 });
+  const scrub = createChartTouchScrub({ container: chart.element, count: 7, resolveIndex: () => 0 });
   return (
     <div ref={chart.ref}>
-      <svg viewBox={\`0 0 \${chart.width()} 200\`} class="touch-pan-y" onPointerDown={scrub.handlers.onPointerDown}>
+      <ChartLiveRegion text={scrub.hoverIdx() !== null ? String(scrub.hoverIdx()) : ""} />
+      <svg viewBox={\`0 0 \${chart.width()} 200\`} class="touch-pan-y" {...scrub.svgProps}>
         <defs>
           <linearGradient id={gradId} />
         </defs>
@@ -382,14 +383,15 @@ describe("@apadgett/design/testing — describeDesignCompliance & auditDesignCom
         }
       `,
       "src/charts/WrappedChart.tsx": `
-        import { createChartTouchScrub, createChartWidth } from "@apadgett/design/solid";
+        import { ChartLiveRegion, createChartTouchScrub, createChartWidth } from "@apadgett/design/solid";
         export function WrappedChart() {
           const chart = createChartWidth(340);
-          const scrub = createChartTouchScrub({ container: chart.element, resolveIndex: () => 0 });
+          const scrub = createChartTouchScrub({ container: chart.element, count: 4, resolveIndex: () => 0 });
           return (
             <div ref={chart.ref} class="w-full touch-pan-y select-none">
+              <ChartLiveRegion text="" />
               <Show when={true}>
-                <svg viewBox={\`0 0 \${chart.width()} 200\`} class="block w-full" {...scrub.handlers}>
+                <svg viewBox={\`0 0 \${chart.width()} 200\`} class="block w-full" {...scrub.svgProps}>
                   <text font-size="12">Mon</text>
                 </svg>
               </Show>
@@ -401,7 +403,8 @@ describe("@apadgett/design/testing — describeDesignCompliance & auditDesignCom
         export function Unwrapped(props: { handlers: Record<string, unknown> }) {
           return (
             <div class="w-full">
-              <svg viewBox="0 0 400 200" class="block w-full" {...props.handlers} />
+              <div aria-live="polite" class="sr-only" />
+              <svg viewBox="0 0 400 200" tabindex="0" class="block w-full" {...props.handlers} />
             </div>
           );
         }
@@ -435,6 +438,85 @@ describe("@apadgett/design/testing — describeDesignCompliance & auditDesignCom
     expect(result.checks.chartContracts?.map((v) => v.file)).toEqual([
       "src/charts/UnwrappedSpreadChart.tsx",
     ]);
+  });
+
+  it("enforces interactive chart tabindex, onKeyDown, createChartTouchScrub count, and aria-live with opt-out options", () => {
+    const dir = createFixtureRepo({
+      "src/charts/BrokenA11yChart.tsx": `
+        import { createChartTouchScrub, createChartWidth } from "@apadgett/design/solid";
+        export function BrokenA11yChart() {
+          const chart = createChartWidth(340);
+          const scrub = createChartTouchScrub({
+            container: chart.element,
+            resolveIndex: () => {
+              const count = 4;
+              return count - 1;
+            },
+          });
+          return (
+            <div ref={chart.ref}>
+              <svg viewBox={\`0 0 \${chart.width()} 200\`} class="touch-pan-y" onPointerDown={scrub.handlers.onPointerDown}>
+                <text font-size="12">Mon</text>
+              </svg>
+            </div>
+          );
+        }
+      `,
+      "src/charts/NegativeTabIndexChart.tsx": `
+        export function NegativeTabIndexChart() {
+          return (
+            <div>
+              <div aria-live="off" />
+              <svg viewBox={\`0 0 \${340} 200\`} class="touch-pan-y" tabindex="-1" onPointerDown={() => {}} onKeyDown={() => {}} />
+            </div>
+          );
+        }
+      `,
+      "src/charts/ManualAccessibleChart.tsx": `
+        export function ManualAccessibleChart() {
+          return (
+            <div>
+              <div role="status" aria-live="polite" class="sr-only" />
+              <svg viewBox={\`0 0 \${340} 200\`} class="touch-pan-y" tabIndex={0} onPointerDown={() => {}} onKeyDown={() => {}} />
+            </div>
+          );
+        }
+      `,
+    });
+
+    const strict = auditDesignCompliance({ rootDir: dir, checkPackageSync: false });
+    const violations = strict.checks.chartContracts ?? [];
+
+    // ManualAccessibleChart passes cleanly
+    expect(violations.some((v) => v.file === "src/charts/ManualAccessibleChart.tsx")).toBe(false);
+
+    // BrokenA11yChart flags missing tabindex, missing onKeyDown, missing count, and missing live region
+    const broken = violations.filter((v) => v.file === "src/charts/BrokenA11yChart.tsx");
+    expect(broken.filter((v) => v.ruleId === "DESIGN-CHART-KEYBOARD")).toHaveLength(3);
+    expect(broken.filter((v) => v.ruleId === "DESIGN-CHART-LIVE-REGION")).toHaveLength(1);
+
+    // NegativeTabIndexChart rejects tabindex="-1" and aria-live="off"
+    const neg = violations.filter((v) => v.file === "src/charts/NegativeTabIndexChart.tsx");
+    expect(neg.map((v) => v.ruleId)).toEqual(["DESIGN-CHART-KEYBOARD", "DESIGN-CHART-LIVE-REGION"]);
+
+    // allowedChartA11yFiles exempts named files cleanly
+    const exempted = auditDesignCompliance({
+      rootDir: dir,
+      checkPackageSync: false,
+      allowedChartA11yFiles: [
+        "src/charts/BrokenA11yChart.tsx",
+        "src/charts/NegativeTabIndexChart.tsx",
+      ],
+    });
+    expect(exempted.checks.chartContracts).toEqual([]);
+
+    // checkChartA11y: false disables interactive chart a11y checks while keeping touch/font checks active
+    const disabled = auditDesignCompliance({
+      rootDir: dir,
+      checkPackageSync: false,
+      checkChartA11y: false,
+    });
+    expect(disabled.checks.chartContracts).toEqual([]);
   });
 });
 

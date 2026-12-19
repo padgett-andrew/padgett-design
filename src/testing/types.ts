@@ -67,6 +67,10 @@ export interface DesignComplianceOptions {
   readonly allowedCopyFiles?: readonly string[] | undefined;
   /** Relative file paths or globs exempt from nested-border containment checks. */
   readonly allowedNestedBorderFiles?: readonly string[] | undefined;
+  /** Enforce keyboard focusability, onKeyDown, count, and aria-live on interactive charts (default: true). */
+  readonly checkChartA11y?: boolean | undefined;
+  /** Relative file paths or globs exempt from interactive chart keyboard/live-region checks. */
+  readonly allowedChartA11yFiles?: readonly string[] | undefined;
   /** Optional custom WCAG 2.1 AA contrast assertions to verify alongside design rules. */
   readonly contrastPairs?: readonly ContrastPair[] | undefined;
   /** Optional Vitest API override (defaults to importing describe/it/expect from "vitest"). */

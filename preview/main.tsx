@@ -14,6 +14,7 @@ import {
   Select,
   Sheet,
   Skeleton,
+  SkipLink,
   ThemeProvider,
   ThemeSegmentedControl,
   ThemeToggleButton,
@@ -52,6 +53,7 @@ function PreviewContent() {
 
   return (
     <div class="relative min-h-dvh">
+      <SkipLink />
       <div class="ambient-glow" aria-hidden="true" />
       <header class="glass-nav sticky top-0 z-20">
         <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
@@ -62,7 +64,10 @@ function PreviewContent() {
         </div>
       </header>
 
-      <main class="safe-pb relative z-10 mx-auto flex max-w-5xl flex-col gap-8 px-4 py-8 sm:px-6">
+      <main
+        id="main-content"
+        class="safe-pb relative z-10 mx-auto flex max-w-5xl flex-col gap-8 px-4 py-8 sm:px-6"
+      >
         <Card hero>
           <h1 class="font-display text-3xl font-medium tracking-tight text-text sm:text-4xl">
             One shared design language across all five apps.

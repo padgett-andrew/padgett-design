@@ -1,7 +1,7 @@
 import { cleanup, render } from "@solidjs/testing-library";
 import { flush } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createChartTouchScrub, createChartWidth } from "../src/solid/charts";
+import { ChartLiveRegion, createChartTouchScrub, createChartWidth } from "../src/solid/charts";
 
 const originalResizeObserver = globalThis.ResizeObserver;
 const originalRaf = window.requestAnimationFrame;
@@ -298,5 +298,71 @@ describe("@apadgett/design/solid/charts hooks", () => {
     flush();
     expect(scrubApi.hoverIdx()).toBeNull();
     expect(scrubApi.pinned()).toBe(false);
+  });
+
+  it("exposes accessible svgProps (tabindex, role, aria-roledescription, handlers) and updates persistent ChartLiveRegion on keyboard scrub", () => {
+    const points = [
+      { label: "Mon", value: 42 },
+      { label: "Tue", value: 55 },
+      { label: "Wed", value: 61 },
+    ];
+    let svgEl!: SVGSVGElement;
+
+    function AccessibleChart() {
+      let wrapRef: HTMLDivElement | null = null;
+      const scrub = createChartTouchScrub({
+        container: () => wrapRef,
+        count: () => points.length,
+        resolveIndex: () => 0,
+      });
+      const announcement = () => {
+        const idx = scrub.hoverIdx();
+        if (idx === null) return "";
+        const pt = points[idx];
+        return pt ? `${pt.label}: ${pt.value}` : "";
+      };
+
+      return (
+        <div ref={(el) => (wrapRef = el)}>
+          <ChartLiveRegion text={announcement()} ariaLabel="Weekly readout" />
+          <ChartLiveRegion text="Alert readout" politeness="assertive" visuallyHidden={false} />
+          <svg ref={(el) => (svgEl = el)} aria-label="Weekly trend" {...scrub.svgProps} />
+        </div>
+      );
+    }
+
+    const { getByRole } = render(() => <AccessibleChart />);
+    flush();
+
+    // svgProps wires focusability, img role, interactive chart roledescription, and keyboard scrubbing
+    expect(svgEl.getAttribute("tabindex")).toBe("0");
+    expect(svgEl.getAttribute("role")).toBe("img");
+    expect(svgEl.getAttribute("aria-roledescription")).toBe("interactive chart");
+
+    // Persistent polite ChartLiveRegion starts mounted and visually hidden
+    const politeRegion = getByRole("status", { name: "Weekly readout" });
+    expect(politeRegion.getAttribute("aria-live")).toBe("polite");
+    expect(politeRegion.getAttribute("aria-atomic")).toBe("true");
+    expect(politeRegion.className).toContain("sr-only");
+    expect(politeRegion.textContent).toBe("");
+
+    // Assertive non-hidden live region option works cleanly
+    const alertRegion = getByRole("alert");
+    expect(alertRegion.getAttribute("aria-live")).toBe("assertive");
+    expect(alertRegion.className).not.toContain("sr-only");
+    expect(alertRegion.textContent).toBe("Alert readout");
+
+    // Keyboard ArrowRight / End / Escape update and clear live region
+    svgEl.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    flush();
+    expect(politeRegion.textContent).toBe("Mon: 42");
+
+    svgEl.dispatchEvent(new KeyboardEvent("keydown", { key: "End", bubbles: true }));
+    flush();
+    expect(politeRegion.textContent).toBe("Wed: 61");
+
+    svgEl.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    flush();
+    expect(politeRegion.textContent).toBe("");
   });
 });

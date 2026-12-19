@@ -196,8 +196,8 @@ export const SANCTUARY_TOKENS = {
   },
   typography: {
     display:
-      '"Newsreader Variable", "New York", "Iowan Old Style", "Palatino Linotype", Georgia, ui-serif, serif',
-    sans: '"Plus Jakarta Sans Variable", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif',
+      '"Newsreader Variable", "Newsreader Fallback", "New York", "Iowan Old Style", "Palatino Linotype", Georgia, ui-serif, serif',
+    sans: '"Plus Jakarta Sans Variable", "Plus Jakarta Sans Fallback", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif',
     mono: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
   },
   radii: {

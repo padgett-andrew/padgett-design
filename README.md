@@ -56,8 +56,8 @@ describeAccentContrastMatrix("blue");
 
 Custom-branded apps (such as `kantorei`) can import the brand-agnostic `describeUiHygiene({ rootDir, contrastPairs })` suite for a11y, reduced-motion, mobile ergonomics, CSP inline-style, and WCAG 2.1 AA contrast checks.
 
-### SolidJS 2 UI Kit (`@apadgett/design/solid`) & Chart Helpers (`@apadgett/design/charts`)
-Import `Button`, `Badge`, `Card` (tonal by default; `tonal={false}` or `variant="bordered"` for hairline borders), `SegmentedControl`, `Field`/`Input`/`Select`/`Textarea`, `ProgressBar`, `EmptyState`, `Skeleton`, `PageSkeleton`, `Sheet`, `ConfirmDialog`, `ConfirmButton`, `ThemeProvider`, `ThemeSegmentedControl`, `ThemeToggleButton`, `ToastProvider`, `createChartWidth`, and `createChartTouchScrub` from `@apadgett/design/solid`.
+### SolidJS 2 UI Kit (`@apadgett/design/solid`), Chart Helpers (`@apadgett/design/charts`) & Swipe Core (`@apadgett/design/swipe`)
+Import `Button`, `Badge`, `Card` (non-interactive tonal by default; `CardButton` / `CardLink` for semantic clickable cards), `Menu`, `SkipLink`, `SegmentedControl`, `Field`/`Input`/`Select`/`Textarea`, `ProgressBar`, `EmptyState`, `Skeleton`, `PageSkeleton`, `Sheet`, `ConfirmDialog`, `ConfirmButton`, `ThemeProvider`, `ThemeSegmentedControl`, `ThemeToggleButton`, `ToastProvider` (with optional Undo/action buttons), `ChartLiveRegion`, `createChartWidth`, and `createChartTouchScrub` from `@apadgett/design/solid`. Framework-agnostic bottom-sheet swipe physics are also exported directly from `@apadgett/design/swipe` (zero Solid dependency).
 
 ### Bundled Agent Skills (`skills/`)
 Ships reusable workflow skills under `skills/` (including [skills/copy-restraint/SKILL.md](./skills/copy-restraint/SKILL.md)) alongside [DESIGN.md](./DESIGN.md) for consumer repositories.

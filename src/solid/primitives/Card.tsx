@@ -11,7 +11,7 @@ const CARD_PADDING: Record<CardPadding, string> = {
   lg: "p-5 sm:p-6",
 };
 
-export type CardProps = JSX.HTMLAttributes<HTMLDivElement> & {
+export interface CardAppearanceProps {
   hero?: boolean | undefined;
   calm?: boolean | undefined;
   chart?: boolean | undefined;
@@ -20,21 +20,24 @@ export type CardProps = JSX.HTMLAttributes<HTMLDivElement> & {
   variant?: CardVariant | undefined;
   interactive?: boolean | undefined;
   padding?: CardPadding | undefined;
-  children?: JSX.Element | undefined;
-};
-
-interface CardAppearance {
-  hero?: boolean | undefined;
-  calm?: boolean | undefined;
-  chart?: boolean | undefined;
-  tonal?: boolean | undefined;
-  variant?: CardVariant | undefined;
-  interactive?: boolean | undefined;
-  clickable?: boolean | undefined;
-  padding?: CardPadding | undefined;
 }
 
-function resolveCardSurface(appearance: CardAppearance): {
+export type CardProps = JSX.HTMLAttributes<HTMLDivElement> &
+  CardAppearanceProps & {
+    children?: JSX.Element | undefined;
+  };
+
+export type CardButtonProps = JSX.ButtonHTMLAttributes<HTMLButtonElement> &
+  CardAppearanceProps & {
+    children?: JSX.Element | undefined;
+  };
+
+export type CardLinkProps = JSX.AnchorHTMLAttributes<HTMLAnchorElement> &
+  CardAppearanceProps & {
+    children?: JSX.Element | undefined;
+  };
+
+function resolveCardSurface(appearance: CardAppearanceProps): {
   base: string;
   interactiveClass: string;
   defaultPad: string;
@@ -70,14 +73,26 @@ function resolveCardSurface(appearance: CardAppearance): {
   };
 }
 
-function getCardVariantClasses(appearance: CardAppearance): string[] {
+/**
+ * Computes canonical `@apadgett/design` card surface, padding, and hover-lift classes
+ * for custom semantic elements (such as router `<A>` links or `<button>` triggers).
+ */
+export function getCardClasses(appearance: CardAppearanceProps): string[] {
   const { base, interactiveClass, defaultPad } = resolveCardSurface(appearance);
   const pad = appearance.padding ? CARD_PADDING[appearance.padding] : defaultPad;
   const interactive = appearance.interactive ? interactiveClass : "";
-  const cursor = appearance.interactive && appearance.clickable ? "cursor-pointer" : "";
-  return [base, pad, interactive, cursor];
+  return [base, pad, interactive];
 }
 
+const INTERACTIVE_SEMANTIC_CARD_CLASSES =
+  "cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+
+/**
+ * Non-interactive card surface container (`<div>`). Defaults to minimal-border tonal depth.
+ *
+ * For an entire clickable card, use `<CardButton>` (native `<button>`) or `<CardLink>` (native `<a>`)
+ * instead of attaching `onClick` to `<Card>` so keyboard and screen-reader users can operate it.
+ */
 export function Card(props: CardProps) {
   const rest = omit(
     props,
@@ -95,14 +110,13 @@ export function Card(props: CardProps) {
   return (
     <div
       class={[
-        ...getCardVariantClasses({
+        ...getCardClasses({
           hero: props.hero,
           calm: props.calm,
           chart: props.chart,
           tonal: props.tonal,
           variant: props.variant,
           interactive: props.interactive,
-          clickable: props.onClick !== undefined,
           padding: props.padding,
         }),
         props.class,
@@ -111,5 +125,83 @@ export function Card(props: CardProps) {
     >
       {props.children}
     </div>
+  );
+}
+
+/** Keyboard- and screen-reader-accessible clickable card rendered as a native `<button>`. */
+export function CardButton(props: CardButtonProps) {
+  const rest = omit(
+    props,
+    "hero",
+    "calm",
+    "chart",
+    "tonal",
+    "variant",
+    "interactive",
+    "padding",
+    "class",
+    "type",
+    "children"
+  );
+
+  return (
+    <button
+      type={props.type ?? "button"}
+      class={[
+        "block min-h-[44px] w-full disabled:cursor-not-allowed disabled:opacity-50",
+        INTERACTIVE_SEMANTIC_CARD_CLASSES,
+        ...getCardClasses({
+          hero: props.hero,
+          calm: props.calm,
+          chart: props.chart,
+          tonal: props.tonal,
+          variant: props.variant,
+          interactive: props.interactive ?? true,
+          padding: props.padding,
+        }),
+        props.class,
+      ]}
+      {...rest}
+    >
+      {props.children}
+    </button>
+  );
+}
+
+/** Keyboard- and screen-reader-accessible navigable card rendered as a native `<a>`. */
+export function CardLink(props: CardLinkProps) {
+  const rest = omit(
+    props,
+    "hero",
+    "calm",
+    "chart",
+    "tonal",
+    "variant",
+    "interactive",
+    "padding",
+    "class",
+    "children"
+  );
+
+  return (
+    <a
+      class={[
+        "block min-h-[44px]",
+        INTERACTIVE_SEMANTIC_CARD_CLASSES,
+        ...getCardClasses({
+          hero: props.hero,
+          calm: props.calm,
+          chart: props.chart,
+          tonal: props.tonal,
+          variant: props.variant,
+          interactive: props.interactive ?? true,
+          padding: props.padding,
+        }),
+        props.class,
+      ]}
+      {...rest}
+    >
+      {props.children}
+    </a>
   );
 }

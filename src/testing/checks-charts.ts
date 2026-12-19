@@ -1,5 +1,15 @@
 import path from "node:path";
-import { lineNumberAt, MARKUP_EXTS, stripCommentsPreserveLines } from "./fs-utils";
+import {
+  checkInteractiveSvgA11y,
+  checkMissingChartLiveRegion,
+  checkTouchScrubCountArg,
+} from "./checks-charts-a11y";
+import {
+  lineNumberAt,
+  MARKUP_EXTS,
+  matchesAnyPattern,
+  stripCommentsPreserveLines,
+} from "./fs-utils";
 import { extractClassAttr, getOwnAttr, type ParsedTag, scanTags } from "./jsx-scanner";
 import type { DesignViolation, ScannedFile } from "./types";
 
@@ -12,7 +22,7 @@ const LOCAL_CHART_UTIL_RE = new RegExp(
 );
 
 const INTERACTIVE_HANDLER_NAME_RE = /^on(?:Pointer(?:Down|Move|Up|Enter)|Touch(?:Start|Move))$/;
-const INTERACTIVE_SPREAD_RE = /\b(?:scrub|handlers|pointer|touch)\b/i;
+const INTERACTIVE_SPREAD_RE = /\b(?:scrub|svgProps|handlers|pointer|touch)\b/i;
 const ARBITRARY_TEXT_PX_RE = /(?:^|[\s"'`])text-\[(\d+(?:\.\d+)?)px\](?=$|[\s"'`}])/;
 const STATIC_VIEWBOX_RE =
   /viewBox\s*=\s*["']\s*[\d.-]+\s+[\d.-]+\s+(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)\s*["']/g;
@@ -26,6 +36,13 @@ const SVG_UNIQUE_ID_TAGS = new Set([
   "filter",
   "marker",
 ]);
+
+export interface ChartContractOptions {
+  /** Enforce keyboard focusability, onKeyDown, count, and aria-live on interactive charts (default: true). */
+  readonly checkChartA11y?: boolean | undefined;
+  /** Relative file paths or globs exempt from interactive chart keyboard/live-region checks. */
+  readonly allowedChartA11yFiles?: readonly string[] | undefined;
+}
 
 export function isChartCandidateFile(file: ScannedFile): boolean {
   if (/(?:^|\/)charts?\//i.test(file.rel) || /chart[^/]*\.[tj]sx?$/i.test(file.rel)) {
@@ -193,13 +210,19 @@ function checkStaticViewBoxText(
   });
 }
 
-function checkChartMarkupFile(file: ScannedFile, violations: DesignViolation[]): void {
+function checkChartMarkupFile(
+  file: ScannedFile,
+  enforceA11y: boolean,
+  violations: DesignViolation[]
+): void {
+  const tags = scanTags(file.content);
   const hasUniqueIdHook = /\b(?:createUniqueId|useId)\b/.test(file.content);
   const stack: Array<{ tagName: string; hasTouchPanY: boolean }> = [];
   const svgStack: OpenSvgFrame[] = [];
   let touchPanYDepth = 0;
+  let firstInteractiveSvgLine: number | null = null;
 
-  for (const tag of scanTags(file.content)) {
+  for (const tag of tags) {
     if (tag.kind === "close") {
       touchPanYDepth = Math.max(0, touchPanYDepth - popTouchStack(stack, tag.tagName));
       if (tag.tagName === "svg") svgStack.pop();
@@ -207,7 +230,12 @@ function checkChartMarkupFile(file: ScannedFile, violations: DesignViolation[]):
     }
     const cls = extractClassAttr(tag);
     const hasTouchPanY = /\btouch-pan-y\b/.test(cls);
+    const interactiveSvg = isInteractiveSvgTag(tag);
     checkChartTouchAction(file, tag, cls, touchPanYDepth > 0, violations);
+    if (enforceA11y && interactiveSvg) {
+      firstInteractiveSvgLine ??= tag.line;
+      checkInteractiveSvgA11y(file, tag, violations);
+    }
     checkChartFontSize(file, tag, cls, violations);
     checkChartUniqueId(file, tag, hasUniqueIdHook, violations);
     checkStaticViewBoxText(file, tag, svgStack, violations);
@@ -224,17 +252,27 @@ function checkChartMarkupFile(file: ScannedFile, violations: DesignViolation[]):
       }
     }
   }
+
+  if (enforceA11y) {
+    checkMissingChartLiveRegion(file, tags, firstInteractiveSvgLine, violations);
+  }
 }
 
 export function checkChartContracts(
   chartFiles: readonly ScannedFile[],
-  allUiFiles: readonly ScannedFile[]
+  allUiFiles: readonly ScannedFile[],
+  options: ChartContractOptions = {}
 ): DesignViolation[] {
   const violations: DesignViolation[] = [];
+  const checkA11y = options.checkChartA11y !== false;
 
   for (const file of chartFiles) {
+    const enforceA11y = checkA11y && !matchesAnyPattern(file.rel, options.allowedChartA11yFiles);
     if (MARKUP_EXTS.has(path.extname(file.rel))) {
-      checkChartMarkupFile(file, violations);
+      checkChartMarkupFile(file, enforceA11y, violations);
+    }
+    if (enforceA11y) {
+      checkTouchScrubCountArg(file, violations);
     }
   }
 

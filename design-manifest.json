@@ -1,6 +1,6 @@
 {
   "name": "@apadgett/design",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "accents": [
     "blue",
     "sage",
@@ -33,6 +33,10 @@
     "light": "#f6f4ef",
     "dark": "#0d1016"
   },
+  "iosStatusBarStyles": {
+    "light": "default",
+    "dark": "black-translucent"
+  },
   "cssExports": [
     "./tokens.css",
     "./accents.css",
@@ -44,8 +48,12 @@
   "cssUtilities": [
     ".hero-card",
     ".surface-card",
+    ".surface-card-interactive",
     ".tonal-panel",
+    ".tonal-panel-interactive",
     ".tonal-tile",
+    ".sanctuary-card",
+    ".sanctuary-subcard",
     ".chart-card",
     ".reflection-card",
     ".glass-nav",
@@ -57,7 +65,14 @@
     ".skeleton",
     ".skeleton-text",
     ".skeleton-circle",
+    ".btn-primary",
+    ".btn-secondary",
+    ".ambient-glow",
+    ".animate-fade-slide-in",
+    ".pd-sheet-motion",
+    ".no-print",
     ".num",
+    ".font-display",
     ".pill"
   ],
   "solidPrimitives": {
@@ -196,13 +211,15 @@
     "tokens": [
       "SANCTUARY_TOKENS",
       "THEME_META_COLORS",
+      "IOS_STATUS_BAR_STYLES",
       "getChartTheme",
       "createThemeInitScript"
     ]
   },
   "testingSuites": [
     "describeDesignCompliance",
-    "describeUiHygiene"
+    "describeUiHygiene",
+    "describeAccentContrastMatrix"
   ],
   "rules": [
     {
@@ -219,7 +236,7 @@
     },
     {
       "id": "DESIGN-RAW-HEX",
-      "check": "No raw hex or rgb/rgba literals in UI source files"
+      "check": "No raw hex or rgb/rgba/hsl/oklch literals in UI source files"
     },
     {
       "id": "DESIGN-NO-ANIMATE-PULSE",
@@ -231,7 +248,7 @@
     },
     {
       "id": "DESIGN-FOCUS-RING",
-      "check": "Pair outline-none with a visible ring-* focus indicator"
+      "check": "Pair outline-none/outline-hidden/outline-0 with a visible ring-* focus indicator"
     },
     {
       "id": "DESIGN-MOBILE-INPUT-FONT",
@@ -239,11 +256,15 @@
     },
     {
       "id": "DESIGN-MOBILE-TOUCH-TARGET",
-      "check": "Mobile buttons must not set explicit sub-44px dimensions"
+      "check": "Mobile interactive controls must not set explicit sub-44px dimensions"
     },
     {
       "id": "DESIGN-CHART-TOUCH-ACTION",
       "check": "Charts use touch-pan-y and never touch-none"
+    },
+    {
+      "id": "DESIGN-CHART-RESPONSIVE-VIEWBOX",
+      "check": "SVG charts containing <text> must measure container width instead of using a static desktop viewBox"
     },
     {
       "id": "DESIGN-CHART-FONT-SIZE",
@@ -251,11 +272,11 @@
     },
     {
       "id": "DESIGN-CHART-UNIQUE-ID",
-      "check": "SVG gradients and clipPaths require createUniqueId()/useId()"
+      "check": "SVG <defs> IDs (gradients, clipPaths, masks, patterns, filters, markers) require createUniqueId()/useId()"
     },
     {
       "id": "DESIGN-CHART-NO-LOCAL-UTILS",
-      "check": "Import chart hooks from @apadgett/design instead of copying locally"
+      "check": "Import chart hooks and helpers from @apadgett/design instead of copying locally"
     },
     {
       "id": "DESIGN-NO-INLINE-STYLE",

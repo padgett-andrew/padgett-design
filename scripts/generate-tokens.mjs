@@ -169,7 +169,7 @@ function buildThemeSection(decls, accentBlocks, mode) {
   };
 }
 
-function buildManifest(version, themeMetaColors) {
+function buildManifest(version, themeMetaColors, iosStatusBarStyles) {
   return {
     name: "@apadgett/design",
     version,
@@ -177,6 +177,7 @@ function buildManifest(version, themeMetaColors) {
     mineralHues: ALL_MINERAL_HUES,
     appAccents: APP_ACCENTS,
     themeMetaColors,
+    iosStatusBarStyles,
     cssExports: [
       "./tokens.css",
       "./accents.css",
@@ -188,8 +189,12 @@ function buildManifest(version, themeMetaColors) {
     cssUtilities: [
       ".hero-card",
       ".surface-card",
+      ".surface-card-interactive",
       ".tonal-panel",
+      ".tonal-panel-interactive",
       ".tonal-tile",
+      ".sanctuary-card",
+      ".sanctuary-subcard",
       ".chart-card",
       ".reflection-card",
       ".glass-nav",
@@ -201,7 +206,14 @@ function buildManifest(version, themeMetaColors) {
       ".skeleton",
       ".skeleton-text",
       ".skeleton-circle",
+      ".btn-primary",
+      ".btn-secondary",
+      ".ambient-glow",
+      ".animate-fade-slide-in",
+      ".pd-sheet-motion",
+      ".no-print",
       ".num",
+      ".font-display",
       ".pill",
     ],
     solidPrimitives: {
@@ -237,9 +249,19 @@ function buildManifest(version, themeMetaColors) {
         "buildChartBandPath",
       ],
       solid: ["createChartWidth", "createChartTouchScrub"],
-      tokens: ["SANCTUARY_TOKENS", "THEME_META_COLORS", "getChartTheme", "createThemeInitScript"],
+      tokens: [
+        "SANCTUARY_TOKENS",
+        "THEME_META_COLORS",
+        "IOS_STATUS_BAR_STYLES",
+        "getChartTheme",
+        "createThemeInitScript",
+      ],
     },
-    testingSuites: ["describeDesignCompliance", "describeUiHygiene"],
+    testingSuites: [
+      "describeDesignCompliance",
+      "describeUiHygiene",
+      "describeAccentContrastMatrix",
+    ],
     rules: [
       { id: "DESIGN-THEME-INIT-SYNC", check: "theme-init.js byte-synced with @apadgett/design" },
       {
@@ -247,7 +269,10 @@ function buildManifest(version, themeMetaColors) {
         check: "package.json and package-lock.json @apadgett/design version parity",
       },
       { id: "DESIGN-RAW-PALETTE", check: "No raw Tailwind numbered palette classes" },
-      { id: "DESIGN-RAW-HEX", check: "No raw hex or rgb/rgba literals in UI source files" },
+      {
+        id: "DESIGN-RAW-HEX",
+        check: "No raw hex or rgb/rgba/hsl/oklch literals in UI source files",
+      },
       {
         id: "DESIGN-NO-ANIMATE-PULSE",
         check: "Use <Skeleton> instead of hand-rolled animate-pulse",
@@ -256,21 +281,30 @@ function buildManifest(version, themeMetaColors) {
         id: "DESIGN-SPIN-REDUCED-MOTION",
         check: "Pair animate-spin with motion-reduce:animate-none",
       },
-      { id: "DESIGN-FOCUS-RING", check: "Pair outline-none with a visible ring-* focus indicator" },
+      {
+        id: "DESIGN-FOCUS-RING",
+        check: "Pair outline-none/outline-hidden/outline-0 with a visible ring-* focus indicator",
+      },
       { id: "DESIGN-MOBILE-INPUT-FONT", check: "Mobile form controls must be >= 16px (text-base)" },
       {
         id: "DESIGN-MOBILE-TOUCH-TARGET",
-        check: "Mobile buttons must not set explicit sub-44px dimensions",
+        check: "Mobile interactive controls must not set explicit sub-44px dimensions",
       },
       { id: "DESIGN-CHART-TOUCH-ACTION", check: "Charts use touch-pan-y and never touch-none" },
+      {
+        id: "DESIGN-CHART-RESPONSIVE-VIEWBOX",
+        check:
+          "SVG charts containing <text> must measure container width instead of using a static desktop viewBox",
+      },
       { id: "DESIGN-CHART-FONT-SIZE", check: "SVG chart <text> labels must be >= 12px" },
       {
         id: "DESIGN-CHART-UNIQUE-ID",
-        check: "SVG gradients and clipPaths require createUniqueId()/useId()",
+        check:
+          "SVG <defs> IDs (gradients, clipPaths, masks, patterns, filters, markers) require createUniqueId()/useId()",
       },
       {
         id: "DESIGN-CHART-NO-LOCAL-UTILS",
-        check: "Import chart hooks from @apadgett/design instead of copying locally",
+        check: "Import chart hooks and helpers from @apadgett/design instead of copying locally",
       },
       {
         id: "DESIGN-NO-INLINE-STYLE",
@@ -313,6 +347,11 @@ function main() {
   const dark = buildThemeSection(darkDecls, accentBlocks, "dark");
   const light = buildThemeSection(lightDecls, accentBlocks, "light");
 
+  const iosStatusBarStyles = {
+    light: "default",
+    dark: "black-translucent",
+  };
+
   const tokensJson = {
     version: pkg.version,
     accents: ALL_ACCENTS,
@@ -322,6 +361,7 @@ function main() {
       light: light.surfaces.bg,
       dark: dark.surfaces.bg,
     },
+    iosStatusBarStyles,
     dark,
     light,
     typography: {
@@ -338,7 +378,7 @@ function main() {
     },
   };
 
-  const manifestJson = buildManifest(pkg.version, tokensJson.themeMetaColors);
+  const manifestJson = buildManifest(pkg.version, tokensJson.themeMetaColors, iosStatusBarStyles);
 
   fs.writeFileSync(
     path.join(rootDir, "tokens.json"),

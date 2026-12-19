@@ -5,7 +5,7 @@ description: Release a new tagged version of @apadgett/design and propagate it s
 
 # Release & Bump `@apadgett/design`
 
-Use this checklist whenever shipping a new `@apadgett/design` tag (`vX.Y.Z`) to downstream consumers (`apadgett-com`, `personal-finance`, `weather`, `macros`, `padgett-home`).
+Use this checklist whenever shipping a new `@apadgett/design` tag (`vX.Y.Z`) to downstream consumers (`apadgett-com`, `personal-finance`, `weather`, `macros`, `padgett-home`, and hygiene-only `kantorei`).
 
 ## 1. Prepare Release in `padgett-design`
 1. Update tokens, CSS (`src/css/`), runtime helpers (`src/tokens.js`, `src/charts.ts`), Solid primitives (`src/solid/`), or compliance checks (`src/testing/`).

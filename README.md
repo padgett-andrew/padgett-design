@@ -9,7 +9,7 @@ Pin to a release tag in `package.json` (ensure `.npmrc` includes `allow-git=root
 ```json
 {
   "dependencies": {
-    "@apadgett/design": "github:padgett-andrew/padgett-design#v1.5.0"
+    "@apadgett/design": "github:padgett-andrew/padgett-design#v1.6.0"
   }
 }
 ```
@@ -44,12 +44,14 @@ Drop a ~15-line invariant test into any Vitest consumer repo:
 
 ```ts
 import path from "node:path";
-import { describeDesignCompliance } from "@apadgett/design/testing";
+import { describeAccentContrastMatrix, describeDesignCompliance } from "@apadgett/design/testing";
 
 describeDesignCompliance({
   rootDir: path.resolve(import.meta.dirname, ".."),
   themeInitPath: "public/theme-init.js",
 });
+
+describeAccentContrastMatrix("blue");
 ```
 
 Custom-branded apps (such as `kantorei`) can import the brand-agnostic `describeUiHygiene({ rootDir, contrastPairs })` suite for a11y, reduced-motion, mobile ergonomics, CSP inline-style, and WCAG 2.1 AA contrast checks.
@@ -60,12 +62,13 @@ Import `Button`, `Badge`, `Card` (tonal by default; `tonal={false}` or `variant=
 ### Bundled Agent Skills (`skills/`)
 Ships reusable workflow skills under `skills/` (including [skills/copy-restraint/SKILL.md](./skills/copy-restraint/SKILL.md)) alongside [DESIGN.md](./DESIGN.md) for consumer repositories.
 
-## What's New in `v1.5.0`
+## What's New in `v1.6.0`
 
-- **Executable Design Governance (`@apadgett/design/testing`):** Shared `describeDesignCompliance()` and brand-agnostic `describeUiHygiene()` Vitest suites emitting self-remediating `[DESIGN-*]` diagnostics across assets, tokens, motion, focus rings, mobile ergonomics, charts, strict CSP, and anti-clutter containment.
-- **Canonical Machine-Readable Tokens (`@apadgett/design/tokens` + `tokens.json` + `design-manifest.json`):** Runtime-agnostic `SANCTUARY_TOKENS`, `THEME_META_COLORS`, `getChartTheme()`, and deterministic CSP-hashable `createThemeInitScript()` verified 100% in sync with `src/css/*.css`.
-- **Pit-of-Success Upstream Fixes:** `<Card>` now defaults to borderless `.tonal-panel` (`tonal={false}` / `variant="bordered"` opt-in), `SegmentedControl` enforces `min-w-[44px] sm:min-w-0`, `primitives.css` adds `.safe-pt` and `.safe-pb-bare`, and `src/solid/primitives.tsx` is modularized into focused components under `src/solid/primitives/`.
-- **Self-Governance (`@apadgett/standards#v2.0.0`):** Unified `npm run verify` running Biome `check` (including `preview/`), SolidJS 2 ESLint (`lint:solid`), TypeScript, `padgett-check --all`, `knip`, Vitest, and Vite preview build via `cf-verify.yml@v2`.
+- **Full 6-Surface WCAG 2.1 AA & Focus-Ring Hardening:** Calibrated dark `plum` (`#c082b0`), light `terracotta` (`#9e4a2e`), and light `cerulean` (`#2c6692`) so all 9 mineral hues clear `>= 4.5:1` across all 6 opaque surfaces including `surface-hover`, upgraded focus rings to solid `focus-visible:ring-accent`, hardened `FormFields` borders (`>= 3.0:1`), fixed dark-mode `@media print` token resets, layered CSS utilities cleanly, exposed `--shadow-*` in Tailwind v4 `@theme inline`, and added true `Newsreader Variable` italic `.woff2` subsets.
+- **Chart Kit Geometry & Interaction Hardening:** `buildChartAreaPath` and `buildChartBandPath` emit disjoint closed polygons across `null`/`NaN` gaps, `formatChartTick` handles tiny spans & non-finite inputs, `createChartWidth` supports configurable `minWidth` and unconditional initial measurement, and `createChartTouchScrub` uses capture-phase outside clicks, scroll/resize rect invalidation, and keyboard scrubbing.
+- **SolidJS 2.0 A11y, Theme Parity & Type Isolation:** Wired ARIA dialog labels/descriptions, focus restoration, and native `onClose` scroll-lock cleanup in `Sheet`/`ConfirmDialog`; focus management in `ConfirmButton`; Solid 2.0 persistent `aria-live` containers, sage success styling, `info()`, and hover/focus pause in `Toast`; unified `fallbackTheme`, `apple-mobile-web-app-status-bar-style`, and cross-tab `storage` sync across `theme-init.js`, `createThemeInitScript()`, and `ThemeProvider`; enabled `exactOptionalPropertyTypes` + `tsconfig.runtime.json`; and fixed `./solid/*` subpath exports.
+- **Hardened Compliance Scanner & Reusable Accent Matrix:** Fixed JSX apostrophe & regex-literal comment stripping, multi-`<svg>` detection, static-`viewBox` `<text>` detection, `.tsx` class-constant scanning, raw-Tailwind nested border detection, CSS Color 4 color parsing, TS generic arrow handling, and exported `describeAccentContrastMatrix()`.
+- **Bundled Copy-Restraint Skill & Release Automation:** Ships `skills/copy-restraint/SKILL.md` and adds `kantorei` plus `--only=` validation to `scripts/bump-consumers.mjs`.
 
 ## Development & Release Workflow
 

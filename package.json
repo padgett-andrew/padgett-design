@@ -113,7 +113,7 @@
     }
   },
   "devDependencies": {
-    "@apadgett/standards": "github:padgett-andrew/workflows#v2.3.0",
+    "@apadgett/standards": "github:padgett-andrew/workflows#v2.4.0",
     "@biomejs/biome": "^2.6.11",
     "@fontsource-variable/newsreader": "^5.3.1",
     "@fontsource-variable/plus-jakarta-sans": "^5.2.5",

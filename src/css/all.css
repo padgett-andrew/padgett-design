@@ -1,0 +1,9 @@
+/*
+ * @apadgett/design — Single-Import Tailwind CSS v4 Bundle
+ * Import immediately after `@import "tailwindcss";` in Astro, SolidJS, or Vite apps.
+ */
+
+@import "./fonts.css";
+@import "./tailwind.css";
+@import "./base.css";
+@import "./primitives.css";

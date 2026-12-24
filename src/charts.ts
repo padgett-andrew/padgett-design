@@ -1,13 +1,68 @@
 /**
  * Framework-agnostic SVG chart ergonomics utilities for @apadgett/design.
  * Keeps mobile and desktop charts readable at 1:1 CSS pixels with collision-free
- * axis ticks and clean touch-vs-scroll gesture classification.
+ * axis ticks, Fritsch-Carlson monotone cubic spline curves, area-fade gradient
+ * stops, and clean touch-vs-scroll gesture classification.
  */
 
 export type TouchAxisLock = "pending" | "horizontal" | "vertical";
+export type ChartCurveMode = "linear" | "monotone";
+
+export interface ChartPathOptions {
+  /** Interpolation mode: `"linear"` polyline (default) or `"monotone"` Fritsch-Carlson cubic spline. */
+  readonly curve?: ChartCurveMode | undefined;
+}
+
+export interface AreaFadeStop {
+  readonly offset: string;
+  readonly stopColor: string;
+  readonly stopOpacity: number;
+}
+
+export interface AreaFadeOptions {
+  readonly topOpacity?: number | undefined;
+  readonly midOpacity?: number | undefined;
+  readonly bottomOpacity?: number | undefined;
+  readonly midOffset?: string | undefined;
+}
+
+interface ChartPoint {
+  readonly x: number;
+  readonly y: number;
+}
+
+interface CubicSegment {
+  readonly p0: ChartPoint;
+  readonly c1: ChartPoint;
+  readonly c2: ChartPoint;
+  readonly p1: ChartPoint;
+}
 
 const DEFAULT_TOUCH_SLOP_PX = 8;
 const MAX_TICK_DECIMALS = 6;
+
+function fmt(n: number): string {
+  return n.toFixed(1);
+}
+
+/**
+ * Builds vertical `<linearGradient>` stops (`x1="0" y1="0" x2="0" y2="1"`)
+ * for smooth editorial area fills under line series.
+ */
+export function buildAreaFadeStops(
+  color: string,
+  options?: AreaFadeOptions
+): readonly AreaFadeStop[] {
+  const topOpacity = options?.topOpacity ?? 0.24;
+  const midOpacity = options?.midOpacity ?? 0.08;
+  const bottomOpacity = options?.bottomOpacity ?? 0;
+  const midOffset = options?.midOffset ?? "60%";
+  return [
+    { offset: "0%", stopColor: color, stopOpacity: topOpacity },
+    { offset: midOffset, stopColor: color, stopOpacity: midOpacity },
+    { offset: "100%", stopColor: color, stopOpacity: bottomOpacity },
+  ];
+}
 
 export function classifyTouchScrubAxis(
   startX: number,
@@ -98,38 +153,146 @@ export function computeChartLeftPad(
   return Math.max(minPx, Math.ceil(maxLen * charWidthPx + gapPx));
 }
 
-export function buildChartLinePath(
+/**
+ * Computes Fritsch-Carlson monotone cubic Hermite Bezier segments so interpolated
+ * curves stay strictly shape-preserving with zero overshoot between data points.
+ */
+function computeMonotoneSegments(points: readonly ChartPoint[]): CubicSegment[] {
+  const n = points.length;
+  if (n < 2) return [];
+  const h: number[] = [];
+  const delta: number[] = [];
+  for (let i = 0; i < n - 1; i++) {
+    const dx = points[i + 1]!.x - points[i]!.x;
+    const dy = points[i + 1]!.y - points[i]!.y;
+    h.push(dx);
+    delta.push(dx !== 0 ? dy / dx : 0);
+  }
+
+  const m: number[] = new Array<number>(n).fill(0);
+  m[0] = delta[0]!;
+  m[n - 1] = delta[n - 2]!;
+  for (let i = 1; i < n - 1; i++) {
+    const dPrev = delta[i - 1]!;
+    const dNext = delta[i]!;
+    if (dPrev * dNext <= 0) {
+      m[i] = 0;
+    } else {
+      const w1 = 2 * h[i]! + h[i - 1]!;
+      const w2 = h[i]! + 2 * h[i - 1]!;
+      m[i] = (w1 + w2) / (w1 / dPrev + w2 / dNext);
+    }
+  }
+
+  for (let i = 0; i < n - 1; i++) {
+    const d = delta[i]!;
+    if (d === 0) {
+      m[i] = 0;
+      m[i + 1] = 0;
+      continue;
+    }
+    const alpha = m[i]! / d;
+    const beta = m[i + 1]! / d;
+    const hyp = Math.hypot(alpha, beta);
+    if (hyp > 3) {
+      const tau = 3 / hyp;
+      m[i] = tau * alpha * d;
+      m[i + 1] = tau * beta * d;
+    }
+  }
+
+  const segments: CubicSegment[] = [];
+  for (let i = 0; i < n - 1; i++) {
+    const p0 = points[i]!;
+    const p1 = points[i + 1]!;
+    const dx = h[i]!;
+    segments.push({
+      p0,
+      c1: { x: p0.x + dx / 3, y: p0.y + (m[i]! * dx) / 3 },
+      c2: { x: p1.x - dx / 3, y: p1.y - (m[i + 1]! * dx) / 3 },
+      p1,
+    });
+  }
+  return segments;
+}
+
+function formatPointRun(
+  points: readonly ChartPoint[],
+  curve: ChartCurveMode,
+  prefix: "M" | "L" = "M",
+  reverse = false
+): string {
+  if (points.length === 0) return "";
+  if (points.length === 1) {
+    const pt = points[0]!;
+    return `${prefix} ${fmt(pt.x)} ${fmt(pt.y)}`;
+  }
+
+  if (curve === "linear" || points.length === 2) {
+    const ordered = reverse ? [...points].reverse() : points;
+    return ordered
+      .map((pt, idx) => `${idx === 0 ? prefix : "L"} ${fmt(pt.x)} ${fmt(pt.y)}`)
+      .join(" ");
+  }
+
+  const segments = computeMonotoneSegments(points);
+  if (!reverse) {
+    const first = points[0]!;
+    const curves = segments.map(
+      (s) =>
+        `C ${fmt(s.c1.x)} ${fmt(s.c1.y)} ${fmt(s.c2.x)} ${fmt(s.c2.y)} ${fmt(s.p1.x)} ${fmt(s.p1.y)}`
+    );
+    return `${prefix} ${fmt(first.x)} ${fmt(first.y)} ${curves.join(" ")}`;
+  }
+
+  const last = points[points.length - 1]!;
+  const revCurves: string[] = [];
+  for (let i = segments.length - 1; i >= 0; i--) {
+    const s = segments[i]!;
+    revCurves.push(
+      `C ${fmt(s.c2.x)} ${fmt(s.c2.y)} ${fmt(s.c1.x)} ${fmt(s.c1.y)} ${fmt(s.p0.x)} ${fmt(s.p0.y)}`
+    );
+  }
+  return `${prefix} ${fmt(last.x)} ${fmt(last.y)} ${revCurves.join(" ")}`;
+}
+
+function splitFiniteRuns(
   values: readonly (number | null)[],
   xAt: (i: number) => number,
   yAt: (v: number) => number
-): string {
-  let d = "";
-  let penDown = false;
-  values.forEach((v, i) => {
-    if (v === null || !Number.isFinite(v)) {
-      penDown = false;
-      return;
+): ChartPoint[][] {
+  const runs: ChartPoint[][] = [];
+  let current: ChartPoint[] = [];
+
+  for (let i = 0; i < values.length; i++) {
+    const v = values[i];
+    if (v !== null && v !== undefined && Number.isFinite(v)) {
+      const rawX = xAt(i);
+      const rawY = yAt(v);
+      if (Number.isFinite(rawX) && Number.isFinite(rawY)) {
+        current.push({ x: rawX, y: rawY });
+        continue;
+      }
     }
-    const rawX = xAt(i);
-    const rawY = yAt(v);
-    if (!Number.isFinite(rawX) || !Number.isFinite(rawY)) {
-      penDown = false;
-      return;
+    if (current.length > 0) {
+      runs.push(current);
+      current = [];
     }
-    const x = rawX.toFixed(1);
-    const y = rawY.toFixed(1);
-    d += penDown ? ` L ${x} ${y}` : ` M ${x} ${y}`;
-    penDown = true;
-  });
-  return d.trim();
+  }
+  if (current.length > 0) runs.push(current);
+  return runs;
 }
 
-function flushAreaSegment(segment: readonly { x: string; y: string }[], base: string): string {
-  if (segment.length < 2) return "";
-  const first = segment[0]!;
-  const last = segment[segment.length - 1]!;
-  const top = segment.map((pt, idx) => `${idx === 0 ? "M" : "L"} ${pt.x} ${pt.y}`).join(" ");
-  return `${top} L ${last.x} ${base} L ${first.x} ${base} Z`;
+export function buildChartLinePath(
+  values: readonly (number | null)[],
+  xAt: (i: number) => number,
+  yAt: (v: number) => number,
+  options?: ChartPathOptions
+): string {
+  const curve = options?.curve ?? "linear";
+  return splitFiniteRuns(values, xAt, yAt)
+    .map((run) => formatPointRun(run, curve, "M", false))
+    .join(" ");
 }
 
 /**
@@ -140,41 +303,22 @@ export function buildChartAreaPath(
   values: readonly (number | null)[],
   xAt: (i: number) => number,
   yAt: (v: number) => number,
-  baseY: number
+  baseY: number,
+  options?: ChartPathOptions
 ): string {
   if (!Number.isFinite(baseY)) return "";
-  const base = baseY.toFixed(1);
+  const curve = options?.curve ?? "linear";
+  const base = fmt(baseY);
   const subpaths: string[] = [];
-  let current: Array<{ x: string; y: string }> = [];
 
-  for (let i = 0; i < values.length; i++) {
-    const v = values[i];
-    if (v !== null && v !== undefined && Number.isFinite(v)) {
-      const rawX = xAt(i);
-      const rawY = yAt(v);
-      if (Number.isFinite(rawX) && Number.isFinite(rawY)) {
-        current.push({ x: rawX.toFixed(1), y: rawY.toFixed(1) });
-        continue;
-      }
-    }
-    const closed = flushAreaSegment(current, base);
-    if (closed) subpaths.push(closed);
-    current = [];
+  for (const run of splitFiniteRuns(values, xAt, yAt)) {
+    if (run.length < 2) continue;
+    const first = run[0]!;
+    const last = run[run.length - 1]!;
+    const top = formatPointRun(run, curve, "M", false);
+    subpaths.push(`${top} L ${fmt(last.x)} ${base} L ${fmt(first.x)} ${base} Z`);
   }
-
-  const trailing = flushAreaSegment(current, base);
-  if (trailing) subpaths.push(trailing);
   return subpaths.join(" ");
-}
-
-function flushBandSegment(segment: readonly { x: string; yLo: string; yHi: string }[]): string {
-  if (segment.length < 2) return "";
-  const top = segment.map((p, idx) => `${idx === 0 ? "M" : "L"} ${p.x} ${p.yHi}`).join(" ");
-  const bottom = [...segment]
-    .reverse()
-    .map((p) => `L ${p.x} ${p.yLo}`)
-    .join(" ");
-  return `${top} ${bottom} Z`;
 }
 
 /**
@@ -186,10 +330,23 @@ export function buildChartBandPath(
   lower: readonly (number | null)[],
   upper: readonly (number | null)[],
   xAt: (i: number) => number,
-  yAt: (v: number) => number
+  yAt: (v: number) => number,
+  options?: ChartPathOptions
 ): string {
+  const curve = options?.curve ?? "linear";
   const subpaths: string[] = [];
-  let current: Array<{ x: string; yLo: string; yHi: string }> = [];
+  let hiRun: ChartPoint[] = [];
+  let loRun: ChartPoint[] = [];
+
+  const flush = () => {
+    if (hiRun.length >= 2) {
+      const top = formatPointRun(hiRun, curve, "M", false);
+      const bottom = formatPointRun(loRun, curve, "L", true);
+      subpaths.push(`${top} ${bottom} Z`);
+    }
+    hiRun = [];
+    loRun = [];
+  };
 
   for (let i = 0; i < labelCount; i++) {
     const lo = lower[i];
@@ -204,16 +361,14 @@ export function buildChartBandPath(
       const rawLo = yAt(lo);
       const rawHi = yAt(hi);
       if (Number.isFinite(rawX) && Number.isFinite(rawLo) && Number.isFinite(rawHi)) {
-        current.push({ x: rawX.toFixed(1), yLo: rawLo.toFixed(1), yHi: rawHi.toFixed(1) });
+        hiRun.push({ x: rawX, y: rawHi });
+        loRun.push({ x: rawX, y: rawLo });
         continue;
       }
     }
-    const closed = flushBandSegment(current);
-    if (closed) subpaths.push(closed);
-    current = [];
+    flush();
   }
 
-  const trailing = flushBandSegment(current);
-  if (trailing) subpaths.push(trailing);
+  flush();
   return subpaths.join(" ");
 }

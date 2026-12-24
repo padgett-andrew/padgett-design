@@ -298,7 +298,7 @@ describe("@apadgett/design/solid interactive edge cases & a11y", () => {
     expect(queryByText("Synced")).toBeTruthy();
 
     fireEvent.mouseLeave(successCard);
-    vi.advanceTimersByTime(1000);
+    vi.advanceTimersByTime(1200);
     flush();
     expect(queryByText("Synced")).toBeNull();
 
@@ -344,16 +344,20 @@ describe("@apadgett/design/solid interactive edge cases & a11y", () => {
     flush();
     expect(onUndo).not.toHaveBeenCalled();
     expect(onUndoUpdated).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(200);
+    flush();
     expect(queryByText("Logged 16 oz water")).toBeNull();
 
-    // Info toast: dismiss button stretches over toast body (after:inset-0) while Undo sits above at z-10; horizontal swipe dismisses
+    // Info toast: dismiss button stretches over toast body (after:inset-0); horizontal touch drag follows finger & dismisses
     fireEvent.click(getByRole("button", { name: "Info" }));
     flush();
     const infoDismissBtn = getByRole("button", { name: /Dismiss notification: Heads up/ });
     const infoCard = infoDismissBtn.closest<HTMLElement>("[data-toast-item]")!;
     expect(infoCard.className).toContain("text-blue-bright");
+    expect(infoCard.className).toContain("bg-surface-raised/95");
     expect(infoDismissBtn.className).toContain("after:inset-0");
     fireEvent.click(infoDismissBtn);
+    vi.advanceTimersByTime(200);
     flush();
     expect(queryByText("Heads up")).toBeNull();
 
@@ -363,7 +367,11 @@ describe("@apadgett/design/solid interactive edge cases & a11y", () => {
       name: /Dismiss notification: Heads up/,
     }).closest<HTMLElement>("[data-toast-item]")!;
     fireEvent.touchStart(swipeCard, { touches: [{ clientX: 20, clientY: 10 }] });
+    fireEvent.touchMove(swipeCard, { touches: [{ clientX: 65, clientY: 11 }] });
+    flush();
+    expect(swipeCard.style.transform).toBe("translateX(45px)");
     fireEvent.touchEnd(swipeCard, { changedTouches: [{ clientX: 110, clientY: 12 }] });
+    vi.advanceTimersByTime(200);
     flush();
     expect(queryByText("Heads up")).toBeNull();
 
@@ -504,9 +512,9 @@ describe("@apadgett/design/solid interactive edge cases & a11y", () => {
     expect(input.id).toBe("custom-ticker");
     expect(input.getAttribute("aria-describedby")).toBe("external-note custom-ticker-hint");
 
-    // SegmentedControl: ArrowRight/ArrowLeft/Home/End keyboard navigation & valid py-0.5 badge
-    const alphaBtn = getByRole("button", { name: "Alpha" });
-    const betaBtn = getByRole("button", { name: /Beta/ });
+    // SegmentedControl: ArrowRight/ArrowLeft/Home/End keyboard navigation on role="radio" & valid py-0.5 badge
+    const alphaBtn = getByRole("radio", { name: "Alpha" });
+    const betaBtn = getByRole("radio", { name: /Beta/ });
     expect(betaBtn.innerHTML).toContain("py-0.5");
     expect(betaBtn.innerHTML).not.toContain("py-0.2");
     fireEvent.keyDown(alphaBtn, { key: "ArrowRight" });
@@ -515,25 +523,24 @@ describe("@apadgett/design/solid interactive edge cases & a11y", () => {
     fireEvent.keyDown(betaBtn, { key: "End" });
     flush();
     expect(seg()).toBe("c");
-    fireEvent.keyDown(getByRole("button", { name: "Gamma" }), { key: "Home" });
+    fireEvent.keyDown(getByRole("radio", { name: "Gamma" }), { key: "Home" });
     flush();
     expect(seg()).toBe("a");
     fireEvent.keyDown(alphaBtn, { key: "ArrowLeft" });
     flush();
     expect(seg()).toBe("c");
 
-    // ProgressBar: NaN clamped to 0, invalid band omitted, valid band lines use non-scaling-stroke
+    // ProgressBar: NaN clamped to 0, invalid band omitted, valid band rendered via CSS overlay
     const corruptBar = getByRole("progressbar", { name: "Corrupt metric" });
     expect(corruptBar.getAttribute("aria-valuenow")).toBe("0");
     expect(corruptBar.innerHTML).not.toContain("NaN");
-    expect(corruptBar.querySelectorAll("line")).toHaveLength(0);
+    expect(corruptBar.querySelector("[data-progress-band]")).toBeNull();
 
     const validBar = getByRole("progressbar", { name: "Valid band" });
-    const lines = Array.from(validBar.querySelectorAll("line"));
-    expect(lines).toHaveLength(2);
-    for (const line of lines) {
-      expect(line.getAttribute("vector-effect")).toBe("non-scaling-stroke");
-    }
+    const validBand = validBar.querySelector<HTMLElement>("[data-progress-band]")!;
+    expect(validBand).toBeTruthy();
+    expect(validBand.style.left).toBe("20%");
+    expect(validBand.style.width).toBe("50%");
 
     // Button aria-busy during loading
     const savingBtn = getByRole("button", { name: "Saving" });
@@ -541,16 +548,16 @@ describe("@apadgett/design/solid interactive edge cases & a11y", () => {
 
     // Plain Card div never adds cursor-pointer (even if onClick is passed); semantic CardButton & CardLink do
     const heroCard = getByText("Hero Interactive");
-    expect(heroCard.className).toContain("surface-card-interactive");
+    expect(heroCard.className).toContain("surface-panel-interactive");
     expect(heroCard.className).not.toContain("cursor-pointer");
     const chartCard = getByText("Chart Div Container");
-    expect(chartCard.className).toContain("tonal-panel-interactive");
+    expect(chartCard.className).toContain("surface-panel-interactive");
     expect(chartCard.className).not.toContain("cursor-pointer");
 
     const cardBtn = getByRole("button", { name: "Semantic Card Action" }) as HTMLButtonElement;
     expect(cardBtn.type).toBe("button");
-    expect(cardBtn.className).toContain("tonal-panel");
-    expect(cardBtn.className).toContain("tonal-panel-interactive");
+    expect(cardBtn.className).toContain("surface-panel");
+    expect(cardBtn.className).toContain("surface-panel-interactive");
     expect(cardBtn.className).toContain("cursor-pointer");
     expect(cardBtn.className).toContain("focus-visible:ring-2");
     expect(cardBtn.className).toContain("min-h-[44px]");
@@ -559,15 +566,15 @@ describe("@apadgett/design/solid interactive edge cases & a11y", () => {
 
     const cardLink = getByRole("link", { name: "Semantic Card Link" }) as HTMLAnchorElement;
     expect(cardLink.getAttribute("href")).toBe("/details");
-    expect(cardLink.className).toContain("surface-card");
-    expect(cardLink.className).toContain("surface-card-interactive");
+    expect(cardLink.className).toContain("surface-panel-bordered");
+    expect(cardLink.className).toContain("surface-panel-interactive");
     expect(cardLink.className).toContain("cursor-pointer");
     expect(cardLink.className).toContain("focus-visible:ring-2");
 
     expect(getCardClasses({ calm: true, interactive: true })).toEqual([
-      "reflection-card",
+      "surface-tile",
       "p-5 sm:p-6",
-      "surface-card-interactive",
+      "surface-panel-interactive",
     ]);
     expect(container.querySelectorAll("dialog")).toHaveLength(0);
   });

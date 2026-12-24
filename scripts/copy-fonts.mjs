@@ -54,6 +54,21 @@ const FONT_ASSETS = [
     src: "files/plus-jakarta-sans-vietnamese-wght-normal.woff2",
     dest: "plus-jakarta-sans-vietnamese.woff2",
   },
+  {
+    pkg: "@fontsource-variable/plus-jakarta-sans",
+    src: "files/plus-jakarta-sans-latin-wght-italic.woff2",
+    dest: "plus-jakarta-sans-latin-italic.woff2",
+  },
+  {
+    pkg: "@fontsource-variable/plus-jakarta-sans",
+    src: "files/plus-jakarta-sans-latin-ext-wght-italic.woff2",
+    dest: "plus-jakarta-sans-latin-ext-italic.woff2",
+  },
+  {
+    pkg: "@fontsource-variable/plus-jakarta-sans",
+    src: "files/plus-jakarta-sans-vietnamese-wght-italic.woff2",
+    dest: "plus-jakarta-sans-vietnamese-italic.woff2",
+  },
 ];
 
 fs.mkdirSync(outDir, { recursive: true });

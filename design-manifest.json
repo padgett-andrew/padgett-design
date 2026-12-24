@@ -1,7 +1,8 @@
 {
   "name": "@apadgett/design",
-  "version": "1.7.0",
+  "version": "2.0.0",
   "accents": [
+    "indigo",
     "blue",
     "sage",
     "plum",
@@ -12,6 +13,7 @@
     "violet"
   ],
   "mineralHues": [
+    "indigo",
     "blue",
     "sage",
     "plum",
@@ -23,21 +25,22 @@
     "rose"
   ],
   "appAccents": {
-    "apadgett-com": "blue",
+    "apadgett-com": "indigo",
     "personal-finance": "sage",
     "padgett-home": "plum",
     "weather": "cerulean",
     "macros": "terracotta"
   },
   "themeMetaColors": {
-    "light": "#f6f4ef",
-    "dark": "#0d1016"
+    "light": "#f5f3ee",
+    "dark": "#100f0e"
   },
   "iosStatusBarStyles": {
     "light": "default",
     "dark": "black-translucent"
   },
   "cssExports": [
+    "./all.css",
     "./tokens.css",
     "./accents.css",
     "./base.css",
@@ -46,16 +49,18 @@
     "./tailwind.css"
   ],
   "cssUtilities": [
+    ".surface-hero",
     ".hero-card",
+    ".surface-panel",
+    ".surface-panel-bordered",
+    ".surface-panel-interactive",
     ".surface-card",
     ".surface-card-interactive",
     ".tonal-panel",
     ".tonal-panel-interactive",
-    ".tonal-tile",
-    ".sanctuary-card",
-    ".sanctuary-subcard",
     ".chart-card",
-    ".reflection-card",
+    ".surface-tile",
+    ".tonal-tile",
     ".glass-nav",
     ".scroll-strip",
     ".bleed-mobile",
@@ -69,10 +74,13 @@
     ".btn-secondary",
     ".ambient-glow",
     ".animate-fade-slide-in",
+    ".animate-toast-in",
+    ".animate-toast-out",
     ".pd-sheet-motion",
     ".no-print",
     ".num",
     ".font-display",
+    ".label-micro",
     ".pill"
   ],
   "solidPrimitives": {
@@ -89,10 +97,29 @@
         "lg"
       ]
     },
+    "IconButton": {
+      "variants": [
+        "primary",
+        "secondary",
+        "ghost",
+        "danger"
+      ],
+      "sizes": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "shapes": [
+        "square",
+        "circle"
+      ],
+      "mobileMinTargetPx": 44
+    },
     "Badge": {
       "tones": [
         "neutral",
         "accent",
+        "indigo",
         "blue",
         "sage",
         "plum",
@@ -124,8 +151,19 @@
       "semanticElement": "a",
       "mobileMinTargetPx": 44
     },
+    "MetricTile": {
+      "tabularNums": true,
+      "deltaTones": [
+        "positive",
+        "negative",
+        "neutral",
+        "accent"
+      ]
+    },
     "Menu": {
       "waiAria": "menu",
+      "portal": true,
+      "checkboxItems": true,
       "keyboardNav": true,
       "mobileMinTargetPx": 44
     },
@@ -134,7 +172,25 @@
       "mobileMinTargetPx": 44
     },
     "SegmentedControl": {
+      "waiAria": "radiogroup",
+      "slidingThumb": true,
       "mobileMinTargetPx": 44
+    },
+    "Tabs": {
+      "waiAria": "tablist",
+      "variants": [
+        "underline",
+        "pill"
+      ],
+      "mobileMinTargetPx": 44
+    },
+    "Disclosure": {
+      "collapsible": true,
+      "mobileMinTargetPx": 44
+    },
+    "Tooltip": {
+      "waiAria": "tooltip",
+      "portal": true
     },
     "Field": {
       "controls": [
@@ -144,9 +200,22 @@
       ],
       "mobileMinFontPx": 16
     },
+    "Checkbox": {
+      "indeterminate": true,
+      "mobileMinTargetPx": 44
+    },
+    "Switch": {
+      "waiAria": "switch",
+      "mobileMinTargetPx": 44
+    },
+    "Slider": {
+      "rangeInput": true,
+      "mobileMinTargetPx": 44
+    },
     "ProgressBar": {
       "tones": [
         "accent",
+        "indigo",
         "blue",
         "sage",
         "plum",
@@ -156,7 +225,8 @@
         "amber",
         "violet",
         "rose"
-      ]
+      ],
+      "animation": "css-scaleX"
     },
     "EmptyState": {
       "optional": [
@@ -177,7 +247,8 @@
     },
     "Sheet": {
       "dialogBased": true,
-      "swipeDismiss": true
+      "swipeDismiss": true,
+      "startingStyleMotion": true
     },
     "ConfirmDialog": {
       "dialogBased": true
@@ -196,7 +267,8 @@
         "dark",
         "light",
         "system"
-      ]
+      ],
+      "hydrationSafe": true
     },
     "ThemeSegmentedControl": {
       "options": [
@@ -215,7 +287,9 @@
         "success",
         "error"
       ],
-      "actions": true
+      "actions": true,
+      "dragFollow": true,
+      "exitMotion": true
     }
   },
   "chartHelpers": {
@@ -226,7 +300,8 @@
       "computeChartLeftPad",
       "buildChartLinePath",
       "buildChartAreaPath",
-      "buildChartBandPath"
+      "buildChartBandPath",
+      "buildAreaFadeStops"
     ],
     "swipe": [
       "createIdleSwipeState",
@@ -241,7 +316,14 @@
     "solid": [
       "createChartWidth",
       "createChartTouchScrub",
-      "ChartLiveRegion"
+      "ChartLiveRegion",
+      "ChartFrame",
+      "ChartHeader",
+      "ChartPlot",
+      "ChartGrid",
+      "ChartSeries",
+      "ChartBand",
+      "ChartCrosshair"
     ],
     "tokens": [
       "SANCTUARY_TOKENS",
@@ -255,6 +337,9 @@
     "describeDesignCompliance",
     "describeUiHygiene",
     "describeAccentContrastMatrix"
+  ],
+  "vitePlugins": [
+    "themeInitPlugin"
   ],
   "rules": [
     {
@@ -324,10 +409,6 @@
     {
       "id": "DESIGN-NO-INLINE-STYLE",
       "check": "Zero inline style= attributes for strict CSP compliance"
-    },
-    {
-      "id": "DESIGN-NO-UPPERCASE",
-      "check": "Zero uppercase eyebrow kickers"
     },
     {
       "id": "DESIGN-FORBIDDEN-COPY",

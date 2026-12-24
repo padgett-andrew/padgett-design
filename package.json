@@ -1,7 +1,7 @@
 {
   "name": "@apadgett/design",
-  "version": "1.7.0",
-  "description": "Warm Midnight Sanctuary & Warm Alabaster Linen design system — tokens, Tailwind v4 bridge, self-hosted fonts, CSP-safe theme init, chart ergonomics, SolidJS 2 UI kit, and executable compliance tests.",
+  "version": "2.0.0",
+  "description": "Warm Obsidian & Warm Alabaster Linen design system — single-source dual-role tokens, Tailwind v4 bridge, self-hosted fonts, Vite theme-init plugin, monotone-spline composable charts, SolidJS 2 UI kit, and executable compliance tests.",
   "type": "module",
   "license": "MIT",
   "repository": {
@@ -13,6 +13,7 @@
     "src/swipe.ts",
     "src/tokens.js",
     "src/tokens.d.ts",
+    "src/vite.ts",
     "src/css",
     "src/solid",
     "src/testing",
@@ -27,6 +28,7 @@
   "exports": {
     "./charts": "./src/charts.ts",
     "./swipe": "./src/swipe.ts",
+    "./vite": "./src/vite.ts",
     "./tokens": {
       "types": "./src/tokens.d.ts",
       "default": "./src/tokens.js"
@@ -35,6 +37,7 @@
     "./manifest": "./design-manifest.json",
     "./testing": "./src/testing/index.ts",
     "./testing/audit": "./src/testing/audit.ts",
+    "./all.css": "./src/css/all.css",
     "./tokens.css": "./src/css/tokens.css",
     "./accents.css": "./src/css/accents.css",
     "./base.css": "./src/css/base.css",

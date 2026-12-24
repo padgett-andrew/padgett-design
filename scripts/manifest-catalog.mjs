@@ -1,29 +1,12 @@
 /**
  * Static package catalog metadata included in generated `design-manifest.json`.
  */
+import { ALL_ACCENTS, ALL_MINERAL_HUES, APP_ACCENTS } from "../src/tokens.source.ts";
 
-export const ALL_ACCENTS = [
-  "blue",
-  "sage",
-  "plum",
-  "terracotta",
-  "cerulean",
-  "teal",
-  "amber",
-  "violet",
-];
-
-export const ALL_MINERAL_HUES = [...ALL_ACCENTS, "rose"];
-
-export const APP_ACCENTS = {
-  "apadgett-com": "blue",
-  "personal-finance": "sage",
-  "padgett-home": "plum",
-  weather: "cerulean",
-  macros: "terracotta",
-};
+export { ALL_ACCENTS, ALL_MINERAL_HUES, APP_ACCENTS };
 
 export const CSS_EXPORTS = [
+  "./all.css",
   "./tokens.css",
   "./accents.css",
   "./base.css",
@@ -33,16 +16,18 @@ export const CSS_EXPORTS = [
 ];
 
 export const CSS_UTILITIES = [
+  ".surface-hero",
   ".hero-card",
+  ".surface-panel",
+  ".surface-panel-bordered",
+  ".surface-panel-interactive",
   ".surface-card",
   ".surface-card-interactive",
   ".tonal-panel",
   ".tonal-panel-interactive",
-  ".tonal-tile",
-  ".sanctuary-card",
-  ".sanctuary-subcard",
   ".chart-card",
-  ".reflection-card",
+  ".surface-tile",
+  ".tonal-tile",
   ".glass-nav",
   ".scroll-strip",
   ".bleed-mobile",
@@ -56,15 +41,24 @@ export const CSS_UTILITIES = [
   ".btn-secondary",
   ".ambient-glow",
   ".animate-fade-slide-in",
+  ".animate-toast-in",
+  ".animate-toast-out",
   ".pd-sheet-motion",
   ".no-print",
   ".num",
   ".font-display",
+  ".label-micro",
   ".pill",
 ];
 
 export const SOLID_PRIMITIVES = {
   Button: { variants: ["primary", "secondary", "ghost", "danger"], sizes: ["sm", "md", "lg"] },
+  IconButton: {
+    variants: ["primary", "secondary", "ghost", "danger"],
+    sizes: ["sm", "md", "lg"],
+    shapes: ["square", "circle"],
+    mobileMinTargetPx: 44,
+  },
   Badge: { tones: ["neutral", "accent", ...ALL_MINERAL_HUES] },
   Card: {
     defaultVariant: "tonal",
@@ -73,22 +67,40 @@ export const SOLID_PRIMITIVES = {
   },
   CardButton: { semanticElement: "button", mobileMinTargetPx: 44 },
   CardLink: { semanticElement: "a", mobileMinTargetPx: 44 },
-  Menu: { waiAria: "menu", keyboardNav: true, mobileMinTargetPx: 44 },
+  MetricTile: { tabularNums: true, deltaTones: ["positive", "negative", "neutral", "accent"] },
+  Menu: {
+    waiAria: "menu",
+    portal: true,
+    checkboxItems: true,
+    keyboardNav: true,
+    mobileMinTargetPx: 44,
+  },
   SkipLink: { defaultHref: "#main-content", mobileMinTargetPx: 44 },
-  SegmentedControl: { mobileMinTargetPx: 44 },
+  SegmentedControl: { waiAria: "radiogroup", slidingThumb: true, mobileMinTargetPx: 44 },
+  Tabs: { waiAria: "tablist", variants: ["underline", "pill"], mobileMinTargetPx: 44 },
+  Disclosure: { collapsible: true, mobileMinTargetPx: 44 },
+  Tooltip: { waiAria: "tooltip", portal: true },
   Field: { controls: ["Input", "Select", "Textarea"], mobileMinFontPx: 16 },
-  ProgressBar: { tones: ["accent", ...ALL_MINERAL_HUES] },
+  Checkbox: { indeterminate: true, mobileMinTargetPx: 44 },
+  Switch: { waiAria: "switch", mobileMinTargetPx: 44 },
+  Slider: { rangeInput: true, mobileMinTargetPx: 44 },
+  ProgressBar: { tones: ["accent", ...ALL_MINERAL_HUES], animation: "css-scaleX" },
   EmptyState: { optional: ["icon", "description", "action"] },
   Skeleton: { variants: ["rect", "text", "circle"] },
   PageSkeleton: { defaultRows: 3 },
-  Sheet: { dialogBased: true, swipeDismiss: true },
+  Sheet: { dialogBased: true, swipeDismiss: true, startingStyleMotion: true },
   ConfirmDialog: { dialogBased: true },
   ConfirmButton: { twoStep: true },
   ChartLiveRegion: { ariaLive: ["polite", "assertive"] },
-  ThemeProvider: { modes: ["dark", "light", "system"] },
+  ThemeProvider: { modes: ["dark", "light", "system"], hydrationSafe: true },
   ThemeSegmentedControl: { options: ["dark", "light", "system"] },
   ThemeToggleButton: { mobileMinTargetPx: 44 },
-  ToastProvider: { variants: ["default", "info", "success", "error"], actions: true },
+  ToastProvider: {
+    variants: ["default", "info", "success", "error"],
+    actions: true,
+    dragFollow: true,
+    exitMotion: true,
+  },
 };
 
 export const CHART_HELPERS = {
@@ -100,6 +112,7 @@ export const CHART_HELPERS = {
     "buildChartLinePath",
     "buildChartAreaPath",
     "buildChartBandPath",
+    "buildAreaFadeStops",
   ],
   swipe: [
     "createIdleSwipeState",
@@ -111,7 +124,18 @@ export const CHART_HELPERS = {
     "isInteractiveTouchTarget",
     "isMobileViewport",
   ],
-  solid: ["createChartWidth", "createChartTouchScrub", "ChartLiveRegion"],
+  solid: [
+    "createChartWidth",
+    "createChartTouchScrub",
+    "ChartLiveRegion",
+    "ChartFrame",
+    "ChartHeader",
+    "ChartPlot",
+    "ChartGrid",
+    "ChartSeries",
+    "ChartBand",
+    "ChartCrosshair",
+  ],
   tokens: [
     "SANCTUARY_TOKENS",
     "THEME_META_COLORS",
@@ -185,7 +209,6 @@ export const COMPLIANCE_RULES = [
     id: "DESIGN-NO-INLINE-STYLE",
     check: "Zero inline style= attributes for strict CSP compliance",
   },
-  { id: "DESIGN-NO-UPPERCASE", check: "Zero uppercase eyebrow kickers" },
   {
     id: "DESIGN-FORBIDDEN-COPY",
     check: "Zero internal theme codenames or forbidden meta-copy in UI",

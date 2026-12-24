@@ -47,7 +47,7 @@ function subscribeReducedMotion(onUpdate: (matches: boolean) => void): () => voi
 }
 
 const DIALOG_BASE_CLASS =
-  "fixed inset-0 mt-auto mb-0 w-full max-w-none overflow-hidden rounded-t-[var(--pd-radius-hero)] rounded-b-none border border-b-0 border-border-strong bg-surface-sheet p-0 text-text shadow-sheet backdrop:bg-black/55 backdrop:backdrop-blur-xs open:flex open:flex-col sm:m-auto sm:max-h-[90dvh] sm:w-[calc(100%-1.5rem)] sm:rounded-[var(--pd-radius-xl)] sm:border-b";
+  "fixed inset-0 mt-auto mb-0 w-full max-w-none overflow-hidden rounded-t-[var(--pd-radius-hero)] rounded-b-none border border-b-0 border-border-strong bg-surface-sheet p-0 text-text shadow-sheet backdrop:bg-black/55 backdrop:backdrop-blur-xs open:flex open:flex-col sm:m-auto sm:max-h-[90dvh] sm:w-[calc(100%-1.5rem)] sm:rounded-[var(--pd-radius-card)] sm:border-b";
 
 function SheetHeader(props: {
   title?: string | undefined;
@@ -77,7 +77,7 @@ function SheetHeader(props: {
           type="button"
           onClick={() => props.onClose()}
           aria-label="Close"
-          class="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-surface-elevated text-text-secondary transition motion-reduce:transition-none hover:bg-surface-hover hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:h-9 sm:w-9"
+          class="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-[var(--pd-radius-control)] border border-border-strong bg-surface-raised text-text-secondary shadow-raised transition motion-reduce:transition-none hover:bg-surface-hover hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:h-9 sm:w-9"
         >
           <svg
             viewBox="0 0 20 20"

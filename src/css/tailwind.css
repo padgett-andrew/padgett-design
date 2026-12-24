@@ -1,6 +1,6 @@
 /*
- * @apadgett/design — Tailwind CSS v4 Theme Adapter
- * Import after `@import "tailwindcss";` in Astro, SolidJS/Vite, or Next.js apps.
+ * @apadgett/design — Tailwind CSS v4 Theme Adapter (GENERATED from src/tokens.source.ts)
+ * Import after `@import "tailwindcss";` (or use `@import "@apadgett/design/all.css";`).
  */
 
 @import "./tokens.css";
@@ -12,78 +12,116 @@
 @custom-variant dark (&:where(.dark, .dark *, :root:not(.light), :root:not(.light) *));
 
 @theme inline {
-  /* Surfaces */
   --color-bg: var(--pd-color-bg);
   --color-bg-outer: var(--pd-color-bg-outer);
+  --color-surface-sunken: var(--pd-color-surface-sunken);
+  --color-surface-panel: var(--pd-color-surface-panel);
   --color-surface: var(--pd-color-surface);
   --color-surface-elevated: var(--pd-color-surface-elevated);
-  --color-surface-hover: var(--pd-color-surface-hover);
   --color-surface-calm: var(--pd-color-surface-calm);
+  --color-surface-raised: var(--pd-color-surface-raised);
+  --color-surface-hover: var(--pd-color-surface-hover);
   --color-surface-glass: var(--pd-color-surface-glass);
   --color-surface-sheet: var(--pd-color-surface-sheet);
-
-  /* Hairline Borders */
   --color-border: var(--pd-color-border);
   --color-border-strong: var(--pd-color-border-strong);
-
-  /* Text Hierarchy */
   --color-text: var(--pd-color-text);
   --color-text-secondary: var(--pd-color-text-secondary);
   --color-muted: var(--pd-color-muted);
-
-  /* Brand Accent */
-  --color-accent: var(--pd-color-accent);
-  --color-accent-bright: var(--pd-color-accent-bright);
-  --color-accent-soft: var(--pd-color-accent-soft);
-  --color-on-accent: var(--pd-color-on-accent);
-
-  /* Mineral Palette */
+  --color-indigo: var(--pd-color-indigo);
+  --color-indigo-ink: var(--pd-color-indigo-ink);
+  --color-indigo-solid: var(--pd-color-indigo-solid);
+  --color-indigo-solid-hover: var(--pd-color-indigo-solid-hover);
+  --color-indigo-bright: var(--pd-color-indigo-bright);
+  --color-indigo-soft: var(--pd-color-indigo-soft);
+  --color-on-indigo: var(--pd-color-on-indigo);
+  --color-on-indigo-solid: var(--pd-color-on-indigo-solid);
   --color-blue: var(--pd-color-blue);
+  --color-blue-ink: var(--pd-color-blue-ink);
+  --color-blue-solid: var(--pd-color-blue-solid);
+  --color-blue-solid-hover: var(--pd-color-blue-solid-hover);
   --color-blue-bright: var(--pd-color-blue-bright);
   --color-blue-soft: var(--pd-color-blue-soft);
   --color-on-blue: var(--pd-color-on-blue);
+  --color-on-blue-solid: var(--pd-color-on-blue-solid);
   --color-sage: var(--pd-color-sage);
+  --color-sage-ink: var(--pd-color-sage-ink);
+  --color-sage-solid: var(--pd-color-sage-solid);
+  --color-sage-solid-hover: var(--pd-color-sage-solid-hover);
   --color-sage-bright: var(--pd-color-sage-bright);
   --color-sage-soft: var(--pd-color-sage-soft);
   --color-on-sage: var(--pd-color-on-sage);
+  --color-on-sage-solid: var(--pd-color-on-sage-solid);
   --color-plum: var(--pd-color-plum);
+  --color-plum-ink: var(--pd-color-plum-ink);
+  --color-plum-solid: var(--pd-color-plum-solid);
+  --color-plum-solid-hover: var(--pd-color-plum-solid-hover);
   --color-plum-bright: var(--pd-color-plum-bright);
   --color-plum-soft: var(--pd-color-plum-soft);
   --color-on-plum: var(--pd-color-on-plum);
-  --color-violet: var(--pd-color-violet);
-  --color-violet-bright: var(--pd-color-violet-bright);
-  --color-violet-soft: var(--pd-color-violet-soft);
-  --color-on-violet: var(--pd-color-on-violet);
-  --color-amber: var(--pd-color-amber);
-  --color-amber-bright: var(--pd-color-amber-bright);
-  --color-amber-soft: var(--pd-color-amber-soft);
-  --color-on-amber: var(--pd-color-on-amber);
-  --color-rose: var(--pd-color-rose);
-  --color-rose-bright: var(--pd-color-rose-bright);
-  --color-rose-soft: var(--pd-color-rose-soft);
-  --color-on-danger: var(--pd-color-on-danger);
-  --color-teal: var(--pd-color-teal);
-  --color-teal-bright: var(--pd-color-teal-bright);
-  --color-teal-soft: var(--pd-color-teal-soft);
-  --color-on-teal: var(--pd-color-on-teal);
+  --color-on-plum-solid: var(--pd-color-on-plum-solid);
   --color-terracotta: var(--pd-color-terracotta);
+  --color-terracotta-ink: var(--pd-color-terracotta-ink);
+  --color-terracotta-solid: var(--pd-color-terracotta-solid);
+  --color-terracotta-solid-hover: var(--pd-color-terracotta-solid-hover);
   --color-terracotta-bright: var(--pd-color-terracotta-bright);
   --color-terracotta-soft: var(--pd-color-terracotta-soft);
   --color-on-terracotta: var(--pd-color-on-terracotta);
+  --color-on-terracotta-solid: var(--pd-color-on-terracotta-solid);
   --color-cerulean: var(--pd-color-cerulean);
+  --color-cerulean-ink: var(--pd-color-cerulean-ink);
+  --color-cerulean-solid: var(--pd-color-cerulean-solid);
+  --color-cerulean-solid-hover: var(--pd-color-cerulean-solid-hover);
   --color-cerulean-bright: var(--pd-color-cerulean-bright);
   --color-cerulean-soft: var(--pd-color-cerulean-soft);
   --color-on-cerulean: var(--pd-color-on-cerulean);
-
-  /* Semantic Status */
+  --color-on-cerulean-solid: var(--pd-color-on-cerulean-solid);
+  --color-teal: var(--pd-color-teal);
+  --color-teal-ink: var(--pd-color-teal-ink);
+  --color-teal-solid: var(--pd-color-teal-solid);
+  --color-teal-solid-hover: var(--pd-color-teal-solid-hover);
+  --color-teal-bright: var(--pd-color-teal-bright);
+  --color-teal-soft: var(--pd-color-teal-soft);
+  --color-on-teal: var(--pd-color-on-teal);
+  --color-on-teal-solid: var(--pd-color-on-teal-solid);
+  --color-amber: var(--pd-color-amber);
+  --color-amber-ink: var(--pd-color-amber-ink);
+  --color-amber-solid: var(--pd-color-amber-solid);
+  --color-amber-solid-hover: var(--pd-color-amber-solid-hover);
+  --color-amber-bright: var(--pd-color-amber-bright);
+  --color-amber-soft: var(--pd-color-amber-soft);
+  --color-on-amber: var(--pd-color-on-amber);
+  --color-on-amber-solid: var(--pd-color-on-amber-solid);
+  --color-violet: var(--pd-color-violet);
+  --color-violet-ink: var(--pd-color-violet-ink);
+  --color-violet-solid: var(--pd-color-violet-solid);
+  --color-violet-solid-hover: var(--pd-color-violet-solid-hover);
+  --color-violet-bright: var(--pd-color-violet-bright);
+  --color-violet-soft: var(--pd-color-violet-soft);
+  --color-on-violet: var(--pd-color-on-violet);
+  --color-on-violet-solid: var(--pd-color-on-violet-solid);
+  --color-rose: var(--pd-color-rose);
+  --color-rose-ink: var(--pd-color-rose-ink);
+  --color-rose-solid: var(--pd-color-rose-solid);
+  --color-rose-solid-hover: var(--pd-color-rose-solid-hover);
+  --color-rose-bright: var(--pd-color-rose-bright);
+  --color-rose-soft: var(--pd-color-rose-soft);
+  --color-on-danger: var(--pd-color-on-danger);
+  --color-on-danger-solid: var(--pd-color-on-danger-solid);
+  --color-accent: var(--pd-color-accent);
+  --color-accent-ink: var(--pd-color-accent-ink);
+  --color-accent-solid: var(--pd-color-accent-solid);
+  --color-accent-solid-hover: var(--pd-color-accent-solid-hover);
+  --color-accent-bright: var(--pd-color-accent-bright);
+  --color-accent-soft: var(--pd-color-accent-soft);
+  --color-on-accent: var(--pd-color-on-accent);
+  --color-on-accent-solid: var(--pd-color-on-accent-solid);
   --color-status-up: var(--pd-color-status-up);
   --color-status-up-soft: var(--pd-color-status-up-soft);
   --color-status-down: var(--pd-color-status-down);
   --color-status-down-soft: var(--pd-color-status-down-soft);
   --color-status-checking: var(--pd-color-status-checking);
   --color-status-checking-soft: var(--pd-color-status-checking-soft);
-
-  /* Track, Handle, Skeleton, Toast & Chart */
   --color-track: var(--pd-color-track);
   --color-handle: var(--pd-color-handle);
   --color-skeleton: var(--pd-color-skeleton);
@@ -95,22 +133,23 @@
   --color-chart-crosshair: var(--pd-color-chart-crosshair);
   --color-chart-dot-stroke: var(--pd-color-chart-dot-stroke);
   --color-chart-hover-band: var(--pd-color-chart-hover-band);
-
-  /* Typography */
-  --font-display: var(--pd-font-display);
-  --font-sans: var(--pd-font-sans);
-  --font-mono: var(--pd-font-mono);
-
-  /* Shadows */
+  --shadow-raised: var(--pd-shadow-raised);
   --shadow-card: var(--pd-shadow-card);
   --shadow-card-sm: var(--pd-shadow-card-sm);
   --shadow-card-hover: var(--pd-shadow-card-hover);
   --shadow-sheet: var(--pd-shadow-sheet);
-
-  /* Border Radii */
+  --font-display: var(--pd-font-display);
+  --font-sans: var(--pd-font-sans);
+  --font-mono: var(--pd-font-mono);
   --radius-hero: var(--pd-radius-hero);
+  --radius-card: var(--pd-radius-card);
+  --radius-tile: var(--pd-radius-tile);
+  --radius-control: var(--pd-radius-control);
+  --radius-pill: var(--pd-radius-pill);
   --radius-xl: var(--pd-radius-xl);
   --radius-lg: var(--pd-radius-lg);
   --radius-md: var(--pd-radius-md);
   --radius-sm: var(--pd-radius-sm);
+  --ease-out: var(--pd-ease-out);
+  --ease-spring: var(--pd-ease-spring);
 }

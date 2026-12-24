@@ -11,12 +11,12 @@ export function EmptyState(props: {
   return (
     <div
       class={[
-        "flex flex-col items-center justify-center rounded-[var(--pd-radius-xl)] bg-surface-calm/80 px-6 py-10 text-center",
+        "flex flex-col items-center justify-center rounded-[var(--pd-radius-card)] bg-surface-calm/80 px-6 py-10 text-center",
         props.class,
       ]}
     >
       <Show when={props.icon}>
-        <div class="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-surface-elevated text-text-secondary">
+        <div class="mb-3 flex h-11 w-11 items-center justify-center rounded-[var(--pd-radius-control)] bg-surface-raised text-text-secondary shadow-raised">
           {props.icon}
         </div>
       </Show>
@@ -96,9 +96,9 @@ export function PageSkeleton(props?: { rows?: number | undefined; class?: string
   const count = () => Array.from({ length: rowCount() }, (_, i) => i);
   return (
     <div role="status" aria-label="Loading content" class={["flex flex-col gap-4", props?.class]}>
-      <Skeleton class="h-32 w-full rounded-[var(--pd-radius-xl)]" />
+      <Skeleton class="h-32 w-full rounded-[var(--pd-radius-card)]" />
       <For each={count()}>
-        {() => <Skeleton class="h-24 w-full rounded-[var(--pd-radius-xl)]" />}
+        {() => <Skeleton class="h-24 w-full rounded-[var(--pd-radius-card)]" />}
       </For>
     </div>
   );

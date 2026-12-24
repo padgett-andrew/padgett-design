@@ -55,9 +55,9 @@ export interface DesignComplianceOptions {
   readonly allowedCompactButtons?: readonly string[] | undefined;
   /** Relative file paths or globs allowed to contain inline style= attributes. */
   readonly allowInlineStyleFiles?: readonly string[] | undefined;
-  /** Ratchet cap for legacy uppercase eyebrow classes (default: 0). */
+  /** @deprecated Removed in v2.0.0; ignored. */
   readonly maxLegacyUppercase?: number | undefined;
-  /** Relative file paths or globs exempt from uppercase eyebrow checks. */
+  /** @deprecated Removed in v2.0.0; ignored. */
   readonly allowedUppercaseFiles?: readonly string[] | undefined;
   /** Extra forbidden internal codename or copy patterns in user-facing UI files. */
   readonly forbiddenCopyPatterns?: readonly (string | RegExp)[] | undefined;

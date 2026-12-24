@@ -142,7 +142,9 @@ export function checkContrastPairs(pairs: readonly ContrastPair[]): DesignViolat
 
 /**
  * Builds the canonical WCAG 2.1 AA contrast matrix for a signature `@apadgett/design`
- * accent across both Dark and Light themes and all 6 opaque surfaces.
+ * accent across both Dark and Light themes, all 4 elevation tiers (`bg`,
+ * `surface-sunken`, `surface-panel`, `surface-raised`) plus aux opaque surfaces,
+ * and dual-role `solid` + `ink` mineral pairs.
  */
 export function buildAccentContrastPairs(
   accent: AccentName,
@@ -162,9 +164,10 @@ export function buildAccentContrastPairs(
     const rose = palette.minerals.rose;
     const surfaces: ReadonlyArray<readonly [string, string]> = [
       ["bg", palette.surfaces.bg],
-      ["surface", palette.surfaces.surface],
-      ["surface-elevated", palette.surfaces.surfaceElevated],
+      ["surface-sunken", palette.surfaces.surfaceSunken],
+      ["surface-panel", palette.surfaces.surfacePanel],
       ["surface-calm", palette.surfaces.surfaceCalm],
+      ["surface-raised", palette.surfaces.surfaceRaised],
       ["surface-sheet", palette.surfaces.surfaceSheet],
       ["surface-hover", palette.surfaces.surfaceHover],
     ];
@@ -173,9 +176,9 @@ export function buildAccentContrastPairs(
       ["text", palette.text.text],
       ["text-secondary", palette.text.textSecondary],
       ["muted", palette.text.muted],
-      [`${accent}.base`, sig.base],
+      [`${accent}.ink`, sig.ink],
       [`${accent}.bright`, sig.bright],
-      ["rose.base", rose.base],
+      ["rose.ink", rose.ink],
     ];
 
     for (const [fgName, fgVal] of fgTokens) {
@@ -191,7 +194,9 @@ export function buildAccentContrastPairs(
 
     for (const [surfName, surfVal] of [
       ["bg", palette.surfaces.bg],
-      ["surface", palette.surfaces.surface],
+      ["surface-sunken", palette.surfaces.surfaceSunken],
+      ["surface-panel", palette.surfaces.surfacePanel],
+      ["surface-raised", palette.surfaces.surfaceRaised],
       ["surface-calm", palette.surfaces.surfaceCalm],
     ] as const) {
       pairs.push({
@@ -222,9 +227,39 @@ export function buildAccentContrastPairs(
     }
 
     pairs.push(
-      { name: `${mode}: on-${accent} on ${accent}.base`, fg: sig.on, bg: sig.base, minRatio },
+      {
+        name: `${mode}: on-${accent}-solid on ${accent}.solid`,
+        fg: sig.onSolid,
+        bg: sig.solid,
+        minRatio,
+      },
+      {
+        name: `${mode}: on-${accent}-solid on ${accent}.solidHover`,
+        fg: sig.onSolid,
+        bg: sig.solidHover,
+        minRatio,
+      },
+      {
+        name: `${mode}: ${accent}.solid graphical contrast on bg`,
+        fg: sig.solid,
+        bg: palette.surfaces.bg,
+        minRatio: 3.0,
+      },
+      {
+        name: `${mode}: ${accent}.solid graphical contrast on surface-panel`,
+        fg: sig.solid,
+        bg: palette.surfaces.surfacePanel,
+        minRatio: 3.0,
+      },
+      { name: `${mode}: on-${accent} on ${accent}.ink`, fg: sig.on, bg: sig.ink, minRatio },
       { name: `${mode}: on-${accent} on ${accent}.bright`, fg: sig.on, bg: sig.bright, minRatio },
-      { name: `${mode}: on-danger on rose.base`, fg: rose.on, bg: rose.base, minRatio }
+      {
+        name: `${mode}: on-danger-solid on rose.solid`,
+        fg: rose.onSolid,
+        bg: rose.solid,
+        minRatio,
+      },
+      { name: `${mode}: on-danger on rose.ink`, fg: rose.on, bg: rose.ink, minRatio }
     );
   }
 

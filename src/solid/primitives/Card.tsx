@@ -44,22 +44,22 @@ function resolveCardSurface(appearance: CardAppearanceProps): {
 } {
   if (appearance.hero) {
     return {
-      base: "hero-card",
-      interactiveClass: "surface-card-interactive",
+      base: "surface-hero",
+      interactiveClass: "surface-panel-interactive",
       defaultPad: "p-6",
     };
   }
   if (appearance.calm) {
     return {
-      base: "reflection-card",
-      interactiveClass: "surface-card-interactive",
+      base: "surface-tile",
+      interactiveClass: "surface-panel-interactive",
       defaultPad: CARD_PADDING.lg,
     };
   }
   if (appearance.chart) {
     return {
-      base: "chart-card",
-      interactiveClass: "tonal-panel-interactive",
+      base: "surface-panel",
+      interactiveClass: "surface-panel-interactive",
       defaultPad: CARD_PADDING.md,
     };
   }
@@ -67,8 +67,8 @@ function resolveCardSurface(appearance: CardAppearanceProps): {
     appearance.tonal === false ||
     (appearance.tonal === undefined && appearance.variant === "bordered");
   return {
-    base: isBordered ? "surface-card" : "tonal-panel",
-    interactiveClass: isBordered ? "surface-card-interactive" : "tonal-panel-interactive",
+    base: isBordered ? "surface-panel-bordered" : "surface-panel",
+    interactiveClass: "surface-panel-interactive",
     defaultPad: CARD_PADDING.md,
   };
 }

@@ -2,13 +2,14 @@
  * Machine-readable canonical tokens, chart palette helpers, and CSP-hashable
  * theme bootstrap builder for @apadgett/design.
  *
+ * GENERATED from src/tokens.source.ts — do not hand-edit (run `npm run build:tokens`).
  * Pure ESM JavaScript (zero TypeScript syntax, zero Node-only imports):
  * directly importable in plain Node 22/24, Cloudflare Workers, browsers,
- * Astro SSG, and Vite/Solid apps. Verified 100% in sync with
- * src/css/tokens.css, src/css/accents.css, and tokens.json by automated tests.
+ * Astro SSG, and Vite/Solid apps.
  */
 
 export const ALL_ACCENTS = [
+  "indigo",
   "blue",
   "sage",
   "plum",
@@ -22,176 +23,305 @@ export const ALL_ACCENTS = [
 export const ALL_MINERAL_HUES = [...ALL_ACCENTS, "rose"];
 
 export const APP_ACCENTS = {
-  "apadgett-com": "blue",
+  "apadgett-com": "indigo",
   "personal-finance": "sage",
   "padgett-home": "plum",
   weather: "cerulean",
   macros: "terracotta",
 };
 
-export const THEME_META_COLORS = {
-  light: "#f6f4ef",
-  dark: "#0d1016",
-};
+export const THEME_META_COLORS = { light: "#f5f3ee", dark: "#100f0e" };
 
 export const IOS_STATUS_BAR_STYLES = {
   light: "default",
   dark: "black-translucent",
 };
 
-const DARK_MINERALS = {
-  blue: { base: "#7bbbe3", bright: "#a3d2ee", soft: "rgba(123, 187, 227, 0.14)", on: "#071520" },
-  sage: { base: "#58a484", bright: "#83c6a7", soft: "rgba(88, 164, 132, 0.13)", on: "#071a12" },
-  plum: { base: "#c082b0", bright: "#cf99c1", soft: "rgba(192, 130, 176, 0.14)", on: "#1a0d17" },
-  violet: { base: "#afa2e8", bright: "#c7bef1", soft: "rgba(175, 162, 232, 0.13)", on: "#120d22" },
-  amber: { base: "#dfb267", bright: "#ecc98e", soft: "rgba(223, 178, 103, 0.13)", on: "#1c1205" },
-  rose: { base: "#e5929a", bright: "#f0b2b8", soft: "rgba(229, 146, 154, 0.13)", on: "#1a0709" },
-  teal: { base: "#6ec2b9", bright: "#95d5ce", soft: "rgba(110, 194, 185, 0.13)", on: "#061816" },
-  terracotta: {
-    base: "#d88464",
-    bright: "#ebb098",
-    soft: "rgba(216, 132, 100, 0.14)",
-    on: "#1c0c06",
-  },
-  cerulean: {
-    base: "#6aa0cc",
-    bright: "#8cc0ea",
-    soft: "rgba(106, 160, 204, 0.14)",
-    on: "#09131d",
-  },
-};
+function mineral(solid, solidHover, onSolid, ink, bright, soft, on) {
+  return { solid, solidHover, onSolid, ink, base: ink, bright, soft, on };
+}
 
-const LIGHT_MINERALS = {
-  blue: { base: "#276084", bright: "#1d4a66", soft: "rgba(39, 96, 132, 0.11)", on: "#fcfbf9" },
-  sage: { base: "#376a54", bright: "#2a5543", soft: "rgba(55, 106, 84, 0.1)", on: "#fcfbf9" },
-  plum: { base: "#6b3a5e", bright: "#542b49", soft: "rgba(107, 58, 94, 0.11)", on: "#fcfbf9" },
-  violet: { base: "#5c4a97", bright: "#48387c", soft: "rgba(92, 74, 151, 0.1)", on: "#fcfbf9" },
-  amber: { base: "#7a4d10", bright: "#603b0a", soft: "rgba(162, 108, 30, 0.11)", on: "#fcfbf9" },
-  rose: { base: "#983241", bright: "#7d2533", soft: "rgba(152, 50, 65, 0.1)", on: "#fcfbf9" },
-  teal: { base: "#1d605d", bright: "#154b48", soft: "rgba(29, 96, 93, 0.1)", on: "#fcfbf9" },
-  terracotta: {
-    base: "#9e4a2e",
-    bright: "#8a3f26",
-    soft: "rgba(158, 74, 46, 0.11)",
-    on: "#fcfbf9",
-  },
-  cerulean: {
-    base: "#2c6692",
-    bright: "#22547c",
-    soft: "rgba(44, 102, 146, 0.12)",
-    on: "#fafaf8",
-  },
+const DARK_MINERALS_BASE = {
+  indigo: mineral(
+    "#445cd9",
+    "#5068e4",
+    "#ffffff",
+    "#95a8fa",
+    "#b8c5fd",
+    "rgba(80, 104, 228, 0.16)",
+    "#0d1229"
+  ),
+  sage: mineral(
+    "#1d7653",
+    "#22825c",
+    "#ffffff",
+    "#62c69c",
+    "#8fd9b9",
+    "rgba(34, 130, 92, 0.15)",
+    "#061b12"
+  ),
+  plum: mineral(
+    "#a33f8a",
+    "#b14896",
+    "#ffffff",
+    "#d992c7",
+    "#e7b2d9",
+    "rgba(177, 72, 150, 0.16)",
+    "#210b1c"
+  ),
+  terracotta: mineral(
+    "#bd4620",
+    "#cb4e26",
+    "#ffffff",
+    "#eb9475",
+    "#f4b59e",
+    "rgba(203, 78, 38, 0.16)",
+    "#220c05"
+  ),
+  cerulean: mineral(
+    "#0e7291",
+    "#137e9f",
+    "#ffffff",
+    "#5ec2e3",
+    "#90d6ee",
+    "rgba(19, 126, 159, 0.16)",
+    "#061921"
+  ),
+  teal: mineral(
+    "#10746c",
+    "#148078",
+    "#ffffff",
+    "#5ec7be",
+    "#8fdad3",
+    "rgba(20, 128, 120, 0.15)",
+    "#061917"
+  ),
+  amber: mineral(
+    "#d99726",
+    "#e4a63a",
+    "#171104",
+    "#e8b962",
+    "#f2cf8c",
+    "rgba(217, 151, 38, 0.15)",
+    "#1c1304"
+  ),
+  violet: mineral(
+    "#6850c8",
+    "#755dd4",
+    "#ffffff",
+    "#b6a6f4",
+    "#cfc4f8",
+    "rgba(117, 93, 212, 0.16)",
+    "#150e29"
+  ),
+  rose: mineral(
+    "#bd3346",
+    "#cc3b4f",
+    "#ffffff",
+    "#f0929c",
+    "#f6b5bc",
+    "rgba(204, 59, 79, 0.16)",
+    "#24080c"
+  ),
 };
+const DARK_MINERALS = { ...DARK_MINERALS_BASE, blue: DARK_MINERALS_BASE.indigo };
+
+const LIGHT_MINERALS_BASE = {
+  indigo: mineral(
+    "#3550cc",
+    "#2a42b3",
+    "#ffffff",
+    "#2b43b0",
+    "#1f3494",
+    "rgba(53, 80, 204, 0.1)",
+    "#ffffff"
+  ),
+  sage: mineral(
+    "#1d7a55",
+    "#166546",
+    "#ffffff",
+    "#176345",
+    "#114e36",
+    "rgba(29, 122, 85, 0.1)",
+    "#ffffff"
+  ),
+  plum: mineral(
+    "#8e3176",
+    "#782663",
+    "#ffffff",
+    "#772562",
+    "#5e1c4d",
+    "rgba(142, 49, 118, 0.1)",
+    "#ffffff"
+  ),
+  terracotta: mineral(
+    "#c24822",
+    "#a93c1a",
+    "#ffffff",
+    "#9d3919",
+    "#802c12",
+    "rgba(194, 72, 34, 0.1)",
+    "#ffffff"
+  ),
+  cerulean: mineral(
+    "#0d7494",
+    "#09607c",
+    "#ffffff",
+    "#0b5e79",
+    "#084a60",
+    "rgba(13, 116, 148, 0.1)",
+    "#ffffff"
+  ),
+  teal: mineral(
+    "#117870",
+    "#0d635c",
+    "#ffffff",
+    "#0e615a",
+    "#0a4d47",
+    "rgba(17, 120, 112, 0.1)",
+    "#ffffff"
+  ),
+  amber: mineral(
+    "#c07a0b",
+    "#af6d07",
+    "#140d02",
+    "#7f4d06",
+    "#663c04",
+    "rgba(192, 122, 11, 0.12)",
+    "#ffffff"
+  ),
+  violet: mineral(
+    "#634bc2",
+    "#523ca8",
+    "#ffffff",
+    "#503aa4",
+    "#3e2b85",
+    "rgba(99, 75, 194, 0.1)",
+    "#ffffff"
+  ),
+  rose: mineral(
+    "#be3044",
+    "#a42537",
+    "#ffffff",
+    "#9e2335",
+    "#801a29",
+    "rgba(190, 48, 68, 0.1)",
+    "#ffffff"
+  ),
+};
+const LIGHT_MINERALS = { ...LIGHT_MINERALS_BASE, blue: LIGHT_MINERALS_BASE.indigo };
 
 export const SANCTUARY_TOKENS = {
   dark: {
     surfaces: {
-      bg: "#0d1016",
-      bgOuter: "#0d1016",
-      surface: "#151922",
-      surfaceElevated: "#1d2330",
-      surfaceHover: "#252c3b",
-      surfaceCalm: "#181e2a",
-      surfaceGlass: "rgba(13, 16, 22, 0.84)",
-      surfaceSheet: "#131720",
+      bg: "#100f0e",
+      bgOuter: "#100f0e",
+      surfaceSunken: "#0a0908",
+      surfacePanel: "#161513",
+      surface: "#161513",
+      surfaceCalm: "#1c1a17",
+      surfaceRaised: "#23211e",
+      surfaceElevated: "#23211e",
+      surfaceHover: "#2b2824",
+      surfaceGlass: "rgba(16, 15, 14, 0.84)",
+      surfaceSheet: "#181614",
     },
-    borders: {
-      border: "rgba(235, 240, 250, 0.07)",
-      borderStrong: "rgba(235, 240, 250, 0.13)",
-    },
+    borders: { border: "rgba(245, 241, 234, 0.08)", borderStrong: "rgba(245, 241, 234, 0.15)" },
     text: {
-      text: "#edf0f5",
-      textSecondary: "#b6bfce",
-      muted: "#8e99ad",
+      text: "#f2efe9",
+      textSecondary: "#c4beb4",
+      muted: "#a0998e",
     },
     minerals: DARK_MINERALS,
     status: {
-      up: DARK_MINERALS.sage.base,
+      up: DARK_MINERALS.sage.ink,
       upSoft: DARK_MINERALS.sage.soft,
-      down: DARK_MINERALS.rose.base,
+      down: DARK_MINERALS.rose.ink,
       downSoft: DARK_MINERALS.rose.soft,
-      checking: DARK_MINERALS.amber.base,
+      checking: DARK_MINERALS.amber.ink,
       checkingSoft: DARK_MINERALS.amber.soft,
     },
     ui: {
-      track: "rgba(235, 240, 250, 0.09)",
-      handle: "rgba(235, 240, 250, 0.2)",
-      skeleton: "rgba(235, 240, 250, 0.07)",
-      skeletonShine: "rgba(235, 240, 250, 0.14)",
-      toastSuccessBg: "rgba(18, 36, 31, 0.96)",
-      toastErrorBg: "rgba(42, 22, 26, 0.96)",
+      track: "rgba(245, 241, 234, 0.09)",
+      handle: "rgba(245, 241, 234, 0.22)",
+      skeleton: "rgba(245, 241, 234, 0.07)",
+      skeletonShine: "rgba(245, 241, 234, 0.14)",
+      toastSuccessBg: "rgba(17, 34, 27, 0.96)",
+      toastErrorBg: "rgba(42, 20, 23, 0.96)",
     },
     chart: {
-      grid: "rgba(235, 240, 250, 0.06)",
-      axis: "#96a1b4",
-      crosshair: "rgba(235, 240, 250, 0.26)",
-      dotStroke: "#151922",
-      hoverBand: "rgba(235, 240, 250, 0.04)",
+      grid: "rgba(245, 241, 234, 0.07)",
+      axis: "#a0998e",
+      crosshair: "rgba(245, 241, 234, 0.28)",
+      dotStroke: "#161513",
+      hoverBand: "rgba(245, 241, 234, 0.045)",
     },
     glows: {
-      blue: { primary: "rgba(123, 187, 227, 0.11)", secondary: "rgba(88, 164, 132, 0.05)" },
-      sage: { primary: "rgba(88, 164, 132, 0.1)", secondary: "rgba(123, 187, 227, 0.05)" },
-      plum: { primary: "rgba(192, 130, 176, 0.1)", secondary: "rgba(123, 187, 227, 0.05)" },
-      teal: { primary: "rgba(110, 194, 185, 0.11)", secondary: "rgba(123, 187, 227, 0.05)" },
-      amber: { primary: "rgba(223, 178, 103, 0.1)", secondary: "rgba(88, 164, 132, 0.05)" },
-      terracotta: { primary: "rgba(216, 132, 100, 0.11)", secondary: "rgba(88, 164, 132, 0.05)" },
-      cerulean: { primary: "rgba(106, 160, 204, 0.13)", secondary: "rgba(110, 194, 185, 0.07)" },
-      violet: { primary: "rgba(175, 162, 232, 0.1)", secondary: "rgba(123, 187, 227, 0.05)" },
+      indigo: { primary: "rgba(80, 104, 228, 0.14)", secondary: "rgba(34, 130, 92, 0.055)" },
+      blue: { primary: "rgba(80, 104, 228, 0.14)", secondary: "rgba(34, 130, 92, 0.055)" },
+      sage: { primary: "rgba(34, 130, 92, 0.13)", secondary: "rgba(80, 104, 228, 0.05)" },
+      plum: { primary: "rgba(177, 72, 150, 0.13)", secondary: "rgba(80, 104, 228, 0.05)" },
+      teal: { primary: "rgba(20, 128, 120, 0.13)", secondary: "rgba(19, 126, 159, 0.055)" },
+      amber: { primary: "rgba(217, 151, 38, 0.12)", secondary: "rgba(34, 130, 92, 0.05)" },
+      terracotta: { primary: "rgba(203, 78, 38, 0.14)", secondary: "rgba(217, 151, 38, 0.05)" },
+      cerulean: { primary: "rgba(19, 126, 159, 0.15)", secondary: "rgba(20, 128, 120, 0.07)" },
+      violet: { primary: "rgba(117, 93, 212, 0.13)", secondary: "rgba(80, 104, 228, 0.05)" },
     },
   },
   light: {
     surfaces: {
-      bg: "#f6f4ef",
-      bgOuter: "#f6f4ef",
-      surface: "#fcfbf9",
-      surfaceElevated: "#efece5",
-      surfaceHover: "#e6e2d9",
-      surfaceCalm: "#f2efe8",
-      surfaceGlass: "rgba(246, 244, 239, 0.86)",
+      bg: "#f5f3ee",
+      bgOuter: "#f5f3ee",
+      surfaceSunken: "#eae5db",
+      surfaceCalm: "#f0ece3",
+      surfacePanel: "#fbfaf7",
+      surface: "#fbfaf7",
+      surfaceRaised: "#ffffff",
+      surfaceElevated: "#ffffff",
+      surfaceHover: "#e5e0d5",
+      surfaceGlass: "rgba(245, 243, 238, 0.86)",
       surfaceSheet: "#fcfbf9",
     },
-    borders: {
-      border: "rgba(28, 25, 23, 0.08)",
-      borderStrong: "rgba(28, 25, 23, 0.14)",
-    },
+    borders: { border: "rgba(26, 23, 20, 0.09)", borderStrong: "rgba(26, 23, 20, 0.16)" },
     text: {
-      text: "#1c1e22",
-      textSecondary: "#474c54",
-      muted: "#5d626b",
+      text: "#1a1917",
+      textSecondary: "#45423d",
+      muted: "#5b5750",
     },
     minerals: LIGHT_MINERALS,
     status: {
-      up: LIGHT_MINERALS.sage.base,
+      up: LIGHT_MINERALS.sage.ink,
       upSoft: LIGHT_MINERALS.sage.soft,
-      down: LIGHT_MINERALS.rose.base,
+      down: LIGHT_MINERALS.rose.ink,
       downSoft: LIGHT_MINERALS.rose.soft,
-      checking: LIGHT_MINERALS.amber.base,
+      checking: LIGHT_MINERALS.amber.ink,
       checkingSoft: LIGHT_MINERALS.amber.soft,
     },
     ui: {
-      track: "rgba(28, 25, 23, 0.08)",
-      handle: "rgba(28, 25, 23, 0.18)",
-      skeleton: "rgba(28, 25, 23, 0.06)",
-      skeletonShine: "rgba(255, 255, 255, 0.65)",
-      toastSuccessBg: "rgba(238, 245, 241, 0.98)",
-      toastErrorBg: "rgba(250, 239, 240, 0.98)",
+      track: "rgba(26, 23, 20, 0.09)",
+      handle: "rgba(26, 23, 20, 0.2)",
+      skeleton: "rgba(26, 23, 20, 0.065)",
+      skeletonShine: "rgba(255, 255, 255, 0.72)",
+      toastSuccessBg: "rgba(236, 246, 240, 0.98)",
+      toastErrorBg: "rgba(251, 239, 240, 0.98)",
     },
     chart: {
-      grid: "rgba(28, 25, 23, 0.07)",
-      axis: "#555a63",
-      crosshair: "rgba(28, 25, 23, 0.26)",
-      dotStroke: "#fcfbf9",
-      hoverBand: "rgba(28, 25, 23, 0.04)",
+      grid: "rgba(26, 23, 20, 0.075)",
+      axis: "#55514a",
+      crosshair: "rgba(26, 23, 20, 0.28)",
+      dotStroke: "#fbfaf7",
+      hoverBand: "rgba(26, 23, 20, 0.04)",
     },
     glows: {
-      blue: { primary: "rgba(39, 96, 132, 0.08)", secondary: "rgba(55, 106, 84, 0.04)" },
-      sage: { primary: "rgba(55, 106, 84, 0.065)", secondary: "rgba(168, 114, 34, 0.035)" },
-      plum: { primary: "rgba(107, 58, 94, 0.08)", secondary: "rgba(92, 74, 151, 0.04)" },
-      teal: { primary: "rgba(29, 96, 93, 0.075)", secondary: "rgba(39, 96, 132, 0.04)" },
-      amber: { primary: "rgba(162, 108, 30, 0.075)", secondary: "rgba(55, 106, 84, 0.035)" },
-      terracotta: { primary: "rgba(158, 74, 46, 0.065)", secondary: "rgba(55, 106, 84, 0.035)" },
-      cerulean: { primary: "rgba(44, 102, 146, 0.09)", secondary: "rgba(29, 96, 93, 0.05)" },
-      violet: { primary: "rgba(92, 74, 151, 0.075)", secondary: "rgba(39, 96, 132, 0.04)" },
+      indigo: { primary: "rgba(53, 80, 204, 0.075)", secondary: "rgba(29, 122, 85, 0.035)" },
+      blue: { primary: "rgba(53, 80, 204, 0.075)", secondary: "rgba(29, 122, 85, 0.035)" },
+      sage: { primary: "rgba(29, 122, 85, 0.065)", secondary: "rgba(192, 122, 11, 0.03)" },
+      plum: { primary: "rgba(142, 49, 118, 0.07)", secondary: "rgba(99, 75, 194, 0.035)" },
+      teal: { primary: "rgba(17, 120, 112, 0.07)", secondary: "rgba(13, 116, 148, 0.035)" },
+      amber: { primary: "rgba(192, 122, 11, 0.07)", secondary: "rgba(29, 122, 85, 0.03)" },
+      terracotta: { primary: "rgba(194, 72, 34, 0.065)", secondary: "rgba(192, 122, 11, 0.03)" },
+      cerulean: { primary: "rgba(13, 116, 148, 0.08)", secondary: "rgba(17, 120, 112, 0.045)" },
+      violet: { primary: "rgba(99, 75, 194, 0.07)", secondary: "rgba(53, 80, 204, 0.035)" },
     },
   },
   typography: {
@@ -200,12 +330,58 @@ export const SANCTUARY_TOKENS = {
     sans: '"Plus Jakarta Sans Variable", "Plus Jakarta Sans Fallback", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif',
     mono: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
   },
+  typeScale: {
+    display: "clamp(2rem, 1.5rem + 2vw, 3.25rem)",
+    title: "clamp(1.375rem, 1.2rem + 0.75vw, 1.75rem)",
+    heading: "1.125rem",
+    body: "0.9375rem",
+    caption: "0.8125rem",
+    micro: "0.6875rem",
+  },
+  leading: {
+    display: "1.08",
+    title: "1.2",
+    heading: "1.3",
+    body: "1.55",
+    caption: "1.45",
+    micro: "1.35",
+  },
+  tracking: {
+    display: "-0.025em",
+    title: "-0.02em",
+    heading: "-0.012em",
+    micro: "0.08em",
+  },
+  spacing: {
+    1: "0.25rem",
+    2: "0.5rem",
+    3: "0.75rem",
+    4: "1rem",
+    5: "1.25rem",
+    6: "1.5rem",
+    8: "2rem",
+    10: "2.5rem",
+    12: "3rem",
+    section: "clamp(2rem, 1.5rem + 2vw, 3.5rem)",
+  },
   radii: {
-    hero: "24px",
-    xl: "22px",
-    lg: "18px",
-    md: "14px",
+    hero: "20px",
+    card: "16px",
+    tile: "12px",
+    control: "10px",
+    pill: "9999px",
+    xl: "16px",
+    lg: "14px",
+    md: "12px",
     sm: "10px",
+  },
+  motion: {
+    durationFast: "140ms",
+    durationBase: "220ms",
+    durationSlow: "340ms",
+    easeOut: "cubic-bezier(0.22, 1, 0.36, 1)",
+    easeSpring: "cubic-bezier(0.34, 1.36, 0.64, 1)",
+    easeIn: "cubic-bezier(0.4, 0, 1, 1)",
   },
 };
 
@@ -213,14 +389,17 @@ export const SANCTUARY_TOKENS = {
  * Returns semantic chart colors for a resolved theme and signature accent,
  * eliminating local hex lookup tables in chart and OG-image renderers.
  */
-export function getChartTheme(resolved, accent = "blue") {
+export function getChartTheme(resolved, accent = "indigo") {
   const palette = SANCTUARY_TOKENS[resolved];
   const accentSet = palette.minerals[accent];
   return {
     isLight: resolved === "light",
     bg: palette.surfaces.bg,
+    surfaceSunken: palette.surfaces.surfaceSunken,
+    surfacePanel: palette.surfaces.surfacePanel,
     surface: palette.surfaces.surface,
     surfaceCalm: palette.surfaces.surfaceCalm,
+    surfaceRaised: palette.surfaces.surfaceRaised,
     border: palette.borders.border,
     borderStrong: palette.borders.borderStrong,
     text: palette.text.text,
@@ -231,13 +410,18 @@ export function getChartTheme(resolved, accent = "blue") {
     crosshair: palette.chart.crosshair,
     dotStroke: palette.chart.dotStroke,
     hoverBand: palette.chart.hoverBand,
-    tooltipBg: palette.surfaces.surface,
+    tooltipBg: palette.surfaces.surfaceRaised,
     tooltipBorder: palette.borders.borderStrong,
     tooltipText: palette.text.text,
     accent: accentSet.base,
+    accentInk: accentSet.ink,
+    accentSolid: accentSet.solid,
+    accentSolidHover: accentSet.solidHover,
     accentBright: accentSet.bright,
     accentSoft: accentSet.soft,
     onAccent: accentSet.on,
+    onAccentSolid: accentSet.onSolid,
+    indigo: palette.minerals.indigo.base,
     blue: palette.minerals.blue.base,
     sage: palette.minerals.sage.base,
     plum: palette.minerals.plum.base,

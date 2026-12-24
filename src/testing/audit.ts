@@ -4,11 +4,7 @@
  */
 import { checkPackageSync, checkThemeInitSync } from "./checks-assets";
 import { checkChartContracts, isChartCandidateFile } from "./checks-charts";
-import {
-  checkForbiddenCopy,
-  checkMaxOneContainment,
-  checkNoUppercaseEyebrows,
-} from "./checks-clutter";
+import { checkForbiddenCopy, checkMaxOneContainment } from "./checks-clutter";
 import {
   checkFocusRingPairing,
   checkMobileInputFontSize,
@@ -87,10 +83,6 @@ export function auditDesignCompliance(options: DesignComplianceOptions): AuditRe
       allowedChartA11yFiles: options.allowedChartA11yFiles,
     }),
     noInlineStyles: checkNoInlineStyles(allUiFiles, options.allowInlineStyleFiles),
-    noUppercaseEyebrows: checkNoUppercaseEyebrows(allUiFiles, {
-      maxLegacyUppercase: options.maxLegacyUppercase,
-      allowedUppercaseFiles: options.allowedUppercaseFiles,
-    }),
     forbiddenCopy: checkForbiddenCopy(allUiFiles, {
       forbiddenCopyPatterns: options.forbiddenCopyPatterns,
       includeDefaultForbiddenCopy: options.includeDefaultForbiddenCopy,

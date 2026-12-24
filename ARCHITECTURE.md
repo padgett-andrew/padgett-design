@@ -14,9 +14,9 @@ src/tokens.source.ts (SINGLE SOURCE OF TRUTH)
        ├──▶ src/tokens.js, src/tokens.d.ts, src/theme-init.js
        └──▶ tokens.json, design-manifest.json
 
-preview/ (demo app)     tests/ (unit & contract verification)
-      │                              │
-      ▼                              ▼
+preview/ (design.apadgett.com specimen)   tests/ (unit & contract verification)
+      │                                         │
+      ▼                                         ▼
 src/solid/ (Solid 2 UI & charts) ──▶ src/tokens.js, src/charts.ts, src/swipe.ts (pure ESM/TS)
 src/vite.ts (Vite theme-init plugin) src/testing/ (Node/Vitest compliance suites, dev/test only)
 ```
@@ -29,10 +29,11 @@ src/vite.ts (Vite theme-init plugin) src/testing/ (Node/Vitest compliance suites
 | Theme Boot & Vite | `src/theme-init.js`, `src/vite.ts` | Zero-dep strict-CSP external theme boot & exported `themeInitPlugin` for Vite/Astro | `solid-js`, `vitest` |
 | Pure Runtime ESM/TS | `src/tokens.js`, `src/tokens.d.ts`, `src/charts.ts`, `src/swipe.ts` | `SANCTUARY_TOKENS`, `getChartTheme`, `createThemeInitScript`, Fritsch-Carlson monotone splines, area fade stops, swipe physics | `node:*`, `solid-js`, `vitest` |
 | SolidJS 2 Kit | `src/solid/` (`primitives/`, `charts/`, `Sheet.tsx`, `Theme.tsx`, `Toast.tsx`, `ConfirmButton.tsx`, `ChartLiveRegion.tsx`, `charts.ts`) | Accessible UI primitives (`Menu`, `Checkbox`, `Switch`, `Slider`, `Tabs`, `Disclosure`, `Tooltip`, `IconButton`, `MetricTile`, `SegmentedControl`, etc.) & composable chart kit (`ChartFrame`, `ChartHeader`, `ChartPlot`, `ChartGrid`, `ChartSeries`, `ChartBand`, `ChartCrosshair`) | `node:*`, `vitest` |
+| Live Specimen | `preview/`, `wrangler.jsonc` | Interactive editorial showcase deployed to `https://design.apadgett.com/` via Cloudflare Workers Static Assets with strict static CSP (`preview/public/_headers`) | `src/testing/`, `node:*` |
 | Governance Suite | `src/testing/` | `describeDesignCompliance`, `describeUiHygiene`, `describeAccentContrastMatrix`, pure `audit.ts`, WCAG contrast math | Imported only by test suites |
 | Reusable Skills | `skills/` | Bundled agent workflow skills for consumer repos (`skills/copy-restraint/SKILL.md`) | Markdown only |
 
 ## 3. Key Invariants
 1. **Single-Source Zero Token Drift:** `npm run build:tokens` generates all 9 CSS/JS/TS/JSON outputs deterministically from `src/tokens.source.ts`. Automated tests verify WCAG 2.1 AA contrast (`>= 4.5:1`) for all dual-role mineral `ink`, `solid`/`onSolid`, and soft-pill pairs across all opaque surfaces, `>= 3.0:1` graphical contrast for `solid` fills, strict Light/Dark 4-tier elevation polarity, and `>= 30°` hue separation across all 5 flagship app accents.
 2. **Pit-of-Success Primitives & Charts:** `<Card>` defaults to borderless `.surface-panel`, `Menu` portals with collision flipping and `menuitemcheckbox`, `SegmentedControl` uses WAI-ARIA `radiogroup` with a high-contrast `surface-raised` sliding thumb, `ProgressBar` animates via GPU-composited CSS `scaleX()`, `ThemeProvider` syncs hydration-safely on mount, and `<ChartFrame>`/`<ChartPlot>` wire `ResizeObserver`, `touch-pan-y`, keyboard scrubbing, `<ChartLiveRegion>`, and monotone splines automatically.
-3. **Self-Enforcing CI:** `.github/workflows/ci.yml` delegates to `padgett-andrew/workflows/.github/workflows/cf-verify.yml@v2` running `npm run verify` (Biome `check`, Solid 2 ESLint, `tsc` + `tsconfig.runtime.json`, `padgett-check --all`, `knip`, Vitest, Vite preview build).
+3. **Self-Enforcing CI/CD:** `.github/workflows/ci.yml` delegates to `padgett-andrew/workflows` (`cf-verify.yml@v2` running `npm run verify` with `wrangler deploy --dry-run`, `cf-preview.yml@v2` + `browser-verify.yml@v2` on PRs, and `cf-deploy.yml@v2` deploying `https://design.apadgett.com/` on `main`).

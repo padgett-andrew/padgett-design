@@ -1,2 +1,186 @@
 @import "tailwindcss";
 @import "../src/css/all.css";
+
+@layer components {
+  /* Split-Screen Dark vs Light Comparator (CSSOM-driven --split, zero inline style=) */
+  .specimen-split-stage {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--pd-radius-hero);
+    border: 1px solid var(--pd-color-border-strong);
+    box-shadow: var(--pd-shadow-card);
+    touch-action: pan-y;
+    user-select: none;
+  }
+
+  .specimen-split-pane {
+    background-color: var(--pd-color-bg);
+    color: var(--pd-color-text);
+    transition: background-color var(--pd-duration-base) var(--pd-ease-out);
+  }
+
+  .specimen-split-overlay {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(0 calc(100% - var(--split, 50%)) 0 0);
+    pointer-events: none;
+  }
+
+  .specimen-split-rail {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--split, 50%);
+    transform: translateX(-50%);
+    width: 2px;
+    background: var(--pd-color-accent-solid);
+    pointer-events: none;
+    z-index: 20;
+  }
+
+  .specimen-split-handle {
+    position: absolute;
+    top: 50%;
+    left: var(--split, 50%);
+    transform: translate(-50%, -50%);
+    z-index: 30;
+    cursor: ew-resize;
+    touch-action: none;
+  }
+
+  /* Scoped theme container helper for side-by-side swatches & elevation stacks */
+  .specimen-scoped-surface {
+    background-color: var(--pd-color-bg);
+    color: var(--pd-color-text);
+  }
+
+  /* Motion Playground tracks (pure CSS variables + data attributes, zero inline style=) */
+  .specimen-motion-track {
+    position: relative;
+    height: 2.5rem;
+    border-radius: var(--pd-radius-control);
+    background-color: var(--pd-color-surface-sunken);
+    overflow: hidden;
+    padding: 0.25rem;
+  }
+
+  .specimen-motion-puck {
+    width: 2rem;
+    height: 2rem;
+    border-radius: calc(var(--pd-radius-control) - 2px);
+    background-color: var(--pd-color-accent-solid);
+    box-shadow: var(--pd-shadow-raised);
+    transform: translateX(0);
+    transition-property: transform;
+  }
+
+  .specimen-motion-track[data-speed="fast"] .specimen-motion-puck {
+    transition-duration: var(--pd-duration-fast);
+    transition-timing-function: var(--pd-ease-out);
+  }
+
+  .specimen-motion-track[data-speed="base"] .specimen-motion-puck {
+    transition-duration: var(--pd-duration-base);
+    transition-timing-function: var(--pd-ease-out);
+  }
+
+  .specimen-motion-track[data-speed="slow"] .specimen-motion-puck {
+    transition-duration: var(--pd-duration-slow);
+    transition-timing-function: var(--pd-ease-spring);
+  }
+
+  .specimen-motion-track[data-speed="exit"] .specimen-motion-puck {
+    transition-duration: var(--pd-duration-fast);
+    transition-timing-function: var(--pd-ease-in);
+  }
+
+  .specimen-motion-stage[data-shifted="true"] .specimen-motion-puck {
+    transform: translateX(calc(var(--track-travel, 12rem)));
+  }
+
+  .specimen-motion-stage[data-reduced="true"] .specimen-motion-puck {
+    transition-duration: 0ms;
+  }
+
+  .specimen-motion-stage[data-reduced="true"] .skeleton,
+  .specimen-motion-stage[data-reduced="true"] .skeleton-text {
+    animation: none;
+    background-image: none;
+    background-color: var(--pd-color-skeleton);
+  }
+
+  .specimen-motion-stage[data-reduced="true"] .animate-fade-slide-in {
+    animation: none;
+  }
+
+  /* Optical scale preview sizing classes */
+  .specimen-type-display {
+    font-size: var(--pd-text-display);
+    line-height: var(--pd-leading-display);
+    letter-spacing: var(--pd-tracking-display);
+  }
+
+  .specimen-type-title {
+    font-size: var(--pd-text-title);
+    line-height: var(--pd-leading-title);
+    letter-spacing: var(--pd-tracking-title);
+  }
+
+  .specimen-type-heading {
+    font-size: var(--pd-text-heading);
+    line-height: var(--pd-leading-heading);
+    letter-spacing: var(--pd-tracking-heading);
+  }
+
+  .specimen-type-body {
+    font-size: var(--pd-text-body);
+    line-height: var(--pd-leading-body);
+  }
+
+  .specimen-type-caption {
+    font-size: var(--pd-text-caption);
+    line-height: var(--pd-leading-caption);
+  }
+
+  /* Tabular vs proportional comparison helper */
+  .specimen-num-proportional {
+    font-variant-numeric: proportional-nums;
+    font-feature-settings: "tnum" 0;
+  }
+
+  /* Spacing bar widths mapped to canonical --pd-space-* tokens */
+  .specimen-space-1 {
+    width: var(--pd-space-1);
+  }
+  .specimen-space-2 {
+    width: var(--pd-space-2);
+  }
+  .specimen-space-3 {
+    width: var(--pd-space-3);
+  }
+  .specimen-space-4 {
+    width: var(--pd-space-4);
+  }
+  .specimen-space-5 {
+    width: var(--pd-space-5);
+  }
+  .specimen-space-6 {
+    width: var(--pd-space-6);
+  }
+  .specimen-space-8 {
+    width: var(--pd-space-8);
+  }
+  .specimen-space-10 {
+    width: var(--pd-space-10);
+  }
+  .specimen-space-12 {
+    width: var(--pd-space-12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .specimen-split-pane,
+  .specimen-motion-puck {
+    transition: none;
+  }
+}

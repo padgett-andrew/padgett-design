@@ -6,7 +6,11 @@ import { themeInitPlugin } from "./src/vite.ts";
 
 export default defineConfig({
   root: "preview",
-  plugins: [tailwindcss(), solid(), themeInitPlugin({ storageKey: "pd-preview-theme" })],
+  plugins: [
+    tailwindcss(),
+    solid(),
+    themeInitPlugin({ storageKey: "pd-preview-theme", defaultTheme: "dark" }),
+  ],
   build: {
     outDir: "../dist",
     emptyOutDir: true,

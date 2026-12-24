@@ -81,7 +81,9 @@
     "build:tokens": "node scripts/generate-tokens.mjs",
     "bump:consumers": "node scripts/bump-consumers.mjs",
     "dev": "vite",
+    "build": "vite build",
     "preview:build": "vite build",
+    "cf:dry-run": "npm run build && npx --no-install wrangler deploy --dry-run",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.runtime.json --noEmit",
     "lint": "biome check",
     "lint:fix": "biome check --write",
@@ -92,7 +94,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "verify:fast": "npm run lint && npm run lint:solid && npm run typecheck && npm run check:sizes && npm run knip && npm test",
-    "verify": "npm run verify:fast && npm run preview:build",
+    "verify": "npm run verify:fast && npm run cf:dry-run",
     "check": "npm run verify"
   },
   "peerDependencies": {
@@ -116,7 +118,7 @@
     }
   },
   "devDependencies": {
-    "@apadgett/standards": "github:padgett-andrew/workflows#v2.4.0",
+    "@apadgett/standards": "github:padgett-andrew/workflows#v2.5.0",
     "@biomejs/biome": "^2.6.11",
     "@fontsource-variable/newsreader": "^5.3.1",
     "@fontsource-variable/plus-jakarta-sans": "^5.2.5",
@@ -134,6 +136,7 @@
     "tailwindcss": "^4.1.0",
     "typescript": "^5.8.3",
     "vite": "^8.3.8",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.1",
+    "wrangler": "^4.174.0"
   }
 }

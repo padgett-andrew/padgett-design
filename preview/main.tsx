@@ -1,7 +1,6 @@
 import { render } from "@solidjs/web";
 import { createSignal, For, Show } from "solid-js";
 import {
-  Badge,
   Button,
   Card,
   SegmentedControl,
@@ -12,22 +11,17 @@ import {
   ToastProvider,
   useToast,
 } from "../src/solid/index";
-import { PrimitivesDemo } from "./PrimitivesDemo";
-import { ResponsiveChartDemo } from "./ResponsiveChartDemo";
+import { AppSlicesShowcase } from "./components/AppSlicesShowcase";
+import { ChartLabDemo } from "./components/ChartLabDemo";
+import { ContrastMatrix } from "./components/ContrastMatrix";
+import { ElevationSpecimen } from "./components/ElevationSpecimen";
+import { MotionPlayground } from "./components/MotionPlayground";
+import { PrimitivesGallery } from "./components/PrimitivesGallery";
+import { SplitThemeComparator } from "./components/SplitThemeComparator";
+import { TypographySpecimen } from "./components/TypographySpecimen";
+import { FLAGSHIP_APPS, type FlagshipAccentId } from "./lib/specimen-data";
 import "./preview.css";
 
-const ACCENTS = [
-  { id: "indigo", label: "Indigo · apadgett.com", note: "Editorial portfolio & technical writing" },
-  { id: "sage", label: "Sage · personal-finance", note: "Household cash flow & wealth" },
-  { id: "plum", label: "Plum · decision-lab", note: "Interactive studies & household launcher" },
-  { id: "terracotta", label: "Terracotta · macros", note: "Nutrition & training tracking" },
-  { id: "cerulean", label: "Cerulean · weather", note: "Ensemble forecasts & radar layers" },
-  { id: "teal", label: "Teal · secondary", note: "Atmospheric contrast & auxiliary charts" },
-  { id: "amber", label: "Amber · highlight", note: "Attention cues & threshold bands" },
-  { id: "violet", label: "Violet · accent", note: "Deep analytical series & overlays" },
-] as const;
-
-type AccentId = (typeof ACCENTS)[number]["id"];
 type SectionId = "overview" | "tokens" | "components";
 
 const SECTION_OPTIONS = [
@@ -36,118 +30,45 @@ const SECTION_OPTIONS = [
   { value: "components", label: "Components" },
 ] as const;
 
-const FEATURED_ACCENTS = ACCENTS.slice(0, 6);
-
-const SURFACE_TIERS = [
-  {
-    name: "surface-sunken",
-    bgClass: "bg-surface-sunken border border-border",
-    role: "Recessed wells & tracks",
-  },
-  { name: "bg", bgClass: "bg-bg border border-border", role: "Page canvas" },
-  {
-    name: "surface-panel",
-    bgClass: "bg-surface-panel border border-border",
-    role: "Primary tonal cards",
-  },
-  {
-    name: "surface-raised",
-    bgClass: "bg-surface-raised border border-border-strong shadow-raised",
-    role: "Floating menus, toasts & active pills",
-  },
-] as const;
-
-function TokensShowcase(props: {
-  readonly accent: AccentId;
-  readonly onApplyAccent: (next: AccentId) => void;
-}) {
-  const toast = useToast();
-
+function BrandMark() {
   return (
-    <div class="flex flex-col gap-6">
-      <Card class="flex flex-col gap-4">
-        <h2 class="font-display text-xl font-medium text-text">Surface Elevation Ladder</h2>
-        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <For each={SURFACE_TIERS}>
-            {(tier) => (
-              <div
-                class={["flex flex-col gap-2 rounded-[var(--pd-radius-tile)] p-4", tier.bgClass]}
-              >
-                <span class="label-micro">{tier.name}</span>
-                <p class="text-xs text-text-secondary">{tier.role}</p>
-              </div>
-            )}
-          </For>
-        </div>
-      </Card>
-
-      <section aria-label="Featured App Accents" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <For each={FEATURED_ACCENTS}>
-          {(item) => (
-            <div data-accent={item.id}>
-              <Card tonal class="flex h-full flex-col justify-between gap-4">
-                <div>
-                  <div class="flex items-center justify-between gap-2">
-                    <p class="font-display text-lg font-medium text-text">{item.label}</p>
-                    <Show when={props.accent === item.id}>
-                      <Badge tone="accent" class="shrink-0">
-                        Active
-                      </Badge>
-                    </Show>
-                  </div>
-                  <p class="mt-1 text-xs text-muted">{item.note}</p>
-                  <p class="mt-2 text-xs font-medium text-accent-ink">
-                    WCAG AA small-text ink sample
-                  </p>
-                </div>
-                <div class="flex items-center gap-2">
-                  <Button
-                    size="sm"
-                    variant="primary"
-                    onClick={() => toast.success(`Previewing ${item.label}`)}
-                  >
-                    Primary
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={() => props.onApplyAccent(item.id)}
-                  >
-                    Apply
-                  </Button>
-                </div>
-              </Card>
-            </div>
-          )}
-        </For>
-      </section>
-
-      <Card class="flex flex-col gap-3">
-        <h2 class="font-display text-xl font-medium text-text">Typography &amp; Italics</h2>
-        <p class="font-display text-2xl text-text">
-          Optical-sized Newsreader display with <em>true italic cuts</em>.
-        </p>
-        <p class="text-sm text-text-secondary">
-          Crisp Plus Jakarta Sans UI body paired with <em>bundled native italic subsets</em> and{" "}
-          <span class="num font-semibold text-text">$142,850.00</span> tabular numerals.
-        </p>
-        <div class="flex flex-wrap items-center gap-4 pt-1">
-          <span class="label-micro">Table Header</span>
-          <span class="label-micro">MSP · 44.98°N</span>
-          <span class="label-micro">USD / YR</span>
-        </div>
-      </Card>
-    </div>
+    <svg viewBox="0 0 24 24" class="h-6 w-6 shrink-0" fill="none" aria-hidden="true">
+      <rect
+        x="2"
+        y="2"
+        width="20"
+        height="20"
+        rx="6"
+        fill="var(--pd-color-surface-panel)"
+        stroke="var(--pd-color-border-strong)"
+        stroke-width="1.25"
+      />
+      <path
+        d="M12 3h4a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5h-4V3Z"
+        fill="var(--pd-color-text)"
+        opacity="0.14"
+      />
+      <circle cx="8.5" cy="12" r="2.75" fill="var(--pd-color-accent-solid)" />
+      <circle cx="15.5" cy="12" r="2.75" fill="var(--pd-color-accent-ink)" />
+      <line
+        x1="12"
+        y1="3"
+        x2="12"
+        y2="21"
+        stroke="var(--pd-color-border-strong)"
+        stroke-width="1"
+      />
+    </svg>
   );
 }
 
-function PreviewContent() {
+function SpecimenApp() {
   const toast = useToast();
-  const [accent, setAccent] = createSignal<AccentId>("indigo");
-  const [sheetOpen, setSheetOpen] = createSignal(false);
+  const [accent, setAccent] = createSignal<FlagshipAccentId>("indigo");
   const [segment, setSegment] = createSignal<SectionId>("overview");
+  const [sheetOpen, setSheetOpen] = createSignal(false);
 
-  const applyAccent = (next: AccentId) => {
+  const applyAccent = (next: FlagshipAccentId) => {
     setAccent(next);
     document.documentElement.setAttribute("data-accent", next);
   };
@@ -156,12 +77,16 @@ function PreviewContent() {
     <div class="relative min-h-dvh">
       <SkipLink />
       <div class="ambient-glow" aria-hidden="true" />
+
       <header class="glass-nav sticky top-0 z-20">
-        <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <span class="font-display text-lg font-medium tracking-tight text-text">
-            @apadgett/design
-          </span>
-          <div class="flex flex-wrap items-center gap-3">
+        <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <div class="flex items-center gap-2.5">
+            <BrandMark />
+            <span class="font-display text-lg font-medium tracking-tight text-text">
+              @apadgett/design
+            </span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
             <SegmentedControl
               ariaLabel="Preview sections"
               value={segment()}
@@ -175,14 +100,22 @@ function PreviewContent() {
 
       <main
         id="main-content"
-        class="safe-pb relative z-10 mx-auto flex max-w-5xl flex-col gap-8 px-4 py-8 sm:px-6"
+        class="safe-pb relative z-10 mx-auto flex max-w-6xl flex-col gap-10 px-4 py-8 sm:gap-12 sm:px-6 sm:py-10"
       >
-        <Card hero>
-          <h1 class="font-display text-3xl font-medium tracking-tight text-text sm:text-4xl">
-            One shared design language across every app.
-          </h1>
-          <div class="scroll-strip mt-5">
-            <For each={ACCENTS}>
+        <Card hero class="flex flex-col gap-5">
+          <div class="max-w-3xl">
+            <h1 class="font-display specimen-type-display font-medium text-text">
+              One shared design language across every app.
+            </h1>
+            <p class="mt-3 text-sm leading-relaxed text-text-secondary sm:text-base">
+              Warm dark and light surface ladders, five signature mineral accents with separate fill
+              and text roles, optical serif typography, smooth-curve charts, and accessible
+              controls.
+            </p>
+          </div>
+
+          <div class="scroll-strip" role="group" aria-label="Switch active app accent">
+            <For each={FLAGSHIP_APPS}>
               {(item) => (
                 <Button
                   size="sm"
@@ -191,7 +124,7 @@ function PreviewContent() {
                   aria-pressed={accent() === item.id ? "true" : "false"}
                   onClick={() => applyAccent(item.id)}
                 >
-                  {item.label}
+                  {item.mineralLabel} · {item.appName}
                 </Button>
               )}
             </For>
@@ -199,13 +132,43 @@ function PreviewContent() {
         </Card>
 
         <Show when={segment() === "overview" || segment() === "tokens"}>
-          <TokensShowcase accent={accent()} onApplyAccent={applyAccent} />
+          <SplitThemeComparator accent={accent()} />
+          <AppSlicesShowcase accent={accent()} onSelectAccent={applyAccent} />
+          <ElevationSpecimen />
+          <TypographySpecimen />
         </Show>
 
         <Show when={segment() === "overview" || segment() === "components"}>
-          <ResponsiveChartDemo />
-          <PrimitivesDemo onOpenSheet={() => setSheetOpen(true)} />
+          <ChartLabDemo />
+          <PrimitivesGallery onOpenSheet={() => setSheetOpen(true)} />
+          <MotionPlayground />
         </Show>
+
+        <Show when={segment() === "overview" || segment() === "tokens"}>
+          <ContrastMatrix activeAccent={accent()} />
+        </Show>
+
+        <footer class="border-t border-border pt-6 text-xs text-muted">
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span>Built by Andrew Padgett</span>
+            <span aria-hidden="true">·</span>
+            <a
+              href="https://apadgett.com/projects"
+              class="inline-flex min-h-[44px] items-center text-text-secondary transition-colors hover:text-accent-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:min-h-0"
+            >
+              Portfolio → apadgett.com/projects
+            </a>
+            <span aria-hidden="true">·</span>
+            <a
+              href="https://github.com/padgett-andrew/padgett-design"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex min-h-[44px] items-center text-text-secondary transition-colors hover:text-accent-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:min-h-0"
+            >
+              GitHub ↗
+            </a>
+          </div>
+        </footer>
       </main>
 
       <Sheet
@@ -221,7 +184,12 @@ function PreviewContent() {
               variant="primary"
               onClick={() => {
                 setSheetOpen(false);
-                toast.success("Saved");
+                toast.success("Saved", {
+                  action: {
+                    label: "Undo",
+                    onClick: () => toast.info("Save reverted"),
+                  },
+                });
               }}
             >
               Save
@@ -229,7 +197,10 @@ function PreviewContent() {
           </>
         }
       >
-        <p class="text-sm text-text-secondary">Swipe down on mobile or press Escape to dismiss.</p>
+        <p class="text-sm text-text-secondary">
+          Swipe down on mobile or press Escape to dismiss. Focus returns to the trigger button
+          automatically.
+        </p>
       </Sheet>
     </div>
   );
@@ -237,9 +208,9 @@ function PreviewContent() {
 
 render(
   () => (
-    <ThemeProvider storageKey="pd-preview-theme">
+    <ThemeProvider storageKey="pd-preview-theme" defaultPreference="dark">
       <ToastProvider>
-        <PreviewContent />
+        <SpecimenApp />
       </ToastProvider>
     </ThemeProvider>
   ),

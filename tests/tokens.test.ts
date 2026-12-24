@@ -134,7 +134,7 @@ describe("@apadgett/design package integrity", () => {
     expect(darkBlock, "tokens.css must keep :root, html.dark selector verbatim").toBeDefined();
     expect(lightBlock, "tokens.css must declare html.light").toBeDefined();
 
-    // Verify downstream consumer regex compatibility (personal-finance/tests/design-css-helper.ts)
+    // Verify downstream consumer CSS block regex compatibility
     expect(/:root,\s*html\.dark\s*\{([\s\S]*?)\n\}/.test(tokensRaw)).toBe(true);
     expect(/html\.light\s*\{([\s\S]*?)\n\}/.test(tokensRaw)).toBe(true);
 

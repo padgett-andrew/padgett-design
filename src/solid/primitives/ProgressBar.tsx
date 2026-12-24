@@ -1,16 +1,17 @@
-import { createMemo, Show } from "solid-js";
+import { createEffect, createMemo, Show } from "solid-js";
 
 const FILL_BY_TONE = {
-  accent: "fill-accent",
-  amber: "fill-amber",
-  rose: "fill-rose",
-  blue: "fill-blue",
-  plum: "fill-plum",
-  violet: "fill-violet",
-  sage: "fill-sage",
-  teal: "fill-teal",
-  terracotta: "fill-terracotta",
-  cerulean: "fill-cerulean",
+  accent: "bg-accent-solid",
+  indigo: "bg-indigo-solid",
+  amber: "bg-amber-solid",
+  rose: "bg-rose-solid",
+  blue: "bg-blue-solid",
+  plum: "bg-plum-solid",
+  violet: "bg-violet-solid",
+  sage: "bg-sage-solid",
+  teal: "bg-teal-solid",
+  terracotta: "bg-terracotta-solid",
+  cerulean: "bg-cerulean-solid",
 } as const;
 
 export type ProgressBarTone = keyof typeof FILL_BY_TONE;
@@ -20,6 +21,10 @@ function clampPct(value: number): number {
   return Math.max(0, Math.min(100, value));
 }
 
+/**
+ * GPU-composited pill progress bar animated via CSS `transform: scaleX(...)`
+ * for silky cross-browser transitions without broken SVG attribute animations.
+ */
 export function ProgressBar(props: {
   pct: number;
   tone?: ProgressBarTone | undefined;
@@ -27,6 +32,9 @@ export function ProgressBar(props: {
   class?: string | undefined;
   "aria-label"?: string | undefined;
 }) {
+  let fillRef: HTMLDivElement | undefined;
+  let bandRef: HTMLDivElement | undefined;
+
   const fill = () => FILL_BY_TONE[props.tone ?? "accent"];
   const clamped = () => clampPct(props.pct);
   const validBand = createMemo(() => {
@@ -37,6 +45,23 @@ export function ProgressBar(props: {
     return { start, end };
   });
 
+  createEffect(
+    () => clamped(),
+    (pct) => {
+      if (!fillRef) return;
+      fillRef.style.transform = `scaleX(${(pct / 100).toFixed(4)})`;
+    }
+  );
+
+  createEffect(
+    () => validBand(),
+    (band) => {
+      if (!bandRef || !band) return;
+      bandRef.style.left = `${band.start}%`;
+      bandRef.style.width = `${band.end - band.start}%`;
+    }
+  );
+
   return (
     <div
       role="progressbar"
@@ -44,53 +69,25 @@ export function ProgressBar(props: {
       aria-valuenow={Math.round(clamped())}
       aria-valuemin={0}
       aria-valuemax={100}
-      class={["relative h-1.5 w-full overflow-hidden rounded-full bg-track", props.class]}
+      class={["relative h-2 w-full overflow-hidden rounded-full bg-track", props.class]}
     >
-      <svg
-        viewBox="0 0 100 6"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-        class="block h-full w-full"
-      >
-        <Show when={validBand()}>
-          {(band) => (
-            <g>
-              <rect
-                x={band().start}
-                y="0"
-                width={band().end - band().start}
-                height="6"
-                class="fill-text/[0.08]"
-              />
-              <line
-                x1={band().start}
-                y1="0"
-                x2={band().start}
-                y2="6"
-                stroke-width="1"
-                vector-effect="non-scaling-stroke"
-                class="stroke-text/20"
-              />
-              <line
-                x1={band().end}
-                y1="0"
-                x2={band().end}
-                y2="6"
-                stroke-width="1"
-                vector-effect="non-scaling-stroke"
-                class="stroke-text/20"
-              />
-            </g>
-          )}
-        </Show>
-        <rect
-          x="0"
-          y="0"
-          width={clamped()}
-          height="6"
-          class={["transition-all duration-300 motion-reduce:transition-none", fill()]}
+      <Show when={validBand()}>
+        <div
+          ref={bandRef}
+          data-progress-band=""
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-y-0 border-x border-text/20 bg-text/[0.08]"
         />
-      </svg>
+      </Show>
+      <div
+        ref={fillRef}
+        data-progress-fill=""
+        aria-hidden="true"
+        class={[
+          "h-full w-full origin-left rounded-full transition-transform duration-300 ease-[var(--pd-ease-out)] motion-reduce:transition-none",
+          fill(),
+        ]}
+      />
     </div>
   );
 }

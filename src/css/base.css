@@ -27,7 +27,7 @@
     font-family: var(--pd-font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    line-height: 1.5;
+    line-height: var(--pd-leading-body, 1.55);
   }
 
   body {
@@ -62,8 +62,24 @@
     font-feature-settings: "tnum" 1;
   }
 
+  /* Optical-sized editorial serif display typography */
   .font-display {
     font-family: var(--pd-font-display);
+    font-optical-sizing: auto;
+    letter-spacing: var(--pd-tracking-display, -0.025em);
+    font-feature-settings:
+      "liga" 1,
+      "kern" 1;
+  }
+
+  /* Sanctioned micro structural label (table headers, unit codes, shortcut markers) */
+  .label-micro {
+    font-size: var(--pd-text-micro, 0.6875rem);
+    line-height: var(--pd-leading-micro, 1.35);
+    letter-spacing: var(--pd-tracking-micro, 0.08em);
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--pd-color-muted);
   }
 }
 

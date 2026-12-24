@@ -39,6 +39,21 @@ function getSystemTheme(fallback: ResolvedTheme): ResolvedTheme {
   return fallback;
 }
 
+function readBrowserPreference(storageKey: string, fallback: ThemePreference): ThemePreference {
+  if (typeof window === "undefined") return fallback;
+  try {
+    const stored = window.localStorage.getItem(storageKey);
+    if (stored !== null) return normalizePref(stored, fallback);
+  } catch {
+    // Ignore restricted storage environments.
+  }
+  const domPref =
+    typeof document !== "undefined"
+      ? document.documentElement.getAttribute("data-theme-preference")
+      : null;
+  return domPref ? normalizePref(domPref, fallback) : fallback;
+}
+
 function applyThemeToDom(resolved: ResolvedTheme, pref: ThemePreference): void {
   if (typeof document === "undefined") return;
   const root = document.documentElement;
@@ -64,6 +79,10 @@ function applyThemeToDom(resolved: ResolvedTheme, pref: ThemePreference): void {
   }
 }
 
+/**
+ * Hydration-safe theme provider: initializes deterministically to match SSR
+ * markup, then synchronizes stored preference and OS color-scheme on mount.
+ */
 export function ThemeProvider(
   props: ParentProps<{
     storageKey?: string | undefined;
@@ -75,18 +94,18 @@ export function ThemeProvider(
   const defaultPref = (): ThemePreference => normalizePref(props.defaultPreference, "system");
   const fallbackTheme = (): ResolvedTheme => (props.fallbackTheme === "light" ? "light" : "dark");
 
-  const readInitial = (): ThemePreference => {
-    if (typeof window === "undefined") return defaultPref();
-    try {
-      return normalizePref(window.localStorage.getItem(storageKey()), defaultPref());
-    } catch {
-      return defaultPref();
-    }
-  };
+  const [preference, setPreferenceSignal] = createSignal<ThemePreference>(defaultPref());
+  const [systemTheme, setSystemTheme] = createSignal<ResolvedTheme>(fallbackTheme());
+  const [mounted, setMounted] = createSignal(false);
 
-  const [preference, setPreferenceSignal] = createSignal<ThemePreference>(readInitial());
-  const [systemTheme, setSystemTheme] = createSignal<ResolvedTheme>(
-    getSystemTheme(fallbackTheme())
+  createEffect(
+    () => ({ key: storageKey(), def: defaultPref(), fallback: fallbackTheme() }),
+    ({ key, def, fallback }) => {
+      if (typeof window === "undefined") return;
+      setPreferenceSignal(readBrowserPreference(key, def));
+      setSystemTheme(getSystemTheme(fallback));
+      setMounted(true);
+    }
   );
 
   createEffect(
@@ -134,8 +153,9 @@ export function ThemeProvider(
   });
 
   createEffect(
-    () => ({ pref: preference(), mode: resolved(), key: storageKey() }),
-    ({ pref, mode, key }) => {
+    () => ({ isMounted: mounted(), pref: preference(), mode: resolved(), key: storageKey() }),
+    ({ isMounted, pref, mode, key }) => {
+      if (!isMounted) return;
       if (typeof window !== "undefined") {
         try {
           window.localStorage.setItem(key, pref);
@@ -148,10 +168,12 @@ export function ThemeProvider(
   );
 
   const setPreference = (next: ThemePreference | "auto") => {
+    setMounted(true);
     setPreferenceSignal(normalizePref(next, defaultPref()));
   };
 
   const toggle = () => {
+    setMounted(true);
     setPreferenceSignal(resolved() === "dark" ? "light" : "dark");
   };
 
@@ -170,6 +192,12 @@ export function useTheme(): ThemeContextValue {
   return ctx;
 }
 
+const THEME_OPTIONS = [
+  { value: "dark", label: "Dark" },
+  { value: "light", label: "Light" },
+  { value: "system", label: "Auto" },
+] as const;
+
 export function ThemeSegmentedControl(props: { class?: string | undefined }) {
   const { preference, setPreference } = useTheme();
   return (
@@ -178,11 +206,7 @@ export function ThemeSegmentedControl(props: { class?: string | undefined }) {
       value={preference()}
       onChange={setPreference}
       class={props.class}
-      options={[
-        { value: "dark", label: "Dark" },
-        { value: "light", label: "Light" },
-        { value: "system", label: "Auto" },
-      ]}
+      options={THEME_OPTIONS}
     />
   );
 }
@@ -196,7 +220,7 @@ export function ThemeToggleButton(props: { class?: string | undefined }) {
       aria-label={resolved() === "dark" ? "Switch to light mode" : "Switch to dark mode"}
       title={resolved() === "dark" ? "Switch to light mode" : "Switch to dark mode"}
       class={[
-        "inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border border-border-strong bg-surface-elevated text-text-secondary transition motion-reduce:transition-none hover:bg-surface-hover hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:h-10 sm:w-10",
+        "inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-[var(--pd-radius-control)] border border-border-strong bg-surface-raised text-text-secondary shadow-raised transition motion-reduce:transition-none hover:bg-surface-hover hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:h-10 sm:w-10",
         props.class,
       ]}
     >

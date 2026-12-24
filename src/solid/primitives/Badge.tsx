@@ -3,6 +3,7 @@ import type { ParentProps } from "solid-js";
 export type BadgeTone =
   | "neutral"
   | "accent"
+  | "indigo"
   | "blue"
   | "sage"
   | "plum"
@@ -14,8 +15,9 @@ export type BadgeTone =
   | "cerulean";
 
 const BADGE_TONES: Record<BadgeTone, string> = {
-  neutral: "bg-surface-elevated text-text-secondary border-transparent",
+  neutral: "bg-surface-sunken text-text-secondary border-border",
   accent: "bg-accent-soft text-accent-bright border-transparent",
+  indigo: "bg-indigo-soft text-indigo-bright border-transparent",
   blue: "bg-blue-soft text-blue-bright border-transparent",
   sage: "bg-sage-soft text-sage-bright border-transparent",
   plum: "bg-plum-soft text-plum-bright border-transparent",

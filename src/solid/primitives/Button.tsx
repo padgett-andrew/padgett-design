@@ -13,19 +13,19 @@ export type ButtonProps = JSX.ButtonHTMLAttributes<HTMLButtonElement> & {
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
   primary:
-    "bg-accent text-on-accent font-semibold hover:bg-accent-bright border border-transparent shadow-sm",
+    "bg-accent-solid text-on-accent-solid font-semibold hover:bg-accent-solid-hover border border-transparent shadow-raised",
   secondary:
-    "bg-surface-elevated text-text border border-border hover:bg-surface-hover hover:border-border-strong font-medium",
+    "bg-surface-raised text-text border border-border-strong shadow-raised hover:bg-surface-hover font-medium",
   ghost:
-    "bg-transparent text-text-secondary border border-transparent hover:bg-surface-elevated hover:text-text font-medium",
+    "bg-transparent text-text-secondary border border-transparent hover:bg-surface-hover hover:text-text font-medium",
   danger:
-    "bg-rose-soft text-rose border border-rose/30 hover:bg-rose hover:text-on-danger font-semibold",
+    "bg-rose-soft text-rose-bright border border-rose-solid/30 hover:bg-rose-solid hover:text-on-danger-solid font-semibold",
 };
 
 const BUTTON_SIZES: Record<ButtonSize, string> = {
-  sm: "min-h-[44px] sm:min-h-[34px] px-3 py-2 sm:px-2.5 sm:py-1.5 text-xs rounded-[var(--pd-radius-sm)] gap-1.5",
-  md: "min-h-[44px] sm:min-h-[40px] px-3.5 py-2 text-sm rounded-[var(--pd-radius-sm)] gap-2",
-  lg: "min-h-[44px] px-4 py-2.5 text-sm rounded-[var(--pd-radius-sm)] gap-2",
+  sm: "min-h-[44px] sm:min-h-[34px] px-3 py-2 sm:px-2.5 sm:py-1.5 text-xs rounded-[var(--pd-radius-control)] gap-1.5",
+  md: "min-h-[44px] sm:min-h-[40px] px-3.5 py-2 text-sm rounded-[var(--pd-radius-control)] gap-2",
+  lg: "min-h-[44px] px-4 py-2.5 text-sm rounded-[var(--pd-radius-control)] gap-2",
 };
 
 export function Button(props: ButtonProps) {

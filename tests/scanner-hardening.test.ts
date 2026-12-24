@@ -41,8 +41,8 @@ describeDesignCompliance({
   suiteName: "Self-dogfood: @apadgett/design src/solid/ compliance",
   sourceDirs: ["src/solid"],
   checkPackageSync: false,
-  // src/solid/charts.ts IS the canonical source of createChartWidth/createChartTouchScrub
-  ignorePaths: ["src/solid/charts.ts"],
+  // src/solid/charts/hooks.ts IS the canonical source of createChartWidth/createChartTouchScrub
+  ignorePaths: ["src/solid/charts/hooks.ts"],
 });
 
 // Self-dogfood describeAccentContrastMatrix across all 8 signature accents
@@ -190,8 +190,6 @@ describe("@apadgett/design/testing — scanner hardening regressions", () => {
       "DESIGN-FORBIDDEN-COPY",
       "DESIGN-FORBIDDEN-COPY",
     ]);
-    // <input class="uppercase"> is exempted from uppercase eyebrow rule
-    expect(result.checks.noUppercaseEyebrows).toEqual([]);
     expect(result.checks.rawTailwindPalette?.map((v) => v.ruleId)).toEqual(["DESIGN-RAW-PALETTE"]);
     expect(result.checks.rawHexAndRgba?.map((v) => v.ruleId)).toEqual([
       "DESIGN-RAW-HEX",

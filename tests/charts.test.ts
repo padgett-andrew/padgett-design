@@ -90,4 +90,47 @@ describe("@apadgett/design/charts utilities", () => {
       "M 20.0 70.0 L 30.0 60.0 L 30.0 100.0 L 20.0 100.0 Z"
     );
   });
+
+  it("builds overshoot-free Fritsch-Carlson monotone cubic spline line, area, and band paths + area fade stops", async () => {
+    const { buildAreaFadeStops } = await import("../src/charts");
+    const xAt = (i: number) => i * 20;
+    const yAt = (v: number) => 100 - v;
+
+    // Step plateau [0, 0, 50, 50]: monotone spline must clamp tangents so control points never overshoot [50, 100]
+    const stepPath = buildChartLinePath([0, 0, 50, 50], xAt, yAt, { curve: "monotone" });
+    expect(stepPath).toContain(" C ");
+    const coords = [...stepPath.matchAll(/(-?\d+\.\d+)\s+(-?\d+\.\d+)/g)].map((m) => ({
+      x: Number.parseFloat(m[1]!),
+      y: Number.parseFloat(m[2]!),
+    }));
+    expect(coords.length).toBeGreaterThanOrEqual(7);
+    for (const pt of coords) {
+      expect(pt.y).toBeGreaterThanOrEqual(50);
+      expect(pt.y).toBeLessThanOrEqual(100);
+    }
+
+    // Monotone area and band paths handle null gaps cleanly
+    const areaPath = buildChartAreaPath([10, 25, 40, null, 20, 35, 30], xAt, yAt, 100, {
+      curve: "monotone",
+    });
+    expect(areaPath.split(" Z").length - 1).toBe(2);
+    expect(areaPath).toContain(" C ");
+
+    const bandPath = buildChartBandPath(4, [10, 15, 22, 18], [30, 38, 46, 40], xAt, yAt, {
+      curve: "monotone",
+    });
+    expect(bandPath).toMatch(/^M 0\.0 70\.0 C .* L 60\.0 82\.0 C .* Z$/);
+
+    const stops = buildAreaFadeStops("var(--pd-color-accent-solid)", {
+      topOpacity: 0.3,
+      bottomOpacity: 0.02,
+    });
+    expect(stops).toHaveLength(3);
+    expect(stops[0]).toEqual({
+      offset: "0%",
+      stopColor: "var(--pd-color-accent-solid)",
+      stopOpacity: 0.3,
+    });
+    expect(stops[2]?.stopOpacity).toBe(0.02);
+  });
 });

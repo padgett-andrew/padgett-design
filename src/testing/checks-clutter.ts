@@ -22,16 +22,20 @@ const DEFAULT_FORBIDDEN_COPY: readonly RegExp[] = [
   /\bStone Linen\b/i,
 ];
 
-const BORDERED_CARD_CLASS_RE = /\b(?:surface-card|hero-card|sanctuary-card|reflection-card)\b/;
+const BORDERED_CARD_CLASS_RE =
+  /\b(?:surface-panel-bordered|surface-hero|surface-card|hero-card|sanctuary-card|reflection-card)\b/;
 const FULL_BORDER_UTILITY_RE = /(?:^|[\s"'`])border(?=$|[\s"'`])/;
 const BORDER_SUPPRESSED_RE = /\bborder-(?:0|none|transparent)\b/;
 const BOX_RADIUS_RE = /\brounded-(?:md|lg|xl|2xl|3xl|\[)/;
 const CONTAINER_TAGS = new Set(["div", "section", "article", "aside", "main", "Card"]);
-const UPPERCASE_EXEMPT_INPUT_TAGS = new Set(["input", "Input", "textarea", "Textarea"]);
 
 function isRawTailwindBorderedBox(tag: ParsedTag, cls: string): boolean {
   if (!CONTAINER_TAGS.has(tag.tagName) || tag.tagName === "Card") return false;
-  if (/\b(?:tonal-tile|tonal-panel|sanctuary-subcard|pill)\b/.test(cls)) return false;
+  if (
+    /\b(?:surface-tile|surface-panel|tonal-tile|tonal-panel|sanctuary-subcard|pill)\b/.test(cls)
+  ) {
+    return false;
+  }
   return (
     FULL_BORDER_UTILITY_RE.test(cls) && !BORDER_SUPPRESSED_RE.test(cls) && BOX_RADIUS_RE.test(cls)
   );
@@ -45,7 +49,6 @@ function isBorderedOuterContainer(tag: ParsedTag, cls: string): boolean {
       isFalsyBoolAttr(tag, "tonal") ||
       isBorderedVariant ||
       isTruthyBoolAttr(tag, "hero") ||
-      isTruthyBoolAttr(tag, "calm") ||
       BORDERED_CARD_CLASS_RE.test(cls)
     );
   }
@@ -58,37 +61,6 @@ function isBorderedOuterContainer(tag: ParsedTag, cls: string): boolean {
 function isNestedBorderedBox(tag: ParsedTag, cls: string): boolean {
   if (!CONTAINER_TAGS.has(tag.tagName)) return false;
   return isBorderedOuterContainer(tag, cls);
-}
-
-export function checkNoUppercaseEyebrows(
-  files: readonly ScannedFile[],
-  options: {
-    maxLegacyUppercase?: number | undefined;
-    allowedUppercaseFiles?: readonly string[] | undefined;
-  } = {}
-): DesignViolation[] {
-  const violations: DesignViolation[] = [];
-  for (const file of files) {
-    if (!MARKUP_EXTS.has(path.extname(file.rel))) continue;
-    if (matchesAnyPattern(file.rel, options.allowedUppercaseFiles)) continue;
-    for (const tag of scanTags(file.content)) {
-      if (tag.kind !== "open") continue;
-      if (UPPERCASE_EXEMPT_INPUT_TAGS.has(tag.tagName)) continue;
-      const cls = extractClassAttr(tag);
-      if (/(?:^|[\s"'`])uppercase(?=$|[\s"'`}])/.test(cls)) {
-        violations.push({
-          ruleId: "DESIGN-NO-UPPERCASE",
-          file: file.rel,
-          line: tag.line,
-          what: `<${tag.tagName}> uses "uppercase" eyebrow styling`,
-          why: "DESIGN.md bans uppercase eyebrow kickers and noisy all-caps labels",
-          fix: 'Remove "uppercase" and use calm sentence-case typography with semantic text hierarchy.',
-        });
-      }
-    }
-  }
-  const cap = options.maxLegacyUppercase ?? 0;
-  return violations.length <= cap ? [] : violations;
 }
 
 function compileForbiddenPatterns(options: {
@@ -184,7 +156,7 @@ function checkFileMaxContainment(file: ScannedFile, violations: DesignViolation[
         line: tag.line,
         what: `Nested bordered <${tag.tagName}> inside an already bordered card container`,
         why: "DESIGN.md enforces minimal-border tonal depth (max 1 containment level)",
-        fix: "Replace inner bordered boxes with borderless .tonal-tile / bg-surface-calm / divide-y divide-border/50, or switch the outer <Card> to tonal.",
+        fix: "Replace inner bordered boxes with borderless .surface-tile / bg-surface-calm / divide-y divide-border/50, or switch the outer <Card> to tonal.",
       });
     }
 

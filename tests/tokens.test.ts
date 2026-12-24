@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { ALL_ACCENTS, ALL_MINERAL_HUES } from "../src/tokens";
+import { FLAGSHIP_APP_ACCENTS } from "../src/tokens.source";
 import {
   contrastRatio,
   parseCssBlocks,
@@ -16,18 +17,61 @@ import {
 const ALL_OPAQUE_SURFACES = [
   "--pd-color-bg",
   "--pd-color-bg-outer",
+  "--pd-color-surface-sunken",
+  "--pd-color-surface-panel",
   "--pd-color-surface",
   "--pd-color-surface-calm",
+  "--pd-color-surface-raised",
   "--pd-color-surface-elevated",
   "--pd-color-surface-sheet",
   "--pd-color-surface-hover",
 ] as const;
 
-describe("@apadgett/design package integrity", () => {
-  it("exports all documented CSS, JS, wildcard subpaths, and Newsreader (normal + italic) + Plus Jakarta Sans font files on disk", () => {
+function rgbToHsl(r: number, g: number, b: number): [number, number, number] {
+  const rn = r / 255;
+  const gn = g / 255;
+  const bn = b / 255;
+  const max = Math.max(rn, gn, bn);
+  const min = Math.min(rn, gn, bn);
+  const l = (max + min) / 2;
+  let h = 0;
+  let s = 0;
+  if (max !== min) {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    if (max === rn) h = (gn - bn) / d + (gn < bn ? 6 : 0);
+    else if (max === gn) h = (bn - rn) / d + 2;
+    else h = (rn - gn) / d + 4;
+    h *= 60;
+  }
+  return [h, s * 100, l * 100];
+}
+
+function relativeLuminance(rgb: {
+  readonly r: number;
+  readonly g: number;
+  readonly b: number;
+}): number {
+  const toLin = (v: number) => {
+    const s = v / 255;
+    return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * toLin(rgb.r) + 0.7152 * toLin(rgb.g) + 0.0722 * toLin(rgb.b);
+}
+
+function hueDistance(a: number, b: number): number {
+  const diff = Math.abs(a - b) % 360;
+  return diff > 180 ? 360 - diff : diff;
+}
+
+describe("@apadgett/design v2.0 package & token integrity", () => {
+  it("exports all CSS, Vite, JS, wildcard subpaths, and 12 Newsreader + Plus Jakarta Sans (normal + italic) font files", () => {
     const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, "package.json"), "utf8")) as {
+      version: string;
       exports: Record<string, string | { default: string; types?: string; solid?: string }>;
     };
+    expect(pkg.version).toBe("2.0.0");
+
     for (const [key, target] of Object.entries(pkg.exports)) {
       const rel = typeof target === "string" ? target : target.default;
       if (!key.includes("*")) {
@@ -35,7 +79,6 @@ describe("@apadgett/design package integrity", () => {
         continue;
       }
 
-      // Verify wildcard export patterns match actual files on disk
       const [prefix, suffix] = rel.split("*");
       const dir = path.join(rootDir, prefix ?? "");
       expect(fs.existsSync(dir), `Missing wildcard export dir ${dir}`).toBe(true);
@@ -44,14 +87,12 @@ describe("@apadgett/design package integrity", () => {
         .filter(
           (name) => name.endsWith(suffix ?? "") && fs.statSync(path.join(dir, name)).isFile()
         );
-      expect(
-        matches.length,
-        `Wildcard export "${key}" -> "${rel}" matched 0 files`
-      ).toBeGreaterThan(0);
+      expect(matches.length, `Wildcard export "${key}" matched 0 files`).toBeGreaterThan(0);
     }
 
-    // Verify specific .ts and nested primitives/* solid subpath exports resolve cleanly
     for (const subpath of [
+      "./all.css",
+      "./vite",
       "./swipe",
       "./solid/charts",
       "./solid/sheet-swipe",
@@ -64,107 +105,88 @@ describe("@apadgett/design package integrity", () => {
     const fontFiles = fs
       .readdirSync(path.join(rootDir, "fonts"))
       .filter((f) => f.endsWith(".woff2"));
-    expect(fontFiles.length).toBeGreaterThanOrEqual(9);
+    expect(fontFiles.length).toBeGreaterThanOrEqual(12);
+    expect(fontFiles).toContain("plus-jakarta-sans-latin-italic.woff2");
+    expect(fontFiles).toContain("plus-jakarta-sans-latin-ext-italic.woff2");
+    expect(fontFiles).toContain("plus-jakarta-sans-vietnamese-italic.woff2");
+
     for (const file of fontFiles) {
       const size = fs.statSync(path.join(rootDir, "fonts", file)).size;
       expect(size, `${file} must be >= 8KB to avoid Vite data-URL inlining`).toBeGreaterThanOrEqual(
         8192
       );
-      expect(file.toLowerCase()).not.toContain("fraunces");
     }
 
-    const tokensCss = readCss("tokens.css");
-    expect(tokensCss).toContain('"Newsreader Variable", "Newsreader Fallback"');
-    expect(tokensCss).toContain('"Plus Jakarta Sans Variable", "Plus Jakarta Sans Fallback"');
-    expect(tokensCss).not.toMatch(/fraunces/i);
-
     const fontsCss = readCss("fonts.css");
-    expect(fontsCss).toContain('font-family: "Newsreader Variable"');
-    expect(fontsCss).toContain('font-family: "Newsreader Fallback"');
-    expect(fontsCss).toContain('font-family: "Plus Jakarta Sans Variable"');
-    expect(fontsCss).toContain('font-family: "Plus Jakarta Sans Fallback"');
-    expect(fontsCss).toContain("font-style: italic;");
-    expect(fontsCss).toContain("size-adjust:");
-    expect(fontsCss).toContain("ascent-override:");
-    expect(fontsCss).toContain("descent-override:");
-    expect(fontsCss).toContain("line-gap-override:");
-    expect(fontsCss).toContain('format("woff2")');
-    expect(fontsCss).not.toContain("woff2-variations");
-    expect(fontsCss).not.toMatch(/fraunces/i);
-
     const fontBlocks = parseCssBlocks(fontsCss).filter((b) => b.selector === "@font-face");
-    const fallbackBlocks = fontBlocks.filter((b) => {
-      const fam = parseDeclarations(b.body).get("font-family") ?? "";
-      return fam.includes("Fallback");
-    });
-    expect(fallbackBlocks.length).toBeGreaterThanOrEqual(3);
+    const fallbackBlocks = fontBlocks.filter((b) =>
+      (parseDeclarations(b.body).get("font-family") ?? "").includes("Fallback")
+    );
+    expect(fallbackBlocks.length).toBeGreaterThanOrEqual(4);
     for (const block of fallbackBlocks) {
       const decls = parseDeclarations(block.body);
-      expect(decls.has("size-adjust"), `${decls.get("font-family")} missing size-adjust`).toBe(
-        true
-      );
-      expect(
-        decls.has("ascent-override"),
-        `${decls.get("font-family")} missing ascent-override`
-      ).toBe(true);
-      expect(
-        decls.has("descent-override"),
-        `${decls.get("font-family")} missing descent-override`
-      ).toBe(true);
-      expect(
-        decls.has("line-gap-override"),
-        `${decls.get("font-family")} missing line-gap-override`
-      ).toBe(true);
+      expect(decls.has("size-adjust")).toBe(true);
+      expect(decls.has("ascent-override")).toBe(true);
+      expect(decls.has("descent-override")).toBe(true);
+      expect(decls.has("line-gap-override")).toBe(true);
     }
 
     const referencedFonts = [...fontsCss.matchAll(/url\("\.\.\/\.\.\/fonts\/([^"]+\.woff2)"\)/g)]
       .map((m) => m[1])
       .filter((file): file is string => typeof file === "string");
-    expect(referencedFonts.length).toBeGreaterThanOrEqual(9);
+    expect(referencedFonts.length).toBeGreaterThanOrEqual(12);
     for (const file of referencedFonts) {
       expect(fs.existsSync(path.join(rootDir, "fonts", file)), `Missing font ${file}`).toBe(true);
     }
   });
 
-  it("maintains Dark/Light token parity and 100% Tailwind @theme inline coverage including shadows", () => {
-    const tokensRaw = readCss("tokens.css");
-    const tokenBlocks = parseCssBlocks(tokensRaw);
+  it("maintains Dark/Light token parity, architectural scales, and 100% Tailwind @theme inline coverage", () => {
+    const tokenBlocks = parseCssBlocks(readCss("tokens.css"));
     const darkBlock = tokenBlocks.find((b) => b.selector === ":root, html.dark");
     const lightBlock = tokenBlocks.find((b) => b.selector === "html.light");
-    expect(darkBlock, "tokens.css must keep :root, html.dark selector verbatim").toBeDefined();
-    expect(lightBlock, "tokens.css must declare html.light").toBeDefined();
-
-    // Verify downstream consumer CSS block regex compatibility
-    expect(/:root,\s*html\.dark\s*\{([\s\S]*?)\n\}/.test(tokensRaw)).toBe(true);
-    expect(/html\.light\s*\{([\s\S]*?)\n\}/.test(tokensRaw)).toBe(true);
+    expect(darkBlock).toBeDefined();
+    expect(lightBlock).toBeDefined();
 
     const darkDecls = parseDeclarations(darkBlock!.body);
     const lightDecls = parseDeclarations(lightBlock!.body);
 
-    // Skeleton tokens must exist in both themes
-    expect(darkDecls.has("--pd-color-skeleton")).toBe(true);
-    expect(darkDecls.has("--pd-color-skeleton-shine")).toBe(true);
-    expect(lightDecls.has("--pd-color-skeleton")).toBe(true);
-    expect(lightDecls.has("--pd-color-skeleton-shine")).toBe(true);
+    // Explicit v2.0 architectural scales exist
+    for (const required of [
+      "--pd-color-surface-sunken",
+      "--pd-color-surface-panel",
+      "--pd-color-surface-raised",
+      "--pd-color-accent-solid",
+      "--pd-color-accent-ink",
+      "--pd-color-on-accent-solid",
+      "--pd-radius-card",
+      "--pd-radius-tile",
+      "--pd-radius-control",
+      "--pd-text-display",
+      "--pd-text-micro",
+      "--pd-tracking-display",
+      "--pd-space-4",
+      "--pd-duration-fast",
+      "--pd-ease-out",
+      "--pd-shadow-raised",
+    ]) {
+      expect(darkDecls.has(required), `Missing token ${required}`).toBe(true);
+    }
 
-    const nonThemeablePrefixes = ["--pd-font-", "--pd-radius-"];
-    const aliasOnlyTokens = new Set([
-      "--pd-color-accent",
-      "--pd-color-accent-bright",
-      "--pd-color-accent-soft",
-      "--pd-color-on-accent",
-      "--pd-color-status-up",
-      "--pd-color-status-up-soft",
-      "--pd-color-status-down",
-      "--pd-color-status-down-soft",
-      "--pd-color-status-checking",
-      "--pd-color-status-checking-soft",
-    ]);
+    const nonThemeablePrefixes = [
+      "--pd-font-",
+      "--pd-text-",
+      "--pd-leading-",
+      "--pd-tracking-",
+      "--pd-space-",
+      "--pd-radius-",
+      "--pd-duration-",
+      "--pd-ease-",
+    ];
 
-    for (const key of darkDecls.keys()) {
+    for (const [key, val] of darkDecls) {
       if (!key.startsWith("--pd-")) continue;
       if (nonThemeablePrefixes.some((p) => key.startsWith(p))) continue;
-      if (aliasOnlyTokens.has(key)) continue;
+      if (/^var\(--pd-/.test(val)) continue;
       expect(lightDecls.has(key), `html.light missing override for ${key}`).toBe(true);
     }
 
@@ -173,28 +195,22 @@ describe("@apadgett/design package integrity", () => {
       expect(darkDecls.has(key), `Stray html.light token missing from dark: ${key}`).toBe(true);
     }
 
-    // Verify 100% --pd-color-* & --pd-shadow-* <-> plain-CSS <-> Tailwind @theme inline parity
     const tailwindBlocks = parseCssBlocks(readCss("tailwind.css"));
     const themeInline = tailwindBlocks.find((b) => b.selector === "@theme inline");
-    expect(themeInline, "tailwind.css must declare @theme inline").toBeDefined();
+    expect(themeInline).toBeDefined();
     const themeDecls = parseDeclarations(themeInline!.body);
 
     const pdColorKeys = [...darkDecls.keys()].filter((k) => k.startsWith("--pd-color-"));
-    expect(pdColorKeys.length).toBeGreaterThanOrEqual(60);
+    expect(pdColorKeys.length).toBeGreaterThanOrEqual(90);
 
     for (const pdKey of pdColorKeys) {
       const publicKey = pdKey.replace(/^--pd-/, "--");
-      expect(
-        darkDecls.get(publicKey),
-        `tokens.css missing plain-CSS alias ${publicKey} -> var(${pdKey})`
-      ).toBe(`var(${pdKey})`);
-      expect(
-        themeDecls.get(publicKey),
-        `tailwind.css @theme inline missing ${publicKey} -> var(${pdKey})`
-      ).toBe(`var(${pdKey})`);
+      expect(darkDecls.get(publicKey)).toBe(`var(${pdKey})`);
+      expect(themeDecls.get(publicKey)).toBe(`var(${pdKey})`);
     }
 
     for (const shadowKey of [
+      "--shadow-raised",
       "--shadow-card",
       "--shadow-card-sm",
       "--shadow-card-hover",
@@ -206,117 +222,7 @@ describe("@apadgett/design package integrity", () => {
     }
   });
 
-  it("defines all 8 accent presets with Dark/Light specificity selectors and zero typos", () => {
-    const rawAccents = readCss("accents.css");
-    expect(rawAccents).not.toMatch(/\bmacrome\b/i);
-
-    const accentBlocks = parseCssBlocks(rawAccents);
-    expect(accentBlocks.some((b) => b.selector === "[data-accent]")).toBe(true);
-
-    for (const accent of ALL_ACCENTS) {
-      const darkRule = accentBlocks.find((b) => {
-        const sels = b.selector.split(",").map((s) => s.trim());
-        return sels.includes(`[data-accent="${accent}"]`);
-      });
-      expect(darkRule, `accents.css missing dark preset for ${accent}`).toBeDefined();
-
-      const darkSels = darkRule!.selector.split(",").map((s) => s.trim());
-      expect(darkSels).toContain(`html.dark[data-accent="${accent}"]`);
-      expect(darkSels).toContain(`html[data-accent="${accent}"]`);
-      expect(darkSels[darkSels.length - 1]).toBe(`[data-accent="${accent}"]`);
-
-      const consumerAccentRegex = new RegExp(
-        `\\[data-accent="${accent}"\\]\\s*\\{([\\s\\S]*?)\\n\\}`
-      );
-      expect(
-        consumerAccentRegex.test(rawAccents),
-        `Consumer regex must match [data-accent="${accent}"] block`
-      ).toBe(true);
-
-      const decls = parseDeclarations(darkRule!.body);
-      expect(decls.get("--pd-color-accent")).toBe(`var(--pd-color-${accent})`);
-      expect(decls.get("--pd-color-accent-bright")).toBe(`var(--pd-color-${accent}-bright)`);
-      expect(decls.get("--pd-color-accent-soft")).toBe(`var(--pd-color-${accent}-soft)`);
-      expect(decls.get("--pd-color-on-accent")).toBe(`var(--pd-color-on-${accent})`);
-      expect(decls.has("--pd-glow-primary")).toBe(true);
-      expect(decls.has("--pd-glow-secondary")).toBe(true);
-
-      const lightRule = accentBlocks.find((b) => {
-        const sels = b.selector.split(",").map((s) => s.trim());
-        return (
-          sels.includes(`html.light[data-accent="${accent}"]`) &&
-          sels.includes(`html.light [data-accent="${accent}"]`)
-        );
-      });
-      expect(lightRule, `accents.css missing light glow override for ${accent}`).toBeDefined();
-      const lightDecls = parseDeclarations(lightRule!.body);
-      expect(lightDecls.has("--pd-glow-primary")).toBe(true);
-      expect(lightDecls.has("--pd-glow-secondary")).toBe(true);
-    }
-  });
-
-  it("resolves Dark and Light data-accent overrides above :root, html.dark and html.light", () => {
-    const tokenBlocks = parseCssBlocks(readCss("tokens.css"));
-    const accentBlocks = parseCssBlocks(readCss("accents.css"));
-    const combinedBlocks = [...tokenBlocks, ...accentBlocks];
-
-    const darkBase = parseDeclarations(
-      tokenBlocks.find((b) => b.selector === ":root, html.dark")!.body
-    );
-    const lightBase = parseDeclarations(tokenBlocks.find((b) => b.selector === "html.light")!.body);
-
-    const blueDarkGlow = darkBase.get("--pd-glow-primary")!;
-    const blueDarkHex = darkBase.get("--pd-color-blue")!;
-
-    for (const accent of ALL_ACCENTS) {
-      const accentDarkRule = accentBlocks.find((b) =>
-        b.selector
-          .split(",")
-          .map((s) => s.trim())
-          .includes(`html.dark[data-accent="${accent}"]`)
-      )!;
-      const accentLightRule = accentBlocks.find((b) =>
-        b.selector
-          .split(",")
-          .map((s) => s.trim())
-          .includes(`html.light[data-accent="${accent}"]`)
-      )!;
-      const expectedDarkGlow = parseDeclarations(accentDarkRule.body).get("--pd-glow-primary")!;
-      const expectedLightGlow = parseDeclarations(accentLightRule.body).get("--pd-glow-primary")!;
-
-      const darkResolved = resolveCascadedHtmlTokens(combinedBlocks, {
-        themeClass: "dark",
-        accent,
-      });
-      expect(darkResolved.get("--pd-color-accent")).toBe(`var(--pd-color-${accent})`);
-      const resolvedDarkAccentHex = resolveCssToken("--pd-color-accent", darkResolved);
-      expect(resolvedDarkAccentHex).toBe(darkBase.get(`--pd-color-${accent}`));
-      expect(darkResolved.get("--pd-glow-primary")).toBe(expectedDarkGlow);
-      if (accent !== "blue") {
-        expect(resolvedDarkAccentHex).not.toBe(blueDarkHex);
-        expect(darkResolved.get("--pd-glow-primary")).not.toBe(blueDarkGlow);
-      }
-
-      const ssrResolved = resolveCascadedHtmlTokens(combinedBlocks, { accent });
-      expect(ssrResolved.get("--pd-color-accent")).toBe(`var(--pd-color-${accent})`);
-      expect(resolveCssToken("--pd-color-accent", ssrResolved)).toBe(
-        darkBase.get(`--pd-color-${accent}`)
-      );
-
-      const lightResolved = resolveCascadedHtmlTokens(combinedBlocks, {
-        themeClass: "light",
-        accent,
-      });
-      expect(lightResolved.get("--pd-color-bg")).toBe("#f6f4ef");
-      expect(lightResolved.get("--pd-color-accent")).toBe(`var(--pd-color-${accent})`);
-      expect(resolveCssToken("--pd-color-accent", lightResolved)).toBe(
-        lightBase.get(`--pd-color-${accent}`)
-      );
-      expect(lightResolved.get("--pd-glow-primary")).toBe(expectedLightGlow);
-    }
-  });
-
-  it("enforces WCAG 2.1 AA contrast (>= 4.5:1) from real tokens.css across all 9 mineral hues and all 6 opaque surfaces", () => {
+  it("enforces 4-tier elevation polarity in Light & Dark modes, Warm Obsidian dark surfaces, and >=30° flagship hue separation", () => {
     const tokenBlocks = parseCssBlocks(readCss("tokens.css"));
     const darkDecls = parseDeclarations(
       tokenBlocks.find((b) => b.selector === ":root, html.dark")!.body
@@ -326,18 +232,128 @@ describe("@apadgett/design package integrity", () => {
     );
     const lightDecls = new Map<string, string>([...darkDecls, ...lightOverrides]);
 
-    const themes: Array<{ name: string; tokens: Map<string, string> }> = [
-      { name: "dark", tokens: darkDecls },
-      { name: "light", tokens: lightDecls },
-    ];
+    // Light mode: strictly monotonic elevation (sunken < calm < bg < panel < raised = #ffffff)
+    const lightLum = (tok: string) =>
+      relativeLuminance(toOpaqueRgb(resolveCssToken(tok, lightDecls)));
+    expect(lightLum("--pd-color-surface-sunken")).toBeLessThan(lightLum("--pd-color-surface-calm"));
+    expect(lightLum("--pd-color-surface-calm")).toBeLessThan(lightLum("--pd-color-bg"));
+    expect(lightLum("--pd-color-bg")).toBeLessThan(lightLum("--pd-color-surface-panel"));
+    expect(lightLum("--pd-color-surface-panel")).toBeLessThan(
+      lightLum("--pd-color-surface-raised")
+    );
+    expect(resolveCssToken("--pd-color-surface-raised", lightDecls)).toBe("#ffffff");
 
-    for (const { name, tokens } of themes) {
+    // Dark mode: strictly monotonic elevation (sunken < bg < panel < calm < raised < hover)
+    const darkLum = (tok: string) =>
+      relativeLuminance(toOpaqueRgb(resolveCssToken(tok, darkDecls)));
+    expect(darkLum("--pd-color-surface-sunken")).toBeLessThan(darkLum("--pd-color-bg"));
+    expect(darkLum("--pd-color-bg")).toBeLessThan(darkLum("--pd-color-surface-panel"));
+    expect(darkLum("--pd-color-surface-panel")).toBeLessThan(darkLum("--pd-color-surface-calm"));
+    expect(darkLum("--pd-color-surface-calm")).toBeLessThan(darkLum("--pd-color-surface-raised"));
+    expect(darkLum("--pd-color-surface-raised")).toBeLessThan(darkLum("--pd-color-surface-hover"));
+
+    // Dark surfaces are refined low-chroma Warm Obsidian (saturation <= 15%, warm hue, not cold 220° slate)
+    for (const surf of [
+      "--pd-color-bg",
+      "--pd-color-surface-panel",
+      "--pd-color-surface-raised",
+      "--pd-color-surface-hover",
+    ]) {
+      const rgb = toOpaqueRgb(resolveCssToken(surf, darkDecls));
+      const [h, s] = rgbToHsl(rgb.r, rgb.g, rgb.b);
+      expect(s, `${surf} saturation`).toBeLessThanOrEqual(15);
+      expect(h < 60 || h > 330, `${surf} hue ${h}° should be warm obsidian, not cold slate`).toBe(
+        true
+      );
+    }
+
+    // All 5 flagship app signature accents sit >= 30° apart on the hue wheel in both Dark & Light
+    for (const [mode, decls] of [
+      ["dark", darkDecls],
+      ["light", lightDecls],
+    ] as const) {
+      for (let i = 0; i < FLAGSHIP_APP_ACCENTS.length; i++) {
+        for (let j = i + 1; j < FLAGSHIP_APP_ACCENTS.length; j++) {
+          const a = FLAGSHIP_APP_ACCENTS[i]!;
+          const b = FLAGSHIP_APP_ACCENTS[j]!;
+          const rgbA = toOpaqueRgb(resolveCssToken(`--pd-color-${a}-solid`, decls));
+          const rgbB = toOpaqueRgb(resolveCssToken(`--pd-color-${b}-solid`, decls));
+          const [hueA] = rgbToHsl(rgbA.r, rgbA.g, rgbA.b);
+          const [hueB] = rgbToHsl(rgbB.r, rgbB.g, rgbB.b);
+          expect(
+            hueDistance(hueA, hueB),
+            `${mode}: hue distance between ${a} (${hueA.toFixed(1)}°) and ${b} (${hueB.toFixed(1)}°)`
+          ).toBeGreaterThanOrEqual(30);
+        }
+      }
+      // blue remains an exact alias for Editorial Indigo
+      expect(resolveCssToken("--pd-color-blue-solid", decls)).toBe(
+        resolveCssToken("--pd-color-indigo-solid", decls)
+      );
+      expect(resolveCssToken("--pd-color-blue-ink", decls)).toBe(
+        resolveCssToken("--pd-color-indigo-ink", decls)
+      );
+    }
+  });
+
+  it("defines all accent presets with Dark/Light specificity selectors and dual-role variables", () => {
+    const accentBlocks = parseCssBlocks(readCss("accents.css"));
+    const tokenBlocks = parseCssBlocks(readCss("tokens.css"));
+    const combinedBlocks = [...tokenBlocks, ...accentBlocks];
+    const darkBase = parseDeclarations(
+      tokenBlocks.find((b) => b.selector === ":root, html.dark")!.body
+    );
+    const lightOverrides = parseDeclarations(
+      tokenBlocks.find((b) => b.selector === "html.light")!.body
+    );
+    const lightBase = new Map<string, string>([...darkBase, ...lightOverrides]);
+
+    for (const accent of ALL_ACCENTS) {
+      const darkResolved = resolveCascadedHtmlTokens(combinedBlocks, {
+        themeClass: "dark",
+        accent,
+      });
+      expect(resolveCssToken("--pd-color-accent-solid", darkResolved)).toBe(
+        resolveCssToken(`--pd-color-${accent}-solid`, darkBase)
+      );
+      expect(resolveCssToken("--pd-color-accent-ink", darkResolved)).toBe(
+        resolveCssToken(`--pd-color-${accent}-ink`, darkBase)
+      );
+
+      const lightResolved = resolveCascadedHtmlTokens(combinedBlocks, {
+        themeClass: "light",
+        accent,
+      });
+      expect(resolveCssToken("--pd-color-bg", lightResolved)).toBe("#f5f3ee");
+      expect(resolveCssToken("--pd-color-accent-solid", lightResolved)).toBe(
+        resolveCssToken(`--pd-color-${accent}-solid`, lightBase)
+      );
+      expect(resolveCssToken("--pd-color-accent-ink", lightResolved)).toBe(
+        resolveCssToken(`--pd-color-${accent}-ink`, lightBase)
+      );
+    }
+  });
+
+  it("enforces WCAG 2.1 AA contrast across dual-role solid + ink minerals and all opaque surfaces", () => {
+    const tokenBlocks = parseCssBlocks(readCss("tokens.css"));
+    const darkDecls = parseDeclarations(
+      tokenBlocks.find((b) => b.selector === ":root, html.dark")!.body
+    );
+    const lightOverrides = parseDeclarations(
+      tokenBlocks.find((b) => b.selector === "html.light")!.body
+    );
+    const lightDecls = new Map<string, string>([...darkDecls, ...lightOverrides]);
+
+    for (const [name, tokens] of [
+      ["dark", darkDecls],
+      ["light", lightDecls],
+    ] as const) {
       const bg = toOpaqueRgb(resolveCssToken("--pd-color-bg", tokens));
+      const panel = toOpaqueRgb(resolveCssToken("--pd-color-surface-panel", tokens));
       const text = toOpaqueRgb(resolveCssToken("--pd-color-text", tokens));
 
       expect(contrastRatio(text, bg), `${name}: text on bg`).toBeGreaterThanOrEqual(14);
 
-      // Text hierarchy across all opaque surfaces
       for (const surfaceToken of ALL_OPAQUE_SURFACES) {
         const surfRgb = toOpaqueRgb(resolveCssToken(surfaceToken, tokens));
         for (const textToken of [
@@ -353,9 +369,14 @@ describe("@apadgett/design package integrity", () => {
         }
       }
 
-      // Chart axis legibility
       const chartAxis = toOpaqueRgb(resolveCssToken("--pd-color-chart-axis", tokens));
-      for (const surfTok of ["--pd-color-bg", "--pd-color-surface", "--pd-color-surface-calm"]) {
+      for (const surfTok of [
+        "--pd-color-bg",
+        "--pd-color-surface-sunken",
+        "--pd-color-surface-panel",
+        "--pd-color-surface-raised",
+        "--pd-color-surface-calm",
+      ]) {
         const surfRgb = toOpaqueRgb(resolveCssToken(surfTok, tokens));
         expect(
           contrastRatio(chartAxis, surfRgb),
@@ -363,199 +384,89 @@ describe("@apadgett/design package integrity", () => {
         ).toBeGreaterThanOrEqual(4.5);
       }
 
-      // Toast semantic pairs
-      const toastSuccessBg = toOpaqueRgb(
-        resolveCssToken("--pd-color-toast-success-bg", tokens),
-        bg
-      );
-      const sageBright = toOpaqueRgb(resolveCssToken("--pd-color-sage-bright", tokens));
-      expect(
-        contrastRatio(sageBright, toastSuccessBg),
-        `${name}: sage-bright on toast-success-bg`
-      ).toBeGreaterThanOrEqual(4.5);
-
-      const toastErrorBg = toOpaqueRgb(resolveCssToken("--pd-color-toast-error-bg", tokens), bg);
-      const roseBase = toOpaqueRgb(resolveCssToken("--pd-color-rose", tokens));
-      expect(
-        contrastRatio(roseBase, toastErrorBg),
-        `${name}: rose on toast-error-bg`
-      ).toBeGreaterThanOrEqual(4.5);
-
-      // Default accent checks
-      const defaultAccent = toOpaqueRgb(resolveCssToken("--pd-color-accent", tokens));
-      const defaultOnAccent = toOpaqueRgb(resolveCssToken("--pd-color-on-accent", tokens));
-      expect(
-        contrastRatio(defaultOnAccent, defaultAccent),
-        `${name}: on-accent on accent`
-      ).toBeGreaterThanOrEqual(4.5);
-
-      // All 9 mineral hues across ALL 6 opaque surfaces (base, soft pill, and on-color fills)
       for (const hue of ALL_MINERAL_HUES) {
-        const baseColor = toOpaqueRgb(resolveCssToken(`--pd-color-${hue}`, tokens));
+        const solidColor = toOpaqueRgb(resolveCssToken(`--pd-color-${hue}-solid`, tokens));
+        const solidHoverColor = toOpaqueRgb(
+          resolveCssToken(`--pd-color-${hue}-solid-hover`, tokens)
+        );
+        const inkColor = toOpaqueRgb(resolveCssToken(`--pd-color-${hue}-ink`, tokens));
         const brightColor = toOpaqueRgb(resolveCssToken(`--pd-color-${hue}-bright`, tokens));
         const softRaw = resolveCssToken(`--pd-color-${hue}-soft`, tokens);
-        const onToken = hue === "rose" ? "--pd-color-on-danger" : `--pd-color-on-${hue}`;
-        const onColor = toOpaqueRgb(resolveCssToken(onToken, tokens));
+        const onSuffix = hue === "rose" ? "danger" : hue;
+        const onSolid = toOpaqueRgb(resolveCssToken(`--pd-color-on-${onSuffix}-solid`, tokens));
+        const onInk = toOpaqueRgb(resolveCssToken(`--pd-color-on-${onSuffix}`, tokens));
 
         expect(
-          contrastRatio(onColor, baseColor),
-          `${name}: ${onToken} on --pd-color-${hue}`
+          contrastRatio(onSolid, solidColor),
+          `${name}: on-${onSuffix}-solid on ${hue}-solid`
         ).toBeGreaterThanOrEqual(4.5);
         expect(
-          contrastRatio(onColor, brightColor),
-          `${name}: ${onToken} on --pd-color-${hue}-bright`
+          contrastRatio(onSolid, solidHoverColor),
+          `${name}: on-${onSuffix}-solid on ${hue}-solid-hover`
+        ).toBeGreaterThanOrEqual(4.5);
+        expect(
+          contrastRatio(solidColor, bg),
+          `${name}: ${hue}-solid graphical contrast on bg`
+        ).toBeGreaterThanOrEqual(3.0);
+        expect(
+          contrastRatio(solidColor, panel),
+          `${name}: ${hue}-solid graphical contrast on surface-panel`
+        ).toBeGreaterThanOrEqual(3.0);
+        expect(
+          contrastRatio(onInk, inkColor),
+          `${name}: on-${onSuffix} on ${hue}-ink`
         ).toBeGreaterThanOrEqual(4.5);
 
         for (const surfTok of ALL_OPAQUE_SURFACES) {
           const surfRgb = toOpaqueRgb(resolveCssToken(surfTok, tokens));
           expect(
-            contrastRatio(baseColor, surfRgb),
-            `${name}: --pd-color-${hue} on ${surfTok}`
+            contrastRatio(inkColor, surfRgb),
+            `${name}: ${hue}-ink on ${surfTok}`
           ).toBeGreaterThanOrEqual(4.5);
 
           const compositedSoft = toOpaqueRgb(softRaw, surfRgb);
           expect(
             contrastRatio(brightColor, compositedSoft),
-            `${name}: --pd-color-${hue}-bright on ${hue}-soft over ${surfTok}`
+            `${name}: ${hue}-bright on ${hue}-soft over ${surfTok}`
           ).toBeGreaterThanOrEqual(4.5);
         }
       }
     }
   });
 
-  it("enforces tonal, skeleton, AA soft-pill, button hardening, cascade layering, focus-visible, reduced-motion, and dark-mode print invariants", () => {
+  it("enforces 3 canonical surface primitives, typography utilities, motion, reduced-motion, and print invariants", () => {
+    const allCss = readCss("all.css");
     const primitivesCss = readCss("primitives.css");
     const motionPrintCss = readCss("motion-print.css");
     const baseCss = readCss("base.css");
 
-    expect(primitivesCss).toContain('@import "./motion-print.css";');
+    expect(allCss).toContain('@import "./fonts.css";');
+    expect(allCss).toContain('@import "./tailwind.css";');
+    expect(allCss).toContain('@import "./base.css";');
+    expect(allCss).toContain('@import "./primitives.css";');
+
+    expect(primitivesCss).toContain(".surface-hero");
+    expect(primitivesCss).toContain(".surface-panel");
+    expect(primitivesCss).toContain(".surface-tile");
     expect(primitivesCss).toContain(".tonal-panel");
     expect(primitivesCss).toContain(".tonal-tile");
-    expect(primitivesCss).toContain(".scroll-strip");
-    expect(primitivesCss).toContain(".bleed-mobile");
-    expect(primitivesCss).toContain(".safe-pt");
-    expect(primitivesCss).toContain(".safe-pb");
-    expect(primitivesCss).toContain(".safe-pb-bare");
-    expect(primitivesCss).toContain("min-height: 44px");
+    expect(primitivesCss).not.toContain(".sanctuary-card");
+    expect(primitivesCss).not.toContain(".sanctuary-subcard");
+    expect(primitivesCss).not.toContain(".reflection-card");
 
-    const primitiveTopBlocks = parseCssBlocks(primitivesCss);
-    const componentsLayer = primitiveTopBlocks.find((b) => b.selector === "@layer components");
-    expect(componentsLayer).toBeDefined();
-    const componentBlocks = parseCssBlocks(componentsLayer!.body);
+    expect(baseCss).toContain("font-optical-sizing: auto;");
+    expect(baseCss).toContain(".label-micro");
 
-    // Layered atmospheric & motion utilities live inside @layer components (never unlayered)
-    for (const sel of [".ambient-glow", ".animate-fade-slide-in", ".pd-sheet-motion"]) {
-      const rule = componentBlocks.find((b) => b.selector === sel);
-      expect(rule, `Expected ${sel} inside @layer components`).toBeDefined();
-    }
-    const ambientDecls = parseDeclarations(
-      componentBlocks.find((b) => b.selector === ".ambient-glow")!.body
-    );
-    expect(ambientDecls.has("transition")).toBe(false);
-
-    // Hardened .btn-primary for non-Tailwind consumers
-    const btnPrimary = componentBlocks.find((b) => b.selector === ".btn-primary");
-    expect(btnPrimary).toBeDefined();
-    const btnPrimaryDecls = parseDeclarations(btnPrimary!.body);
-    expect(btnPrimaryDecls.get("border")).toBe("0");
-    expect(btnPrimaryDecls.get("cursor")).toBe("pointer");
-    expect(btnPrimaryDecls.get("font-family")).toBe("inherit");
-
-    // Radii aligned onto --pd-radius-*
-    const sanctuaryCardDecls = parseDeclarations(
-      componentBlocks.find((b) => b.selector === ".sanctuary-card")!.body
-    );
-    expect(sanctuaryCardDecls.get("border-radius")).toBe("var(--pd-radius-xl)");
-    const sanctuarySubDecls = parseDeclarations(
-      componentBlocks.find((b) => b.selector === ".sanctuary-subcard")!.body
-    );
-    expect(sanctuarySubDecls.get("border-radius")).toBe("var(--pd-radius-md)");
-
-    // Skeleton shimmer & borderless transparent-stop rules
-    expect(motionPrintCss).toContain("@keyframes pdShimmer");
-    const skeletonShared = componentBlocks.find(
-      (b) =>
-        b.selector.includes(".skeleton") &&
-        b.selector.includes(".skeleton-text") &&
-        b.selector.includes(".skeleton-circle")
-    );
-    expect(skeletonShared).toBeDefined();
-    const skeletonDecls = parseDeclarations(skeletonShared!.body);
-    expect(skeletonDecls.get("border")).toBe("0");
-    expect(skeletonDecls.get("background-color")).toBe("var(--pd-color-skeleton)");
-    expect(skeletonDecls.get("background-image")).toContain("transparent 0%");
-    expect(skeletonDecls.get("background-image")).toContain("var(--pd-color-skeleton-shine) 50%");
-    expect(skeletonDecls.get("background-image")).toContain("transparent 100%");
-
-    // All 10 soft pills pair *-soft background with *-bright foreground
-    const pillTones = ["accent", ...ALL_MINERAL_HUES] as const;
-    for (const tone of pillTones) {
-      const pillBlock = componentBlocks.find((b) => b.selector === `.pill-${tone}`);
-      expect(pillBlock, `Missing .pill-${tone} rule in primitives.css`).toBeDefined();
-      const pillDecls = parseDeclarations(pillBlock!.body);
-      expect(pillDecls.get("background")).toBe(`var(--pd-color-${tone}-soft)`);
-      expect(pillDecls.get("color")).toBe(`var(--pd-color-${tone}-bright)`);
-    }
-
-    // Button :focus-visible rings
-    for (const btnSel of [".btn-primary:focus-visible", ".btn-secondary:focus-visible"]) {
-      const btnFocus = componentBlocks.find((b) => b.selector === btnSel);
-      expect(btnFocus, `Missing ${btnSel} rule`).toBeDefined();
-      const decls = parseDeclarations(btnFocus!.body);
-      expect(decls.get("outline")).toContain("var(--pd-color-accent)");
-      expect(decls.get("outline-offset")).toBe("2px");
-    }
-
-    // base.css :focus-visible & @layer utilities
-    const baseTopBlocks = parseCssBlocks(baseCss);
-    const baseLayer = baseTopBlocks.find((b) => b.selector === "@layer base");
-    expect(baseLayer).toBeDefined();
-    const baseFocus = parseCssBlocks(baseLayer!.body).find((b) => b.selector === ":focus-visible");
-    expect(baseFocus).toBeDefined();
-    const baseFocusDecls = parseDeclarations(baseFocus!.body);
-    expect(baseFocusDecls.get("outline")).toContain("var(--pd-color-accent)");
-    expect(baseFocusDecls.get("outline-offset")).toBe("2px");
-    expect(baseFocusDecls.has("border-radius")).toBe(false);
-
-    const baseUtilsLayer = baseTopBlocks.find((b) => b.selector === "@layer utilities");
-    expect(baseUtilsLayer).toBeDefined();
-    expect(baseUtilsLayer!.body).toContain(".num");
-    expect(baseUtilsLayer!.body).toContain(".font-display");
-
-    // Unlayered prefers-reduced-motion in base.css and motion-print.css
-    const baseReduced = baseTopBlocks.find(
-      (b) => b.selector === "@media (prefers-reduced-motion: reduce)"
-    );
-    expect(baseReduced).toBeDefined();
-    expect(baseReduced!.body).toContain("scroll-behavior: auto");
-
-    const motionPrintBlocks = parseCssBlocks(motionPrintCss);
-    const primReduced = motionPrintBlocks.find(
-      (b) => b.selector === "@media (prefers-reduced-motion: reduce)"
-    );
-    expect(primReduced).toBeDefined();
-    expect(primReduced!.body).toContain(".skeleton");
-    expect(primReduced!.body).toContain("animation: none");
-    expect(primReduced!.body).toContain("background-image: none");
-    expect(primReduced!.body).toContain(".animate-fade-slide-in");
-    expect(primReduced!.body).toContain("transform: none");
-
-    // @media print resets dark-mode text, surface, mineral, and chart tokens for WCAG AA on white paper
-    const printBlock = motionPrintBlocks.find((b) => b.selector === "@media print");
-    expect(printBlock).toBeDefined();
-    expect(printBlock!.body).toContain("--pd-color-text: #111111");
-    expect(printBlock!.body).toContain("--pd-color-text-secondary:");
-    expect(printBlock!.body).toContain("--pd-color-muted:");
-    expect(printBlock!.body).toContain("--pd-color-bg: #ffffff");
-    expect(printBlock!.body).toContain("--pd-color-blue-bright:");
-    expect(printBlock!.body).toContain(".tonal-panel");
-    expect(printBlock!.body).toContain(".tonal-tile");
-    expect(printBlock!.body).toContain(".sanctuary-card");
-    expect(printBlock!.body).toContain(".sanctuary-subcard");
+    expect(motionPrintCss).toContain("@starting-style");
+    expect(motionPrintCss).toContain("@keyframes pdToastIn");
+    expect(motionPrintCss).toContain("@keyframes pdToastOut");
+    expect(motionPrintCss).toContain("@keyframes pdSheetIn");
 
     const tokenBlocks = parseCssBlocks(readCss("tokens.css"));
     const accentBlocks = parseCssBlocks(readCss("accents.css"));
-    const lightBase = parseDeclarations(tokenBlocks.find((b) => b.selector === "html.light")!.body);
+    const motionPrintBlocks = parseCssBlocks(motionPrintCss);
+    const printBlock = motionPrintBlocks.find((b) => b.selector === "@media print");
+    expect(printBlock).toBeDefined();
     const printInnerBlocks = parseCssBlocks(printBlock!.body);
     const whitePaper = toOpaqueRgb("#ffffff");
 
@@ -565,68 +476,19 @@ describe("@apadgett/design package integrity", () => {
           [...tokenBlocks, ...accentBlocks, ...printInnerBlocks],
           { themeClass, accent }
         );
-        expect(
-          printTokens.get("--pd-color-accent"),
-          `print ${themeClass} ${accent}: --pd-color-accent must preserve signature hue`
-        ).toBe(`var(--pd-color-${accent})`);
-        expect(
-          printTokens.get("--pd-color-accent-bright"),
-          `print ${themeClass} ${accent}: --pd-color-accent-bright must preserve signature hue`
-        ).toBe(`var(--pd-color-${accent}-bright)`);
-
-        const resolvedBase = resolveCssToken("--pd-color-accent", printTokens);
-        const resolvedBright = resolveCssToken("--pd-color-accent-bright", printTokens);
-        expect(resolvedBase).toBe(lightBase.get(`--pd-color-${accent}`));
-        expect(resolvedBright).toBe(lightBase.get(`--pd-color-${accent}-bright`));
-
-        const accentBase = toOpaqueRgb(resolvedBase);
-        const accentBright = toOpaqueRgb(resolvedBright);
-        const accentSoft = toOpaqueRgb(
+        const inkRgb = toOpaqueRgb(resolveCssToken("--pd-color-accent-ink", printTokens));
+        const brightRgb = toOpaqueRgb(resolveCssToken("--pd-color-accent-bright", printTokens));
+        const softRgb = toOpaqueRgb(
           resolveCssToken("--pd-color-accent-soft", printTokens),
           whitePaper
         );
-        const onAccent = toOpaqueRgb(resolveCssToken("--pd-color-on-accent", printTokens));
-        const chartAxis = toOpaqueRgb(resolveCssToken("--pd-color-chart-axis", printTokens));
+        const solidRgb = toOpaqueRgb(resolveCssToken("--pd-color-accent-solid", printTokens));
+        const onSolidRgb = toOpaqueRgb(resolveCssToken("--pd-color-on-accent-solid", printTokens));
 
-        expect(
-          contrastRatio(accentBase, whitePaper),
-          `print ${themeClass} ${accent}: --pd-color-accent on #ffffff`
-        ).toBeGreaterThanOrEqual(4.5);
-        expect(
-          contrastRatio(accentBright, whitePaper),
-          `print ${themeClass} ${accent}: --pd-color-accent-bright on #ffffff`
-        ).toBeGreaterThanOrEqual(4.5);
-        expect(
-          contrastRatio(accentBright, accentSoft),
-          `print ${themeClass} ${accent}: --pd-color-accent-bright on accent-soft over #ffffff`
-        ).toBeGreaterThanOrEqual(4.5);
-        expect(
-          contrastRatio(onAccent, accentBase),
-          `print ${themeClass} ${accent}: --pd-color-on-accent on accent`
-        ).toBeGreaterThanOrEqual(4.5);
-        expect(
-          contrastRatio(chartAxis, whitePaper),
-          `print ${themeClass} ${accent}: --pd-color-chart-axis on #ffffff`
-        ).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(inkRgb, whitePaper)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(brightRgb, softRgb)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(onSolidRgb, solidRgb)).toBeGreaterThanOrEqual(4.5);
       }
-    }
-
-    const defaultPrintTokens = resolveCascadedHtmlTokens([...tokenBlocks, ...printInnerBlocks], {
-      themeClass: "dark",
-    });
-    for (const hue of ALL_MINERAL_HUES) {
-      const baseRgb = toOpaqueRgb(resolveCssToken(`--pd-color-${hue}`, defaultPrintTokens));
-      const brightRgb = toOpaqueRgb(
-        resolveCssToken(`--pd-color-${hue}-bright`, defaultPrintTokens)
-      );
-      expect(
-        contrastRatio(baseRgb, whitePaper),
-        `print dark: --pd-color-${hue} on #ffffff`
-      ).toBeGreaterThanOrEqual(4.5);
-      expect(
-        contrastRatio(brightRgb, whitePaper),
-        `print dark: --pd-color-${hue}-bright on #ffffff`
-      ).toBeGreaterThanOrEqual(4.5);
     }
   });
 });

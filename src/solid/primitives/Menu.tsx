@@ -1,46 +1,56 @@
-import type { JSX } from "@solidjs/web";
-import { createEffect, createSignal, createUniqueId, For, Show } from "solid-js";
+import { type JSX, Portal } from "@solidjs/web";
+import { createEffect, createMemo, createSignal, createUniqueId, For, Show } from "solid-js";
 import { Button, type ButtonSize, type ButtonVariant } from "./Button";
 
 export interface MenuItem {
-  id: string;
-  label: string;
-  onSelect: () => void;
-  disabled?: boolean | undefined;
-  tone?: "default" | "danger" | undefined;
+  readonly id: string;
+  readonly label: string;
+  readonly onSelect: () => void;
+  readonly disabled?: boolean | undefined;
+  readonly tone?: "default" | "danger" | undefined;
   /** Highlights the active selection with a subtle checkmark and `aria-current="true"`. */
-  selected?: boolean | undefined;
-  icon?: JSX.Element | undefined;
+  readonly selected?: boolean | undefined;
+  /** Renders as `role="menuitemcheckbox"` with `aria-checked` state. */
+  readonly checked?: boolean | undefined;
+  /** Close menu on activation (default: `true`; set `false` for multi-select checkboxes). */
+  readonly closeOnSelect?: boolean | undefined;
+  readonly icon?: JSX.Element | undefined;
+  /** Optional trailing metadata, count, or keyboard shortcut slot. */
+  readonly trailing?: JSX.Element | undefined;
   /** Renders a hairline divider above this item. */
-  separatorBefore?: boolean | undefined;
+  readonly separatorBefore?: boolean | undefined;
 }
 
 export interface MenuProps {
-  items: readonly MenuItem[];
+  readonly items: readonly MenuItem[];
   /** Trigger button content (text, icon, or icon + label). */
-  trigger: JSX.Element;
+  readonly trigger: JSX.Element;
   /** Accessible label for the trigger button (required for icon-only triggers). */
-  ariaLabel?: string | undefined;
+  readonly ariaLabel?: string | undefined;
   /** Accessible label for the popup menu (defaults to `ariaLabel`). */
-  menuLabel?: string | undefined;
+  readonly menuLabel?: string | undefined;
   /** Horizontal alignment of the popup relative to the trigger (default: "end"). */
-  align?: "start" | "end" | undefined;
-  triggerVariant?: ButtonVariant | undefined;
-  triggerSize?: ButtonSize | undefined;
-  triggerClass?: string | undefined;
-  menuClass?: string | undefined;
-  class?: string | undefined;
-  disabled?: boolean | undefined;
+  readonly align?: "start" | "end" | undefined;
+  readonly triggerVariant?: ButtonVariant | undefined;
+  readonly triggerSize?: ButtonSize | undefined;
+  readonly triggerShape?: "default" | "icon" | undefined;
+  readonly triggerClass?: string | undefined;
+  readonly menuClass?: string | undefined;
+  readonly class?: string | undefined;
+  readonly disabled?: boolean | undefined;
   /** Optional controlled open state. */
-  open?: boolean | undefined;
-  onOpenChange?: ((open: boolean) => void) | undefined;
+  readonly open?: boolean | undefined;
+  readonly onOpenChange?: ((open: boolean) => void) | undefined;
 }
+
+const VIEWPORT_MARGIN_PX = 8;
+const MENU_GAP_PX = 6;
+const MENU_ITEM_SELECTOR =
+  '[role="menuitem"]:not([disabled]), [role="menuitemcheckbox"]:not([disabled])';
 
 function getEnabledMenuItems(menuEl: HTMLDivElement | undefined): HTMLButtonElement[] {
   if (!menuEl) return [];
-  return Array.from(
-    menuEl.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not([disabled])')
-  );
+  return Array.from(menuEl.querySelectorAll<HTMLButtonElement>(MENU_ITEM_SELECTOR));
 }
 
 function findNextTypeaheadItem(
@@ -79,70 +89,145 @@ function resolveMenuNavigationTarget(
   return undefined;
 }
 
-function MenuItemButton(props: { item: MenuItem; onActivate: (item: MenuItem) => void }) {
-  const isDanger = () => props.item.tone === "danger";
+function positionMenuPopup(
+  triggerEl: HTMLButtonElement | undefined,
+  menuEl: HTMLDivElement | undefined,
+  align: "start" | "end"
+): "top" | "bottom" {
+  if (!triggerEl || !menuEl || typeof window === "undefined") return "bottom";
+  const trig = triggerEl.getBoundingClientRect();
+  const menuRect = menuEl.getBoundingClientRect();
+  const menuW = menuRect.width || 180;
+  const menuH = menuRect.height || 160;
+  const vw = window.innerWidth || 1024;
+  const vh = window.innerHeight || 768;
+
+  const spaceBelow = vh - trig.bottom - VIEWPORT_MARGIN_PX;
+  const spaceAbove = trig.top - VIEWPORT_MARGIN_PX;
+  const placement: "top" | "bottom" =
+    spaceBelow < menuH + MENU_GAP_PX && spaceAbove > spaceBelow ? "top" : "bottom";
+
+  const rawTop = placement === "top" ? trig.top - menuH - MENU_GAP_PX : trig.bottom + MENU_GAP_PX;
+  const clampedTop = Math.max(
+    VIEWPORT_MARGIN_PX,
+    Math.min(vh - menuH - VIEWPORT_MARGIN_PX, rawTop)
+  );
+  const rawLeft = align === "start" ? trig.left : trig.right - menuW;
+  const clampedLeft = Math.max(
+    VIEWPORT_MARGIN_PX,
+    Math.min(vw - menuW - VIEWPORT_MARGIN_PX, rawLeft)
+  );
+
+  menuEl.style.top = `${Math.round(clampedTop)}px`;
+  menuEl.style.left = `${Math.round(clampedLeft)}px`;
+  return placement;
+}
+
+function MenuItemButton(props: {
+  item: MenuItem | undefined;
+  onActivate: (item: MenuItem) => void;
+}) {
+  const isDanger = () => props.item?.tone === "danger";
+  const isCheckbox = () => typeof props.item?.checked === "boolean";
   return (
-    <>
-      <Show when={props.item.separatorBefore}>
-        <div role="separator" class="my-1 h-px bg-border" />
-      </Show>
-      <button
-        type="button"
-        role="menuitem"
-        tabindex={-1}
-        disabled={Boolean(props.item.disabled)}
-        aria-disabled={props.item.disabled ? "true" : undefined}
-        aria-current={props.item.selected ? "true" : undefined}
-        onClick={() => props.onActivate(props.item)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            props.onActivate(props.item);
-          }
-        }}
-        class={[
-          "flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2.5 rounded-[var(--pd-radius-sm)] px-3 py-2 text-left text-sm font-medium transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-45 sm:min-h-[36px] sm:py-1.5 sm:text-xs",
-          isDanger()
-            ? "text-rose hover:bg-rose-soft focus:bg-rose-soft"
-            : "text-text hover:bg-surface-hover focus:bg-surface-hover",
-        ]}
-      >
-        <span class="flex min-w-0 items-center gap-2">
-          <Show when={props.item.icon}>
-            <span class="shrink-0" aria-hidden="true">
-              {props.item.icon}
-            </span>
+    <Show when={props.item}>
+      {(item) => (
+        <>
+          <Show when={item().separatorBefore}>
+            <div role="separator" class="my-1 h-px bg-border" />
           </Show>
-          <span class="truncate">{props.item.label}</span>
-        </span>
-        <Show when={props.item.selected}>
-          <svg
-            viewBox="0 0 20 20"
-            class="h-4 w-4 shrink-0 text-accent"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
+          <button
+            type="button"
+            role={isCheckbox() ? "menuitemcheckbox" : "menuitem"}
+            tabindex={-1}
+            disabled={Boolean(item().disabled)}
+            aria-disabled={item().disabled ? "true" : undefined}
+            aria-checked={isCheckbox() ? (item().checked ? "true" : "false") : undefined}
+            aria-current={!isCheckbox() && item().selected ? "true" : undefined}
+            onClick={() => props.onActivate(item())}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                props.onActivate(item());
+              }
+            }}
+            class={[
+              "flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2.5 rounded-[var(--pd-radius-control)] px-3 py-2 text-left text-sm font-medium transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-45 sm:min-h-[36px] sm:py-1.5 sm:text-xs",
+              isDanger()
+                ? "text-rose hover:bg-rose-soft focus:bg-rose-soft"
+                : "text-text hover:bg-surface-hover focus:bg-surface-hover",
+            ]}
           >
-            <path d="M4.5 10.5 8 14l7.5-8" />
-          </svg>
-        </Show>
-      </button>
-    </>
+            <span class="flex min-w-0 items-center gap-2">
+              <Show when={isCheckbox()}>
+                <span
+                  aria-hidden="true"
+                  class={[
+                    "flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors motion-reduce:transition-none",
+                    item().checked
+                      ? "border-accent-solid bg-accent-solid text-on-accent-solid"
+                      : "border-border-strong bg-surface-sunken",
+                  ]}
+                >
+                  <Show when={item().checked}>
+                    <svg
+                      viewBox="0 0 16 16"
+                      class="h-3 w-3"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M3.5 8.5 6.5 11.5 12.5 4.5" />
+                    </svg>
+                  </Show>
+                </span>
+              </Show>
+              <Show when={item().icon}>
+                <span class="shrink-0" aria-hidden="true">
+                  {item().icon}
+                </span>
+              </Show>
+              <span class="truncate">{item().label}</span>
+            </span>
+            <span class="flex shrink-0 items-center gap-2">
+              <Show when={item().trailing}>
+                <span class="text-xs text-muted">{item().trailing}</span>
+              </Show>
+              <Show when={!isCheckbox() && item().selected}>
+                <svg
+                  viewBox="0 0 20 20"
+                  class="h-4 w-4 shrink-0 text-accent"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M4.5 10.5 8 14l7.5-8" />
+                </svg>
+              </Show>
+            </span>
+          </button>
+        </>
+      )}
+    </Show>
   );
 }
 
 /**
- * Accessible WAI-ARIA Menu Button primitive (`role="menu"` / `role="menuitem"`).
- * Supports ArrowDown/ArrowUp/Home/End/typeahead navigation, Escape & outside-click
- * dismissal, initial item focus, trigger focus restoration, and >=44px mobile targets.
+ * Accessible portaled WAI-ARIA Menu Button primitive (`role="menu"`, `menuitem`,
+ * `menuitemcheckbox`) with viewport-edge flip positioning, trailing metadata slots,
+ * Arrow/Home/End/typeahead navigation, and trigger focus restoration.
  */
 export function Menu(props: MenuProps) {
   const menuId = createUniqueId();
   const triggerId = `${menuId}-trigger`;
   const [internalOpen, setInternalOpen] = createSignal(false);
+  const [placement, setPlacement] = createSignal<"top" | "bottom">("bottom");
 
   let containerRef: HTMLDivElement | undefined;
   let triggerRef: HTMLButtonElement | undefined;
@@ -171,16 +256,23 @@ export function Menu(props: MenuProps) {
 
   const activateItem = (item: MenuItem) => {
     if (item.disabled) return;
-    closeAndRestoreFocus();
+    if (item.closeOnSelect !== false) {
+      closeAndRestoreFocus();
+    }
     item.onSelect();
   };
 
   createEffect(
-    () => isOpen(),
-    (open) => {
+    () => ({ open: isOpen(), align: props.align ?? "end" }),
+    ({ open, align }) => {
       if (!open || typeof document === "undefined") return;
       const focusTarget = pendingFocus;
       pendingFocus = "first";
+
+      const syncPosition = () => {
+        setPlacement(positionMenuPopup(triggerRef, menuRef, align));
+      };
+      syncPosition();
 
       const enabledItems = getEnabledMenuItems(menuRef);
       const initial =
@@ -188,13 +280,18 @@ export function Menu(props: MenuProps) {
       initial?.focus();
 
       const onOutsidePointerDown = (e: PointerEvent) => {
-        if (!containerRef?.contains(e.target as Node)) {
+        const target = e.target as Node | null;
+        if (!containerRef?.contains(target) && !menuRef?.contains(target)) {
           setOpenState(false);
         }
       };
       document.addEventListener("pointerdown", onOutsidePointerDown, { capture: true });
+      window.addEventListener("resize", syncPosition, { passive: true });
+      window.addEventListener("scroll", syncPosition, { capture: true, passive: true });
       return () => {
         document.removeEventListener("pointerdown", onOutsidePointerDown, { capture: true });
+        window.removeEventListener("resize", syncPosition);
+        window.removeEventListener("scroll", syncPosition, { capture: true });
       };
     }
   );
@@ -257,6 +354,13 @@ export function Menu(props: MenuProps) {
     }
   };
 
+  const itemById = createMemo(() => {
+    const map = new Map<string, MenuItem>();
+    for (const item of props.items) map.set(item.id, item);
+    return map;
+  });
+  const itemIds = createMemo(() => props.items.map((item) => item.id));
+
   return (
     <div ref={containerRef} class={["relative inline-block", props.class]}>
       <Button
@@ -274,29 +378,36 @@ export function Menu(props: MenuProps) {
           else openMenu("first");
         }}
         onKeyDown={handleTriggerKeyDown}
-        class={props.triggerClass}
+        class={[
+          props.triggerShape === "icon"
+            ? "h-11 w-11 rounded-full p-0 sm:h-9 sm:w-9 sm:p-0"
+            : undefined,
+          props.triggerClass,
+        ]}
       >
         {props.trigger}
       </Button>
 
       <Show when={isOpen()}>
-        <div
-          ref={menuRef}
-          id={menuId}
-          role="menu"
-          aria-label={props.menuLabel ?? props.ariaLabel}
-          aria-labelledby={props.menuLabel || props.ariaLabel ? undefined : triggerId}
-          onKeyDown={handleMenuKeyDown}
-          class={[
-            "absolute top-full z-40 mt-1.5 min-w-[11rem] rounded-xl border border-border-strong bg-surface-elevated p-1.5 shadow-card-hover animate-fade-slide-in",
-            props.align === "start" ? "left-0" : "right-0",
-            props.menuClass,
-          ]}
-        >
-          <For each={props.items}>
-            {(item) => <MenuItemButton item={item} onActivate={activateItem} />}
-          </For>
-        </div>
+        <Portal>
+          <div
+            ref={menuRef}
+            id={menuId}
+            role="menu"
+            data-placement={placement()}
+            aria-label={props.menuLabel ?? props.ariaLabel}
+            aria-labelledby={props.menuLabel || props.ariaLabel ? undefined : triggerId}
+            onKeyDown={handleMenuKeyDown}
+            class={[
+              "fixed z-50 min-w-[12rem] rounded-[var(--pd-radius-tile)] border border-border-strong bg-surface-raised p-1.5 shadow-card-hover animate-fade-slide-in",
+              props.menuClass,
+            ]}
+          >
+            <For each={itemIds()}>
+              {(id) => <MenuItemButton item={itemById().get(id)} onActivate={activateItem} />}
+            </For>
+          </div>
+        </Portal>
       </Show>
     </div>
   );

@@ -10,7 +10,7 @@ import {
 } from "solid-js";
 
 const BASE_FIELD_CLASS =
-  "min-h-[44px] sm:min-h-[38px] w-full rounded-[var(--pd-radius-sm)] border border-muted/80 bg-surface-elevated px-3 py-2 text-base text-text placeholder:text-muted outline-none transition motion-reduce:transition-none focus:border-accent focus:ring-2 focus:ring-accent disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm";
+  "min-h-[44px] sm:min-h-[38px] w-full rounded-[var(--pd-radius-control)] border border-border-strong bg-surface-sunken px-3 py-2 text-base text-text placeholder:text-muted outline-none transition motion-reduce:transition-none focus:border-accent-solid focus:bg-surface-raised focus:ring-2 focus:ring-accent-solid/35 aria-[invalid=true]:border-rose aria-[invalid=true]:focus:border-rose aria-[invalid=true]:focus:ring-rose/35 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm";
 
 interface FieldContextValue {
   id: () => string;

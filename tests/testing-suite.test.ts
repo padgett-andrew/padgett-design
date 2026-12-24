@@ -299,13 +299,13 @@ describe("@apadgett/design/testing — describeDesignCompliance & auditDesignCom
     expect(ruleIds.filter((r) => r === "DESIGN-CHART-NO-LOCAL-UTILS")).toHaveLength(2);
   });
 
-  it("detects uppercase eyebrows, forbidden copy, and nested bordered containers (max-1 containment)", () => {
+  it("detects forbidden copy and nested bordered containers (max-1 containment) while permitting intentional micro uppercase labels", () => {
     const dir = createFixtureRepo({
       "src/Clutter.tsx": `
         export function Clutter() {
           return (
             <Card tonal={false}>
-              <p class="uppercase tracking-wider">Eyebrow</p>
+              <p class="uppercase tracking-wider">Table Header</p>
               <p>Welcome to Warm Midnight Sanctuary powered by AcmeVendor</p>
               <div class="border border-border rounded-xl p-3">Nested bordered box</div>
             </Card>
@@ -319,9 +319,7 @@ describe("@apadgett/design/testing — describeDesignCompliance & auditDesignCom
       checkPackageSync: false,
       forbiddenCopyPatterns: ["AcmeVendor"],
     });
-    expect(result.checks.noUppercaseEyebrows?.map((v) => v.ruleId)).toEqual([
-      "DESIGN-NO-UPPERCASE",
-    ]);
+    expect(result.checks.noUppercaseEyebrows).toBeUndefined();
     expect(result.checks.forbiddenCopy?.map((v) => v.ruleId)).toEqual([
       "DESIGN-FORBIDDEN-COPY",
       "DESIGN-FORBIDDEN-COPY",
@@ -333,10 +331,8 @@ describe("@apadgett/design/testing — describeDesignCompliance & auditDesignCom
     const ratcheted = auditDesignCompliance({
       rootDir: dir,
       checkPackageSync: false,
-      maxLegacyUppercase: 1,
       allowedNestedBorderFiles: ["src/Clutter.tsx"],
     });
-    expect(ratcheted.checks.noUppercaseEyebrows).toEqual([]);
     expect(ratcheted.checks.maxOneContainment).toEqual([]);
   });
 
@@ -424,9 +420,6 @@ describe("@apadgett/design/testing — describeDesignCompliance & auditDesignCom
     expect(result.checks.mobileTouchTargets?.map((v) => `${v.file}:${v.line}`)).toEqual([
       "src/NestedProps.tsx:12",
     ]);
-
-    // data-class="uppercase" is NOT mistaken for class="uppercase"
-    expect(result.checks.noUppercaseEyebrows).toEqual([]);
 
     // 2. Decimal store/reference numbers are NOT flagged as hex colors
     expect(result.checks.rawHexAndRgba).toEqual([]);

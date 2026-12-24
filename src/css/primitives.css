@@ -1,10 +1,18 @@
 /*
- * @apadgett/design — Shared Surface, Button, Pill & Atmospheric Primitives
+ * @apadgett/design — Shared Surface, Button, Pill & Atmospheric Primitives (v2.0)
+ *
+ * Three canonical surface tiers:
+ *   1. `.surface-hero` (alias: `.hero-card`) — editorial hero showcase card
+ *   2. `.surface-panel` (aliases: `.tonal-panel`, `.chart-card`) — primary tonal card
+ *      `.surface-panel-bordered` (alias: `.surface-card`) — optional hairline-bordered card
+ *      `.surface-panel-interactive` (aliases: `.tonal-panel-interactive`, `.surface-card-interactive`)
+ *   3. `.surface-tile` (alias: `.tonal-tile`) — borderless inner recessed tile
  */
 
 @import "./motion-print.css";
 
 @layer components {
+  .surface-hero,
   .hero-card {
     background: var(--pd-gradient-hero);
     border: 1px solid var(--pd-color-border);
@@ -14,53 +22,51 @@
     overflow: hidden;
   }
 
+  .surface-panel,
+  .tonal-panel,
+  .chart-card {
+    background: var(--pd-gradient-surface);
+    border-radius: var(--pd-radius-card);
+    box-shadow: var(--pd-shadow-card-sm);
+    transition:
+      border-color var(--pd-duration-base) var(--pd-ease-out),
+      transform var(--pd-duration-base) var(--pd-ease-out),
+      box-shadow var(--pd-duration-base) var(--pd-ease-out);
+  }
+
+  .surface-panel-bordered,
   .surface-card {
     background: var(--pd-gradient-surface);
     border: 1px solid var(--pd-color-border);
-    border-radius: var(--pd-radius-xl);
+    border-radius: var(--pd-radius-card);
     box-shadow: var(--pd-shadow-card-sm);
     transition:
-      border-color 0.2s ease,
-      transform 0.2s ease,
-      box-shadow 0.2s ease;
+      border-color var(--pd-duration-base) var(--pd-ease-out),
+      transform var(--pd-duration-base) var(--pd-ease-out),
+      box-shadow var(--pd-duration-base) var(--pd-ease-out);
   }
 
+  .surface-panel-interactive,
+  .tonal-panel-interactive,
   .surface-card-interactive {
     transition:
-      border-color 0.2s ease,
-      transform 0.2s ease,
-      box-shadow 0.2s ease;
+      border-color var(--pd-duration-base) var(--pd-ease-out),
+      transform var(--pd-duration-base) var(--pd-ease-out),
+      box-shadow var(--pd-duration-base) var(--pd-ease-out);
   }
 
+  .surface-panel-interactive:hover,
+  .tonal-panel-interactive:hover,
   .surface-card-interactive:hover {
     border-color: var(--pd-color-border-strong);
     transform: translateY(-2px);
     box-shadow: var(--pd-shadow-card-hover);
   }
 
-  .tonal-panel {
-    background: var(--pd-gradient-surface);
-    border-radius: var(--pd-radius-xl);
-    box-shadow: var(--pd-shadow-card-sm);
-    transition:
-      transform 0.2s ease,
-      box-shadow 0.2s ease;
-  }
-
-  .tonal-panel-interactive {
-    transition:
-      transform 0.2s ease,
-      box-shadow 0.2s ease;
-  }
-
-  .tonal-panel-interactive:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--pd-shadow-card-hover);
-  }
-
+  .surface-tile,
   .tonal-tile {
     background-color: var(--pd-color-surface-calm);
-    border-radius: var(--pd-radius-md);
+    border-radius: var(--pd-radius-tile);
   }
 
   .scroll-strip {
@@ -96,28 +102,6 @@
     padding-bottom: var(--safe-bottom, env(safe-area-inset-bottom, 0px));
   }
 
-  .sanctuary-card {
-    border-radius: var(--pd-radius-xl);
-    border: 1px solid var(--pd-color-border);
-    background-color: var(--pd-color-surface);
-    box-shadow: var(--pd-shadow-card-sm);
-  }
-
-  .sanctuary-subcard {
-    border-radius: var(--pd-radius-md);
-    background-color: var(--pd-color-surface-calm);
-  }
-
-  .chart-card {
-    background: var(--pd-gradient-surface);
-    border-radius: var(--pd-radius-xl);
-    box-shadow: var(--pd-shadow-card-sm);
-  }
-
-  html.light .chart-card {
-    box-shadow: 0 4px 18px rgba(28, 25, 23, 0.035);
-  }
-
   .bleed-mobile {
     margin-inline: -1rem;
     border-radius: 0;
@@ -126,22 +110,8 @@
   @media (min-width: 640px) {
     .bleed-mobile {
       margin-inline: 0;
-      border-radius: var(--pd-radius-xl);
+      border-radius: var(--pd-radius-card);
     }
-  }
-
-  .reflection-card {
-    background:
-      radial-gradient(ellipse at 15% 0%, var(--pd-glow-primary), transparent 60%),
-      var(--pd-color-surface-calm);
-    border: 1px solid var(--pd-color-border);
-    border-radius: var(--pd-radius-xl);
-    position: relative;
-    overflow: hidden;
-  }
-
-  html.light .reflection-card {
-    box-shadow: 0 6px 24px rgba(28, 25, 23, 0.035);
   }
 
   .glass-nav {
@@ -156,18 +126,28 @@
     align-items: center;
     gap: 0.375rem;
     padding: 0.25rem 0.7rem;
-    border-radius: 9999px;
+    border-radius: var(--pd-radius-pill);
     font-size: 0.75rem;
     font-weight: 500;
     letter-spacing: 0.01em;
     border: 1px solid transparent;
-    background: var(--pd-color-surface-elevated);
+    background: var(--pd-color-surface-sunken);
     color: var(--pd-color-text-secondary);
   }
 
   .pill-accent {
     background: var(--pd-color-accent-soft);
     color: var(--pd-color-accent-bright);
+  }
+
+  .pill-indigo {
+    background: var(--pd-color-indigo-soft);
+    color: var(--pd-color-indigo-bright);
+  }
+
+  .pill-blue {
+    background: var(--pd-color-blue-soft);
+    color: var(--pd-color-blue-bright);
   }
 
   .pill-sage {
@@ -178,11 +158,6 @@
   .pill-plum {
     background: var(--pd-color-plum-soft);
     color: var(--pd-color-plum-bright);
-  }
-
-  .pill-blue {
-    background: var(--pd-color-blue-soft);
-    color: var(--pd-color-blue-bright);
   }
 
   .pill-teal {
@@ -232,16 +207,16 @@
   }
 
   .skeleton {
-    border-radius: var(--pd-radius-md);
+    border-radius: var(--pd-radius-tile);
   }
 
   .skeleton-text {
     height: 0.875rem;
-    border-radius: 9999px;
+    border-radius: var(--pd-radius-pill);
   }
 
   .skeleton-circle {
-    border-radius: 9999px;
+    border-radius: var(--pd-radius-pill);
   }
 
   .btn-primary {
@@ -252,20 +227,21 @@
     min-height: 44px;
     padding: 0.625rem 1.125rem;
     border: 0;
-    border-radius: var(--pd-radius-sm);
+    border-radius: var(--pd-radius-control);
     cursor: pointer;
     font-family: inherit;
     font-size: 0.875rem;
     font-weight: 600;
-    background: var(--pd-color-accent);
-    color: var(--pd-color-on-accent);
+    background: var(--pd-color-accent-solid);
+    color: var(--pd-color-on-accent-solid);
+    box-shadow: var(--pd-shadow-raised);
     transition:
-      background-color 0.18s ease,
-      transform 0.15s ease;
+      background-color var(--pd-duration-fast) var(--pd-ease-out),
+      transform var(--pd-duration-fast) var(--pd-ease-out);
   }
 
   .btn-primary:hover {
-    background: var(--pd-color-accent-bright);
+    background: var(--pd-color-accent-solid-hover);
   }
 
   .btn-primary:focus-visible {
@@ -280,17 +256,18 @@
     gap: 0.5rem;
     min-height: 44px;
     padding: 0.625rem 1.125rem;
-    border: 1px solid var(--pd-color-border);
-    border-radius: var(--pd-radius-sm);
+    border: 1px solid var(--pd-color-border-strong);
+    border-radius: var(--pd-radius-control);
     cursor: pointer;
     font-family: inherit;
     font-size: 0.875rem;
     font-weight: 500;
-    background: var(--pd-color-surface-elevated);
+    background: var(--pd-color-surface-raised);
     color: var(--pd-color-text);
+    box-shadow: var(--pd-shadow-raised);
     transition:
-      background-color 0.18s ease,
-      border-color 0.18s ease;
+      background-color var(--pd-duration-fast) var(--pd-ease-out),
+      border-color var(--pd-duration-fast) var(--pd-ease-out);
   }
 
   .btn-secondary:hover {
@@ -330,12 +307,20 @@
   }
 
   .animate-fade-slide-in {
-    animation: pdFadeSlideIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    animation: pdFadeSlideIn var(--pd-duration-base) var(--pd-ease-out);
+  }
+
+  .animate-toast-in {
+    animation: pdToastIn var(--pd-duration-base) var(--pd-ease-out);
+  }
+
+  .animate-toast-out {
+    animation: pdToastOut var(--pd-duration-fast) var(--pd-ease-in) forwards;
   }
 
   .pd-sheet-motion {
     transition:
-      transform 0.22s ease,
-      max-height 0.22s ease;
+      transform var(--pd-duration-base) var(--pd-ease-out),
+      max-height var(--pd-duration-base) var(--pd-ease-out);
   }
 }

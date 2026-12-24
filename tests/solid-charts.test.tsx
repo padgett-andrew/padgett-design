@@ -365,4 +365,75 @@ describe("@apadgett/design/solid/charts hooks", () => {
     flush();
     expect(politeRegion.textContent).toBe("");
   });
+
+  it("renders composable ChartFrame, ChartHeader, ChartPlot, ChartGrid, ChartBand, ChartSeries (monotone + unique gradient), and ChartCrosshair", async () => {
+    const {
+      ChartBand,
+      ChartCrosshair,
+      ChartFrame,
+      ChartGrid,
+      ChartHeader,
+      ChartPlot,
+      ChartSeries,
+    } = await import("../src/solid/charts");
+
+    const labels = ["Mon", "Tue", "Wed", "Thu", "Fri"];
+    const lows = [42, 46, 51, 48, 44];
+    const medians = [50, 56, 62, 58, 53];
+    const highs = [58, 65, 72, 68, 61];
+
+    const { getByRole, container, getByText } = render(() => (
+      <ChartFrame
+        labels={labels}
+        yMin={35}
+        yMax={80}
+        yTicks={[40, 60, 80]}
+        yUnit="°"
+        announcePoint={(idx) => `${labels[idx]}: ${medians[idx]}°`}
+        liveRegionLabel="Forecast readout"
+      >
+        <ChartHeader
+          title="Weekly Outlook"
+          summary={<span>Summary state</span>}
+          renderActive={(idx) => <span>{`Active ${labels[idx]}: ${medians[idx]}°`}</span>}
+        />
+        <ChartPlot ariaLabel="Weekly temperature trend">
+          <ChartGrid />
+          <ChartBand lower={lows} upper={highs} />
+          <ChartSeries values={medians} area />
+          <ChartCrosshair />
+        </ChartPlot>
+      </ChartFrame>
+    ));
+    flush();
+
+    expect(getByText("Weekly Outlook")).toBeTruthy();
+    expect(getByText("Summary state")).toBeTruthy();
+
+    const svg = getByRole("img", { name: "Weekly temperature trend" }) as unknown as SVGSVGElement;
+    expect(svg.getAttribute("viewBox")).toMatch(/^0 0 \d+ 228$/);
+    expect(svg.getAttribute("class")).toContain("touch-pan-y");
+
+    // Unique <linearGradient> ID + >= 12px SVG labels + smooth monotone C commands
+    const grad = svg.querySelector("linearGradient");
+    expect(grad?.id).toBeTruthy();
+    const texts = Array.from(svg.querySelectorAll("text"));
+    expect(texts.length).toBeGreaterThanOrEqual(5);
+    for (const t of texts) expect(t.getAttribute("font-size")).toBe("12");
+
+    const paths = Array.from(svg.querySelectorAll("path"));
+    expect(paths.some((p) => (p.getAttribute("d") ?? "").includes(" C "))).toBe(true);
+
+    // Keyboard scrub updates ChartHeader readout, ChartLiveRegion, Crosshair, and reveals Unpin
+    svg.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    flush();
+    expect(getByText("Active Mon: 50°")).toBeTruthy();
+    expect(getByRole("status", { name: "Forecast readout" }).textContent).toBe("Mon: 50°");
+    expect(container.querySelector("circle")).toBeTruthy();
+
+    const unpinBtn = getByRole("button", { name: "Unpin" });
+    unpinBtn.click();
+    flush();
+    expect(getByText("Summary state")).toBeTruthy();
+  });
 });

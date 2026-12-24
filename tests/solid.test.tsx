@@ -49,39 +49,40 @@ describe("@apadgett/design/solid components", () => {
     const btn = getByRole("button", { name: "Save" }) as HTMLButtonElement;
     expect(btn.disabled).toBe(true);
     expect(btn.className).toContain("sm:min-h-[40px]");
-    expect(btn.className).toContain("rounded-[var(--pd-radius-sm)]");
+    expect(btn.className).toContain("rounded-[var(--pd-radius-control)]");
+    expect(btn.className).toContain("bg-accent-solid");
     fireEvent.click(btn);
     expect(onClick).not.toHaveBeenCalled();
   });
 
-  it("renders Badge tones and updates SegmentedControl selection", () => {
+  it("renders Badge tones and updates SegmentedControl radiogroup selection with readonly options", () => {
     const [val, setVal] = createSignal<"a" | "b">("a");
+    const readonlyOpts = [
+      { value: "a", label: "First" },
+      { value: "b", label: "Second", badge: 3 },
+    ] as const;
     const { getByRole, getByText } = render(() => (
       <>
         <Badge tone="teal">Weather</Badge>
-        <SegmentedControl
-          value={val()}
-          onChange={setVal}
-          options={[
-            { value: "a", label: "First" },
-            { value: "b", label: "Second", badge: 3 },
-          ]}
-        />
+        <SegmentedControl value={val()} onChange={setVal} options={readonlyOpts} />
       </>
     ));
     expect(getByText("Weather")).toBeTruthy();
-    const secondBtn = getByRole("button", { name: /Second/ });
+    expect(getByRole("radiogroup")).toBeTruthy();
+    const secondBtn = getByRole("radio", { name: /Second/ });
     expect(secondBtn.className).toContain("min-h-[44px]");
     expect(secondBtn.className).toContain("min-w-[44px]");
     expect(secondBtn.className).toContain("sm:min-w-0");
     fireEvent.click(secondBtn);
     flush();
     expect(val()).toBe("b");
+    expect(secondBtn.getAttribute("aria-checked")).toBe("true");
   });
 
-  it("uses *-bright foregrounds over *-soft backgrounds across all soft Badge tones including terracotta and cerulean", () => {
+  it("uses *-bright foregrounds over *-soft backgrounds across all soft Badge tones including indigo, terracotta, and cerulean", () => {
     const softTones: Exclude<BadgeTone, "neutral">[] = [
       "accent",
+      "indigo",
       "blue",
       "sage",
       "plum",
@@ -173,6 +174,7 @@ describe("@apadgett/design/solid components", () => {
     expect(errorEl.getAttribute("role")).toBe("alert");
     expect(unitSelect.getAttribute("aria-describedby")).toBe(errorEl.id);
     expect(unitSelect.getAttribute("aria-invalid")).toBe("true");
+    expect(unitSelect.className).toContain("aria-[invalid=true]:border-rose");
 
     const notesTextarea = getByLabelText("Notes") as HTMLTextAreaElement;
     expect(notesTextarea.tagName).toBe("TEXTAREA");
@@ -205,21 +207,31 @@ describe("@apadgett/design/solid components", () => {
     expect(textarea.tagName).toBe("TEXTAREA");
   });
 
-  it("renders ProgressBar with ARIA progressbar semantics, plum tone support, and zero inline style attributes", () => {
+  it("renders ProgressBar with ARIA progressbar semantics, CSS scaleX pill animation, bandRange, and solid tone support", () => {
     const { getByRole, container } = render(() => (
       <div>
         <ProgressBar pct={72} tone="sage" bandRange={[60, 85]} aria-label="Savings progress" />
         <ProgressBar pct={45} tone="plum" aria-label="Home services status" />
       </div>
     ));
+    flush();
 
     const bar = getByRole("progressbar", { name: "Savings progress" });
     expect(bar.getAttribute("aria-valuenow")).toBe("72");
     expect(bar.getAttribute("aria-valuemin")).toBe("0");
     expect(bar.getAttribute("aria-valuemax")).toBe("100");
-    expect(container.innerHTML).not.toMatch(/\sstyle=/i);
-    expect(container.querySelectorAll("svg rect").length).toBe(3);
-    expect(container.innerHTML).toContain("fill-plum");
+    expect(container.querySelectorAll("svg").length).toBe(0);
+
+    const fill = bar.querySelector<HTMLElement>("[data-progress-fill]")!;
+    expect(fill.className).toContain("origin-left");
+    expect(fill.className).toContain("transition-transform");
+    expect(fill.className).toContain("bg-sage-solid");
+    expect(fill.style.transform).toBe("scaleX(0.7200)");
+
+    const band = bar.querySelector<HTMLElement>("[data-progress-band]")!;
+    expect(band.style.left).toBe("60%");
+    expect(band.style.width).toBe("25%");
+    expect(container.innerHTML).toContain("bg-plum-solid");
   });
 
   it("renders Skeleton variants, boundary line counts, and accessible status semantics without borders", () => {
@@ -241,11 +253,9 @@ describe("@apadgett/design/solid components", () => {
 
     expect(container.innerHTML).not.toContain("border-border");
 
-    // 1 rect + 1 circle + 5 single clamped text lines + 3 floored text lines + 2 blank-label rects + 2 labeled text lines = 14 .skeleton elements
     const allSkeletonNodes = container.querySelectorAll(".skeleton");
     expect(allSkeletonNodes.length).toBe(14);
 
-    // Floored 3.9 -> 3 lines with final line w-3/4
     const rootChildren = Array.from(container.firstElementChild!.children);
     const flooredStack = rootChildren[7] as HTMLElement;
     const flooredLines = flooredStack.querySelectorAll(".skeleton.skeleton-text");
@@ -256,7 +266,6 @@ describe("@apadgett/design/solid components", () => {
     expect(flooredStack.getAttribute("aria-hidden")).toBe("true");
     expect(flooredStack.getAttribute("role")).toBeNull();
 
-    // Blank & whitespace-only aria-labels stay aria-hidden without role or aria-label
     for (const idx of [8, 9]) {
       const node = rootChildren[idx] as HTMLElement;
       expect(node.getAttribute("aria-hidden")).toBe("true");
@@ -264,13 +273,12 @@ describe("@apadgett/design/solid components", () => {
       expect(node.getAttribute("aria-label")).toBeNull();
     }
 
-    // Trimmed non-empty aria-label sets role="status" and omits aria-hidden
     const statusEl = getByRole("status", { name: "Loading balance" });
     expect(statusEl.getAttribute("aria-hidden")).toBeNull();
     expect(statusEl.querySelectorAll(".skeleton.skeleton-text").length).toBe(2);
   });
 
-  it("defaults Card to borderless tonal-panel while supporting tonal={false}, variant='bordered', EmptyState, and PageSkeleton", () => {
+  it("defaults Card to borderless surface-panel while supporting tonal={false}, variant='bordered', EmptyState, and PageSkeleton", () => {
     const { getByText, container } = render(() => (
       <>
         <Card>Default Tonal Panel</Card>
@@ -284,15 +292,15 @@ describe("@apadgett/design/solid components", () => {
       </>
     ));
     const defaultCard = getByText("Default Tonal Panel");
-    expect(defaultCard.className).toContain("tonal-panel");
-    expect(defaultCard.className).not.toContain("surface-card");
+    expect(defaultCard.className).toContain("surface-panel");
+    expect(defaultCard.className).not.toContain("surface-panel-bordered");
     const explicitTonalCard = getByText("Explicit Tonal Panel");
-    expect(explicitTonalCard.className).toContain("tonal-panel");
+    expect(explicitTonalCard.className).toContain("surface-panel");
     const borderedFlagCard = getByText("Bordered Flag Panel");
-    expect(borderedFlagCard.className).toContain("surface-card");
-    expect(borderedFlagCard.className).toContain("surface-card-interactive");
+    expect(borderedFlagCard.className).toContain("surface-panel-bordered");
+    expect(borderedFlagCard.className).toContain("surface-panel-interactive");
     const borderedVariantCard = getByText("Bordered Variant Panel");
-    expect(borderedVariantCard.className).toContain("surface-card");
+    expect(borderedVariantCard.className).toContain("surface-panel-bordered");
     expect(container.innerHTML).not.toContain("border-dashed");
     expect(container.innerHTML).not.toContain("border-border");
     expect(container.querySelectorAll(".skeleton").length).toBe(3);
@@ -339,21 +347,18 @@ describe("@apadgett/design/solid components", () => {
     expect(dialog.getAttribute("data-reduced-motion")).toBe("false");
     expect(addEventListener).toHaveBeenCalledWith("change", expect.any(Function));
 
-    // Toggle reduced motion ON dynamically
     matchesReduced = true;
     for (const cb of listeners) cb({ matches: true } as MediaQueryListEvent);
     flush();
     expect(dialog.className).toContain("transition-none");
     expect(dialog.getAttribute("data-reduced-motion")).toBe("true");
 
-    // Toggle reduced motion OFF dynamically
     matchesReduced = false;
     for (const cb of listeners) cb({ matches: false } as MediaQueryListEvent);
     flush();
     expect(dialog.className).toContain("pd-sheet-motion");
     expect(dialog.getAttribute("data-reduced-motion")).toBe("false");
 
-    // Close sheet and confirm listener cleanup
     setOpen(false);
     flush();
     expect(removeEventListener).toHaveBeenCalledWith("change", expect.any(Function));
@@ -384,7 +389,7 @@ describe("@apadgett/design/solid components", () => {
     }
   });
 
-  it("shows and dismisses Toast notifications, uses assertive alert for errors, caps stack, and clears timers on dismiss/unmount", () => {
+  it("shows and animates out Toast notifications, uses assertive alert for errors, caps stack, and clears timers on dismiss/unmount", () => {
     vi.useFakeTimers();
     const clearTimeoutSpy = vi.spyOn(globalThis, "clearTimeout");
 
@@ -405,33 +410,32 @@ describe("@apadgett/design/solid components", () => {
       </ToastProvider>
     ));
 
-    // Success toast uses role="status" + aria-live="polite"
     fireEvent.click(getByRole("button", { name: "Success" }));
     flush();
     const statusRegion = getByRole("status");
     expect(statusRegion.getAttribute("aria-live")).toBe("polite");
     expect(queryByText("Saved!")).toBeTruthy();
 
-    // Duplicate message does not create a second toast
     fireEvent.click(getByRole("button", { name: "Success" }));
     flush();
     expect(document.querySelectorAll('[role="status"]').length).toBe(1);
 
-    // Manual dismiss clears pending timer
+    // Manual dismiss marks toast exiting and removes after exit duration
     clearTimeoutSpy.mockClear();
     fireEvent.click(getByRole("button", { name: /Dismiss notification: Saved!/ }));
     flush();
-    expect(queryByText("Saved!")).toBeNull();
+    expect(document.querySelector('[data-toast-item][data-exiting="true"]')).toBeTruthy();
     expect(clearTimeoutSpy).toHaveBeenCalled();
+    vi.advanceTimersByTime(180);
+    flush();
+    expect(queryByText("Saved!")).toBeNull();
 
-    // Error toast uses role="alert" + aria-live="assertive"
     fireEvent.click(getByRole("button", { name: "Error" }));
     flush();
     const alertRegion = getByRole("alert");
     expect(alertRegion.getAttribute("aria-live")).toBe("assertive");
     expect(queryByText("Sync failed")).toBeTruthy();
 
-    // Stack cap evicts oldest toast when maxToasts is exceeded
     fireEvent.click(getByRole("button", { name: "One" }));
     fireEvent.click(getByRole("button", { name: "Two" }));
     flush();
@@ -439,7 +443,6 @@ describe("@apadgett/design/solid components", () => {
     expect(queryByText("Toast One")).toBeTruthy();
     expect(queryByText("Toast Two")).toBeTruthy();
 
-    // Unmount clears remaining timers cleanly
     clearTimeoutSpy.mockClear();
     unmount();
     flush();

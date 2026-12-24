@@ -110,10 +110,9 @@ export function describeDesignCompliance(options: DesignComplianceOptions): void
       assertClean(api, getResult().checks.noInlineStyles ?? []);
     });
 
-    api.it("enforces anti-clutter copy, zero uppercase eyebrows, and max-1 containment", () => {
+    api.it("enforces anti-clutter copy and max-1 containment", () => {
       const result = getResult();
       assertClean(api, [
-        ...(result.checks.noUppercaseEyebrows ?? []),
         ...(result.checks.forbiddenCopy ?? []),
         ...(result.checks.maxOneContainment ?? []),
       ]);
@@ -129,7 +128,7 @@ export function describeDesignCompliance(options: DesignComplianceOptions): void
 
 /**
  * Registers Vitest WCAG 2.1 AA contrast assertions for a signature `@apadgett/design`
- * accent across Dark and Light modes and all 6 opaque surfaces.
+ * accent across Dark and Light modes and all canonical opaque surfaces.
  */
 export function describeAccentContrastMatrix(
   accent: AccentName,
@@ -140,7 +139,7 @@ export function describeAccentContrastMatrix(
 
   api.describe(name, () => {
     api.it(
-      `meets WCAG 2.1 AA across Dark and Light modes for "${accent}" on all 6 opaque surfaces`,
+      `meets WCAG 2.1 AA across Dark and Light modes for "${accent}" (solid + ink) across all opaque surfaces`,
       () => {
         assertClean(
           api,

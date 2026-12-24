@@ -1,6 +1,6 @@
 # `@apadgett/design`
 
-Shared CSS-first design system, machine-readable token catalog, SolidJS 2 UI kit, and executable compliance test suite for `apadgett-com`, `padgett-home`, `personal-finance`, `macros`, `weather`, and (hygiene-only) `kantorei`.
+Shared single-source design system, dual-role mineral token catalog, Vite theme-boot plugin, monotone-spline composable chart kit, SolidJS 2 UI primitives, and executable compliance test suite for `apadgett-com`, `personal-finance`, `weather`, `macros`, `padgett-home`, and (`swipe` + UI hygiene) `kantorei`.
 
 ## Installation
 
@@ -9,23 +9,33 @@ Pin to a release tag in `package.json` (ensure `.npmrc` includes `allow-git=root
 ```json
 {
   "dependencies": {
-    "@apadgett/design": "github:padgett-andrew/padgett-design#v1.7.0"
+    "@apadgett/design": "github:padgett-andrew/padgett-design#v2.0.0"
   }
 }
 ```
 
 ## Exports & Usage
 
-### Tailwind CSS v4 Apps (Astro, SolidJS / Vite)
+### Tailwind CSS v4 Apps (Single-Line Import)
 ```css
 @import "tailwindcss";
-@import "@apadgett/design/fonts.css";
-@import "@apadgett/design/tailwind.css";
-@import "@apadgett/design/base.css";
-@import "@apadgett/design/primitives.css";
+@import "@apadgett/design/all.css";
 ```
 
-Set `<html lang="en" data-accent="blue">` using your app's signature accent (`blue`, `sage`, `plum`, `terracotta`, `cerulean`, plus optional `teal`, `amber`, `violet`).
+Individual CSS layers (`fonts.css`, `tokens.css`, `accents.css`, `tailwind.css`, `base.css`, `primitives.css`) remain exported for custom or non-Tailwind setups.
+
+Set `<html lang="en" data-accent="indigo">` using your app's signature accent (`indigo` / `blue` alias, `sage`, `plum`, `terracotta`, `cerulean`, plus `teal`, `amber`, `violet`).
+
+### Automatic Zero-FOWT Theme Boot (`@apadgett/design/vite`)
+Stop manually copying and byte-syncing `public/theme-init.js`:
+
+```ts
+import { themeInitPlugin } from "@apadgett/design/vite";
+
+export default defineConfig({
+  plugins: [tailwindcss(), solid(), themeInitPlugin({ storageKey: "my-app-theme" })],
+});
+```
 
 ### Machine-Readable Tokens & SSR Theme Boot (`@apadgett/design/tokens`)
 ```ts
@@ -37,47 +47,60 @@ import {
 } from "@apadgett/design/tokens";
 ```
 
-Static JSON artifacts are also exported at `@apadgett/design/tokens.json` and `@apadgett/design/manifest` (`design-manifest.json`).
+Static JSON artifacts are exported at `@apadgett/design/tokens.json` and `@apadgett/design/manifest` (`design-manifest.json`).
+
+### Composable Monotone-Spline Charts (`@apadgett/design/solid/charts` & `@apadgett/design/charts`)
+```tsx
+import {
+  ChartBand,
+  ChartCrosshair,
+  ChartFrame,
+  ChartGrid,
+  ChartHeader,
+  ChartPlot,
+  ChartSeries,
+} from "@apadgett/design/solid/charts";
+```
+
+`<ChartFrame>` and `<ChartPlot>` automatically wire 1:1 `ResizeObserver` width measurement, `touch-pan-y` scrubbing, keyboard navigation, `<ChartLiveRegion>`, unique gradient `<defs>` IDs, and Fritsch-Carlson monotone cubic spline curves (`curve="monotone"`).
+
+### SolidJS 2 UI Kit (`@apadgett/design/solid`) & Swipe Core (`@apadgett/design/swipe`)
+- **Surfaces & Navigation:** `Card` (`CardButton`, `CardLink`), `MetricTile`, `SegmentedControl` (WAI-ARIA `radiogroup` with raised sliding thumb), `Tabs` / `TabPanel`, `Disclosure`, `Menu` (portaled with flip positioning, `menuitemcheckbox`, and trailing slots), `SkipLink`, `Tooltip`
+- **Actions & Forms:** `Button`, `IconButton`, `ConfirmButton`, `Field` / `Input` / `Select` / `Textarea`, `Checkbox`, `Switch`, `Slider`, `ProgressBar` (GPU-composited CSS `scaleX()` pill)
+- **Feedback, Motion & Theme:** `Badge`, `EmptyState`, `Skeleton`, `PageSkeleton`, `Sheet` (native `<dialog>` + swipe dismiss + `@starting-style` entrance), `ConfirmDialog`, `ToastProvider` (Undo actions, live horizontal swipe follow, exit motion), `ThemeProvider` (hydration-safe mount sync), `ThemeSegmentedControl`, `ThemeToggleButton`
+- **Framework-Agnostic Swipe Core (`@apadgett/design/swipe`):** Zero-Solid bottom-sheet drag and velocity physics (used by `kantorei` and Solid `Sheet`).
 
 ### Executable Design Compliance (`@apadgett/design/testing`)
-Drop a ~15-line invariant test into any Vitest consumer repo:
-
 ```ts
 import path from "node:path";
 import { describeAccentContrastMatrix, describeDesignCompliance } from "@apadgett/design/testing";
 
 describeDesignCompliance({
   rootDir: path.resolve(import.meta.dirname, ".."),
-  themeInitPath: "public/theme-init.js",
 });
 
-describeAccentContrastMatrix("blue");
+describeAccentContrastMatrix("indigo");
 ```
 
-Custom-branded apps (such as `kantorei`) can import the brand-agnostic `describeUiHygiene({ rootDir, contrastPairs })` suite for a11y, reduced-motion, mobile ergonomics, CSP inline-style, and WCAG 2.1 AA contrast checks.
+Custom-branded apps (`kantorei`) can import brand-agnostic `describeUiHygiene({ rootDir, contrastPairs })`.
 
-### SolidJS 2 UI Kit (`@apadgett/design/solid`), Chart Helpers (`@apadgett/design/charts`) & Swipe Core (`@apadgett/design/swipe`)
-Import `Button`, `Badge`, `Card` (non-interactive tonal by default; `CardButton` / `CardLink` for semantic clickable cards), `Menu`, `SkipLink`, `SegmentedControl`, `Field`/`Input`/`Select`/`Textarea`, `ProgressBar`, `EmptyState`, `Skeleton`, `PageSkeleton`, `Sheet`, `ConfirmDialog`, `ConfirmButton`, `ThemeProvider`, `ThemeSegmentedControl`, `ThemeToggleButton`, `ToastProvider` (with optional Undo/action buttons), `ChartLiveRegion`, `createChartWidth`, and `createChartTouchScrub` from `@apadgett/design/solid`. Framework-agnostic bottom-sheet swipe physics are also exported directly from `@apadgett/design/swipe` (zero Solid dependency).
+## What's New in `v2.0.0`
 
-### Bundled Agent Skills (`skills/`)
-Ships reusable workflow skills under `skills/` (including [skills/copy-restraint/SKILL.md](./skills/copy-restraint/SKILL.md)) alongside [DESIGN.md](./DESIGN.md) for consumer repositories.
-
-## What's New in `v1.7.0`
-
-- **Interactive Chart A11y by Default:** `createChartTouchScrub` now requires `count` and returns `svgProps` (`tabindex`, `role="img"`, `aria-roledescription`, pointer + keyboard handlers), paired with `ChartLiveRegion` (`@apadgett/design/solid`) and `DESIGN-CHART-KEYBOARD` / `DESIGN-CHART-LIVE-REGION` compliance rules (`@apadgett/design/testing`).
-- **Toast Undo Actions & Live-Region Hardening:** Moved `aria-atomic="true"` onto individual toast items, keyed toast rendering by stable ID for clean deduplication, isolated hover vs focus pause states, and added optional `action?: { label, onClick }` for Undo workflows.
-- **Semantic Interactive Cards, WAI-ARIA Menu & SkipLink:** Removed clickable-`<div>` cursor encouragement from `Card`, added semantic `CardButton` and `CardLink`, and shipped accessible `Menu` (arrow keys, Home/End, typeahead, Tab/Escape focus restoration) and `SkipLink` primitives.
-- **Framework-Agnostic Swipe Core (`@apadgett/design/swipe`):** Extracted zero-Solid bottom-sheet drag, velocity, and backdrop physics to `@apadgett/design/swipe` for Solid, React, Astro, and vanilla consumers while preserving `./solid/sheet-swipe`.
-- **Calibrated Font Fallbacks & Dark/Light Print Accents:** Added OpenType metric-matched fallback `@font-face` rules (`size-adjust`, `ascent-override`, `descent-override`) in `src/css/fonts.css` to minimize font-swap CLS, plus WCAG 2.1 AA (`>= 4.5:1`) light-ink mineral hue overrides in `src/css/motion-print.css` preserving `data-accent` across both dark and light print.
+- **Single-Source Token Codegen:** `src/tokens.source.ts` is now the sole source of truth generating all 9 token artifacts (`tokens.css`, `accents.css`, `tailwind.css`, `motion-print.css`, `tokens.js`, `tokens.d.ts`, `theme-init.js`, `tokens.json`, `design-manifest.json`) deterministically via `npm run build:tokens`.
+- **4-Tier Surface Elevation & Warm Obsidian Dark Mode:** Fixed inverted light-mode elevation with dedicated `surface-sunken`, `bg`, `surface-panel`, and crisp white `surface-raised` tiers, and shifted dark surfaces from cold blue-slate to refined warm obsidian with warm ivory hairlines.
+- **Dual-Role Mineral Accents (`solid` + `ink`) & `>= 30°` Hue Separation:** Separated vivid jewel-tone fills (`accent-solid`) from WCAG AA small-text ink (`accent-ink`), and introduced **Editorial Indigo** (`indigo`, with `blue` alias) `35°` away from **Glacial Cerulean** (`weather`).
+- **Architectural Scale & Complete Typography:** Tightened radii (`16px` card / `12px` tile / `10px` control), added explicit type/spacing/motion tokens, enabled display optical sizing, sanctioned `.label-micro`, and bundled native `Plus Jakarta Sans` italic `.woff2` subsets (12 subsets total).
+- **Composable Smooth Charts & 8 New Primitives:** Added Fritsch-Carlson monotone cubic splines + vertical area-fade helpers and 7 composable SolidJS 2 chart components, fixed `ProgressBar`, `Menu`, `FormFields`, `SegmentedControl`, and `ThemeProvider`, and added `Checkbox`, `Switch`, `Slider`, `Tabs`, `Disclosure`, `Tooltip`, `IconButton`, and `MetricTile`.
+- **Developer Ergonomics & Clean Governance:** Exported `@apadgett/design/all.css` and `@apadgett/design/vite` (`themeInitPlugin`), consolidated 10 overlapping CSS card classes into 3 canonical surface primitives (`.surface-hero`, `.surface-panel`, `.surface-tile`), and removed the blanket `DESIGN-NO-UPPERCASE` check.
 
 ## Development & Release Workflow
 
 ```bash
 npm install
-npm run build:tokens  # Regenerate tokens.json and design-manifest.json from CSS
-npm run build:fonts   # Refresh >8 KB self-hosted woff2 subsets
+npm run build:tokens  # Regenerate all 9 CSS/JS/TS/JSON token artifacts from src/tokens.source.ts
+npm run build:fonts   # Refresh 12 >8 KB self-hosted woff2 subsets
 npm run dev           # Launch interactive multi-accent dark/light preview
 npm run verify        # Full CI parity gate (lint, lint:solid, typecheck, sizes, knip, test, build)
 ```
 
-See [DESIGN.md](./DESIGN.md) for visual and copy rules, [skills/copy-restraint/SKILL.md](./skills/copy-restraint/SKILL.md) for the bundled copy-audit skill, [ARCHITECTURE.md](./ARCHITECTURE.md) for module boundaries, and [.agents/skills/release-and-bump/SKILL.md](./.agents/skills/release-and-bump/SKILL.md) for release propagation via `npm run bump:consumers`.
+See [DESIGN.md](./DESIGN.md), [ARCHITECTURE.md](./ARCHITECTURE.md), and [skills/copy-restraint/SKILL.md](./skills/copy-restraint/SKILL.md).

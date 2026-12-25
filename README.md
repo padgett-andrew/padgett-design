@@ -1,6 +1,19 @@
 # `@apadgett/design`
 
+**Live Interactive Specimen:** [https://design.apadgett.com/](https://design.apadgett.com/)
+
 Shared single-source design system, dual-role mineral token catalog, Vite theme-boot plugin, monotone-spline composable chart kit, SolidJS 2 UI primitives, and executable compliance test suite for `apadgett-com`, `personal-finance`, `weather`, `macros`, `padgett-home`, and (`swipe` + UI hygiene) `kantorei`.
+
+## Interactive Showcase (`design.apadgett.com`)
+
+Deployed automatically from `main` to Cloudflare Workers Static Assets with strict static CSP (zero `'unsafe-inline'`), self-hosted variable fonts, and PR preview + automated axe/header checks:
+
+- **Dark & Light Split-Screen Comparator** — interactive draggable divider comparing warm obsidian dark and monotonic light surfaces on identical token-styled controls
+- **Five Signature Mineral Accents** — live accent switcher across Editorial Indigo (`apadgett.com`), Botanical Sage (`personal-finance`), Glacial Cerulean (`weather`), Warm Terracotta (`macros`), and Royal Plum (`decision-lab` / `padgett-home`) with miniature product slices
+- **4-Tier Surface Elevation Stack** — interactive inspector for `surface-sunken`, `bg`, `surface-panel`, and `surface-raised`
+- **Typography & Architectural Scale** — optical-sized `Newsreader` display, `Plus Jakarta Sans` regular + native italic subsets, `.num` tabular numerals, `.label-micro`, and spacing/radius rulers
+- **Smooth-Curve Chart Lab** — live `monotone` (Fritsch-Carlson cubic spline) vs `linear` comparator across Weather, Portfolio, and Energy datasets
+- **Interactive Primitive Gallery, Motion Playground & Live Contrast Matrix** — working demos of every SolidJS 2 primitive (including `Toast` Undo and `aria-invalid` fields), simulated reduced-motion playback, and live sRGB contrast ratios across all 4 surface tiers in Dark and Light modes
 
 ## Installation
 
@@ -86,7 +99,8 @@ Custom-branded apps (`kantorei`) can import brand-agnostic `describeUiHygiene({ 
 
 ## What's New in `v2.0.0`
 
-- **Single-Source Token Codegen:** `src/tokens.source.ts` is now the sole source of truth generating all 9 token artifacts (`tokens.css`, `accents.css`, `tailwind.css`, `motion-print.css`, `tokens.js`, `tokens.d.ts`, `theme-init.js`, `tokens.json`, `design-manifest.json`) deterministically via `npm run build:tokens`.
+- **Live Deployed Editorial Specimen (`https://design.apadgett.com/`):** Full interactive showcase built from `preview/` and deployed via Cloudflare Workers Static Assets with strict CSP and automated PR browser audits.
+- **Single-Source Token Codegen:** `src/tokens.source.ts` is the sole source of truth generating all 9 token artifacts (`tokens.css`, `accents.css`, `tailwind.css`, `motion-print.css`, `tokens.js`, `tokens.d.ts`, `theme-init.js`, `tokens.json`, `design-manifest.json`) deterministically via `npm run build:tokens`.
 - **4-Tier Surface Elevation & Warm Obsidian Dark Mode:** Fixed inverted light-mode elevation with dedicated `surface-sunken`, `bg`, `surface-panel`, and crisp white `surface-raised` tiers, and shifted dark surfaces from cold blue-slate to refined warm obsidian with warm ivory hairlines.
 - **Dual-Role Mineral Accents (`solid` + `ink`) & `>= 30°` Hue Separation:** Separated vivid jewel-tone fills (`accent-solid`) from WCAG AA small-text ink (`accent-ink`), and introduced **Editorial Indigo** (`indigo`, with `blue` alias) `35°` away from **Glacial Cerulean** (`weather`).
 - **Architectural Scale & Complete Typography:** Tightened radii (`16px` card / `12px` tile / `10px` control), added explicit type/spacing/motion tokens, enabled display optical sizing, sanctioned `.label-micro`, and bundled native `Plus Jakarta Sans` italic `.woff2` subsets (12 subsets total).
@@ -99,8 +113,9 @@ Custom-branded apps (`kantorei`) can import brand-agnostic `describeUiHygiene({ 
 npm install
 npm run build:tokens  # Regenerate all 9 CSS/JS/TS/JSON token artifacts from src/tokens.source.ts
 npm run build:fonts   # Refresh 12 >8 KB self-hosted woff2 subsets
-npm run dev           # Launch interactive multi-accent dark/light preview
-npm run verify        # Full CI parity gate (lint, lint:solid, typecheck, sizes, knip, test, build)
+npm run dev           # Launch interactive multi-accent dark/light specimen locally
+npm run cf:dry-run    # Build static dist/ and validate Cloudflare Workers Static Assets bundle
+npm run verify        # Full CI parity gate (lint, lint:solid, typecheck, sizes, knip, test, cf:dry-run)
 ```
 
 See [DESIGN.md](./DESIGN.md), [ARCHITECTURE.md](./ARCHITECTURE.md), and [skills/copy-restraint/SKILL.md](./skills/copy-restraint/SKILL.md).

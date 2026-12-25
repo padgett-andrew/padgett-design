@@ -1,4 +1,4 @@
-name: CI
+name: CI/CD
 
 on:
   pull_request:
@@ -17,3 +17,49 @@ jobs:
     with:
       verify-command: "npm run verify"
       timeout-minutes: 10
+
+  preview:
+    name: PR Preview
+    needs: verify
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: padgett-andrew/workflows/.github/workflows/cf-preview.yml@v2
+    with:
+      cloudflare-account-id: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      timeout-minutes: 10
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
+  browser-verify:
+    name: Browser Verify
+    needs: [preview]
+    if: ${{ needs.preview.outputs.preview-url != '' }}
+    uses: padgett-andrew/workflows/.github/workflows/browser-verify.yml@v2
+    with:
+      target-url: ${{ needs.preview.outputs.preview-url }}
+      require-csp: true
+      require-hsts: true
+      require-coop: true
+      require-permissions-policy: true
+      capture-screenshots: true
+      axe-paths: "/"
+
+  deploy:
+    name: Deploy (production)
+    needs: verify
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.CLOUDFLARE_ACCOUNT_ID != '')
+    permissions:
+      contents: read
+      deployments: write
+    uses: padgett-andrew/workflows/.github/workflows/cf-deploy.yml@v2
+    with:
+      environment: production
+      environment-url: https://design.apadgett.com
+      cloudflare-account-id: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      smoke-url: https://design.apadgett.com/
+      sync-secrets: false
+      timeout-minutes: 10
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

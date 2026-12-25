@@ -26,10 +26,10 @@ export const ALL_MINERAL_HUES = [...ALL_ACCENTS, "rose"] as const;
 
 type MineralHue = (typeof ALL_MINERAL_HUES)[number];
 
-export const FLAGSHIP_APP_ACCENTS = ["indigo", "cerulean", "sage", "terracotta", "plum"] as const;
+export const FLAGSHIP_APP_ACCENTS = ["blue", "cerulean", "sage", "terracotta", "plum"] as const;
 
 export const APP_ACCENTS = {
-  "apadgett-com": "indigo",
+  "apadgett-com": "blue",
   "personal-finance": "sage",
   "padgett-home": "plum",
   weather: "cerulean",
@@ -99,12 +99,12 @@ interface ThemeSourceDef {
   readonly glows: Record<AccentName, AccentGlowDef>;
 }
 
-const DARK_GLOW_INDIGO: AccentGlowDef = {
-  primary: "rgba(80, 104, 228, 0.14)",
+const DARK_GLOW_BLUE: AccentGlowDef = {
+  primary: "rgba(123, 187, 227, 0.11)",
   secondary: "rgba(34, 130, 92, 0.055)",
 };
-const LIGHT_GLOW_INDIGO: AccentGlowDef = {
-  primary: "rgba(53, 80, 204, 0.075)",
+const LIGHT_GLOW_BLUE: AccentGlowDef = {
+  primary: "rgba(39, 96, 132, 0.08)",
   secondary: "rgba(29, 122, 85, 0.035)",
 };
 
@@ -155,15 +155,15 @@ const DARK_THEME: ThemeSourceDef = {
     sheet: "0 28px 70px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(245, 241, 234, 0.07)",
   },
   glows: {
-    indigo: DARK_GLOW_INDIGO,
-    blue: DARK_GLOW_INDIGO,
-    sage: { primary: "rgba(34, 130, 92, 0.13)", secondary: "rgba(80, 104, 228, 0.05)" },
-    plum: { primary: "rgba(177, 72, 150, 0.13)", secondary: "rgba(80, 104, 228, 0.05)" },
+    indigo: DARK_GLOW_BLUE,
+    blue: DARK_GLOW_BLUE,
+    sage: { primary: "rgba(34, 130, 92, 0.13)", secondary: "rgba(123, 187, 227, 0.05)" },
+    plum: { primary: "rgba(177, 72, 150, 0.13)", secondary: "rgba(123, 187, 227, 0.05)" },
     teal: { primary: "rgba(20, 128, 120, 0.13)", secondary: "rgba(19, 126, 159, 0.055)" },
     amber: { primary: "rgba(217, 151, 38, 0.12)", secondary: "rgba(34, 130, 92, 0.05)" },
     terracotta: { primary: "rgba(203, 78, 38, 0.14)", secondary: "rgba(217, 151, 38, 0.05)" },
     cerulean: { primary: "rgba(19, 126, 159, 0.15)", secondary: "rgba(20, 128, 120, 0.07)" },
-    violet: { primary: "rgba(117, 93, 212, 0.13)", secondary: "rgba(80, 104, 228, 0.05)" },
+    violet: { primary: "rgba(117, 93, 212, 0.13)", secondary: "rgba(123, 187, 227, 0.05)" },
   },
 };
 
@@ -214,15 +214,15 @@ const LIGHT_THEME: ThemeSourceDef = {
     sheet: "0 24px 60px rgba(24, 22, 19, 0.16), 0 2px 6px rgba(24, 22, 19, 0.07)",
   },
   glows: {
-    indigo: LIGHT_GLOW_INDIGO,
-    blue: LIGHT_GLOW_INDIGO,
+    indigo: LIGHT_GLOW_BLUE,
+    blue: LIGHT_GLOW_BLUE,
     sage: { primary: "rgba(29, 122, 85, 0.065)", secondary: "rgba(192, 122, 11, 0.03)" },
     plum: { primary: "rgba(142, 49, 118, 0.07)", secondary: "rgba(99, 75, 194, 0.035)" },
     teal: { primary: "rgba(17, 120, 112, 0.07)", secondary: "rgba(13, 116, 148, 0.035)" },
     amber: { primary: "rgba(192, 122, 11, 0.07)", secondary: "rgba(29, 122, 85, 0.03)" },
     terracotta: { primary: "rgba(194, 72, 34, 0.065)", secondary: "rgba(192, 122, 11, 0.03)" },
     cerulean: { primary: "rgba(13, 116, 148, 0.08)", secondary: "rgba(17, 120, 112, 0.045)" },
-    violet: { primary: "rgba(99, 75, 194, 0.07)", secondary: "rgba(53, 80, 204, 0.035)" },
+    violet: { primary: "rgba(99, 75, 194, 0.07)", secondary: "rgba(39, 96, 132, 0.035)" },
   },
 };
 

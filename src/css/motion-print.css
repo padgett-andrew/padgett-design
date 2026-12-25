@@ -150,20 +150,20 @@ dialog.pd-sheet-motion[open]::backdrop {
     --pd-color-muted: #52525b;
 
     /* Print-safe light-ink mineral & accent tokens (WCAG AA on white paper) */
-    --pd-color-indigo: #2b43b0;
-    --pd-color-indigo-ink: #2b43b0;
-    --pd-color-indigo-solid: #3550cc;
-    --pd-color-indigo-solid-hover: #2a42b3;
-    --pd-color-indigo-bright: #1f3494;
-    --pd-color-indigo-soft: rgba(53, 80, 204, 0.1);
+    --pd-color-indigo: #276084;
+    --pd-color-indigo-ink: #276084;
+    --pd-color-indigo-solid: #2b668c;
+    --pd-color-indigo-solid-hover: #215373;
+    --pd-color-indigo-bright: #1d4a66;
+    --pd-color-indigo-soft: rgba(39, 96, 132, 0.1);
     --pd-color-on-indigo: #ffffff;
     --pd-color-on-indigo-solid: #ffffff;
-    --pd-color-blue: #2b43b0;
-    --pd-color-blue-ink: #2b43b0;
-    --pd-color-blue-solid: #3550cc;
-    --pd-color-blue-solid-hover: #2a42b3;
-    --pd-color-blue-bright: #1f3494;
-    --pd-color-blue-soft: rgba(53, 80, 204, 0.1);
+    --pd-color-blue: #276084;
+    --pd-color-blue-ink: #276084;
+    --pd-color-blue-solid: #2b668c;
+    --pd-color-blue-solid-hover: #215373;
+    --pd-color-blue-bright: #1d4a66;
+    --pd-color-blue-soft: rgba(39, 96, 132, 0.1);
     --pd-color-on-blue: #ffffff;
     --pd-color-on-blue-solid: #ffffff;
     --pd-color-sage: #176345;

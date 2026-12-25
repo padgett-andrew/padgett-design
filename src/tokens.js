@@ -23,7 +23,7 @@ export const ALL_ACCENTS = [
 export const ALL_MINERAL_HUES = [...ALL_ACCENTS, "rose"];
 
 export const APP_ACCENTS = {
-  "apadgett-com": "indigo",
+  "apadgett-com": "blue",
   "personal-finance": "sage",
   "padgett-home": "plum",
   weather: "cerulean",
@@ -43,13 +43,13 @@ function mineral(solid, solidHover, onSolid, ink, bright, soft, on) {
 
 const DARK_MINERALS_BASE = {
   indigo: mineral(
-    "#445cd9",
-    "#5068e4",
+    "#2d688d",
+    "#35759d",
     "#ffffff",
-    "#95a8fa",
-    "#b8c5fd",
-    "rgba(80, 104, 228, 0.16)",
-    "#0d1229"
+    "#7bbbe3",
+    "#a3d2ee",
+    "rgba(123, 187, 227, 0.14)",
+    "#071520"
   ),
   sage: mineral(
     "#1d7653",
@@ -128,13 +128,13 @@ const DARK_MINERALS = { ...DARK_MINERALS_BASE, blue: DARK_MINERALS_BASE.indigo }
 
 const LIGHT_MINERALS_BASE = {
   indigo: mineral(
-    "#3550cc",
-    "#2a42b3",
+    "#2b668c",
+    "#215373",
     "#ffffff",
-    "#2b43b0",
-    "#1f3494",
-    "rgba(53, 80, 204, 0.1)",
-    "#ffffff"
+    "#276084",
+    "#1d4a66",
+    "rgba(39, 96, 132, 0.1)",
+    "#fcfbf9"
   ),
   sage: mineral(
     "#1d7a55",
@@ -257,15 +257,15 @@ export const SANCTUARY_TOKENS = {
       hoverBand: "rgba(245, 241, 234, 0.045)",
     },
     glows: {
-      indigo: { primary: "rgba(80, 104, 228, 0.14)", secondary: "rgba(34, 130, 92, 0.055)" },
-      blue: { primary: "rgba(80, 104, 228, 0.14)", secondary: "rgba(34, 130, 92, 0.055)" },
-      sage: { primary: "rgba(34, 130, 92, 0.13)", secondary: "rgba(80, 104, 228, 0.05)" },
-      plum: { primary: "rgba(177, 72, 150, 0.13)", secondary: "rgba(80, 104, 228, 0.05)" },
+      indigo: { primary: "rgba(123, 187, 227, 0.11)", secondary: "rgba(34, 130, 92, 0.055)" },
+      blue: { primary: "rgba(123, 187, 227, 0.11)", secondary: "rgba(34, 130, 92, 0.055)" },
+      sage: { primary: "rgba(34, 130, 92, 0.13)", secondary: "rgba(123, 187, 227, 0.05)" },
+      plum: { primary: "rgba(177, 72, 150, 0.13)", secondary: "rgba(123, 187, 227, 0.05)" },
       teal: { primary: "rgba(20, 128, 120, 0.13)", secondary: "rgba(19, 126, 159, 0.055)" },
       amber: { primary: "rgba(217, 151, 38, 0.12)", secondary: "rgba(34, 130, 92, 0.05)" },
       terracotta: { primary: "rgba(203, 78, 38, 0.14)", secondary: "rgba(217, 151, 38, 0.05)" },
       cerulean: { primary: "rgba(19, 126, 159, 0.15)", secondary: "rgba(20, 128, 120, 0.07)" },
-      violet: { primary: "rgba(117, 93, 212, 0.13)", secondary: "rgba(80, 104, 228, 0.05)" },
+      violet: { primary: "rgba(117, 93, 212, 0.13)", secondary: "rgba(123, 187, 227, 0.05)" },
     },
   },
   light: {
@@ -313,15 +313,15 @@ export const SANCTUARY_TOKENS = {
       hoverBand: "rgba(26, 23, 20, 0.04)",
     },
     glows: {
-      indigo: { primary: "rgba(53, 80, 204, 0.075)", secondary: "rgba(29, 122, 85, 0.035)" },
-      blue: { primary: "rgba(53, 80, 204, 0.075)", secondary: "rgba(29, 122, 85, 0.035)" },
+      indigo: { primary: "rgba(39, 96, 132, 0.08)", secondary: "rgba(29, 122, 85, 0.035)" },
+      blue: { primary: "rgba(39, 96, 132, 0.08)", secondary: "rgba(29, 122, 85, 0.035)" },
       sage: { primary: "rgba(29, 122, 85, 0.065)", secondary: "rgba(192, 122, 11, 0.03)" },
       plum: { primary: "rgba(142, 49, 118, 0.07)", secondary: "rgba(99, 75, 194, 0.035)" },
       teal: { primary: "rgba(17, 120, 112, 0.07)", secondary: "rgba(13, 116, 148, 0.035)" },
       amber: { primary: "rgba(192, 122, 11, 0.07)", secondary: "rgba(29, 122, 85, 0.03)" },
       terracotta: { primary: "rgba(194, 72, 34, 0.065)", secondary: "rgba(192, 122, 11, 0.03)" },
       cerulean: { primary: "rgba(13, 116, 148, 0.08)", secondary: "rgba(17, 120, 112, 0.045)" },
-      violet: { primary: "rgba(99, 75, 194, 0.07)", secondary: "rgba(53, 80, 204, 0.035)" },
+      violet: { primary: "rgba(99, 75, 194, 0.07)", secondary: "rgba(39, 96, 132, 0.035)" },
     },
   },
   typography: {

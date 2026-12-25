@@ -1,6 +1,6 @@
 {
   "name": "@apadgett/design",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Warm Obsidian & Warm Alabaster Linen design system — single-source dual-role tokens, Tailwind v4 bridge, self-hosted fonts, Vite theme-init plugin, monotone-spline composable charts, SolidJS 2 UI kit, and executable compliance tests.",
   "type": "module",
   "license": "MIT",

@@ -1,6 +1,6 @@
 {
   "name": "@apadgett/design",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "accents": [
     "indigo",
     "blue",
@@ -25,7 +25,7 @@
     "rose"
   ],
   "appAccents": {
-    "apadgett-com": "indigo",
+    "apadgett-com": "blue",
     "personal-finance": "sage",
     "padgett-home": "plum",
     "weather": "cerulean",

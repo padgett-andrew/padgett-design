@@ -28,7 +28,7 @@ function resetDom(): void {
 async function mountPreview() {
   vi.resetModules();
   resetDom();
-  document.documentElement.setAttribute("data-accent", "indigo");
+  document.documentElement.setAttribute("data-accent", "blue");
   document.body.innerHTML = '<div id="app"></div>';
   const [{ flush: flushPreview }] = await Promise.all([
     import("solid-js"),

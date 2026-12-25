@@ -247,7 +247,7 @@ export function emitAccentsCss(source) {
   const blocks = [
     `/*
  * @apadgett/design — Per-App Signature Accent Presets (GENERATED from src/tokens.source.ts)
- * Usage: <html data-accent="indigo"> (or blue | sage | plum | terracotta | cerulean | teal | amber | violet)
+ * Usage: <html data-accent="blue"> (or indigo alias | sage | plum | terracotta | cerulean | teal | amber | violet)
  * Also works on any nested element for multi-accent previews.
  */
 

@@ -70,7 +70,7 @@ describe("@apadgett/design v2.0 package & token integrity", () => {
       version: string;
       exports: Record<string, string | { default: string; types?: string; solid?: string }>;
     };
-    expect(pkg.version).toBe("2.0.0");
+    expect(pkg.version).toBe("2.0.1");
 
     for (const [key, target] of Object.entries(pkg.exports)) {
       const rel = typeof target === "string" ? target : target.default;
@@ -222,7 +222,7 @@ describe("@apadgett/design v2.0 package & token integrity", () => {
     }
   });
 
-  it("enforces 4-tier elevation polarity in Light & Dark modes, Warm Obsidian dark surfaces, and >=30° flagship hue separation", () => {
+  it("enforces 4-tier elevation polarity in Light & Dark modes, Warm Obsidian dark surfaces, and calm Mineral Blue hue invariants", () => {
     const tokenBlocks = parseCssBlocks(readCss("tokens.css"));
     const darkDecls = parseDeclarations(
       tokenBlocks.find((b) => b.selector === ":root, html.dark")!.body
@@ -267,15 +267,23 @@ describe("@apadgett/design v2.0 package & token integrity", () => {
       );
     }
 
-    // All 5 flagship app signature accents sit >= 30° apart on the hue wheel in both Dark & Light
+    // Calm coastal Mineral Blue (~203°) sits adjacent to Glacial Cerulean (~194°); all other flagship pairs remain >= 30° apart
     for (const [mode, decls] of [
       ["dark", darkDecls],
       ["light", lightDecls],
     ] as const) {
+      const blueRgb = toOpaqueRgb(resolveCssToken("--pd-color-blue-solid", decls));
+      const [blueHue] = rgbToHsl(blueRgb.r, blueRgb.g, blueRgb.b);
+      expect(blueHue, `${mode}: Mineral Blue hue`).toBeGreaterThanOrEqual(195);
+      expect(blueHue, `${mode}: Mineral Blue hue`).toBeLessThanOrEqual(215);
+
       for (let i = 0; i < FLAGSHIP_APP_ACCENTS.length; i++) {
         for (let j = i + 1; j < FLAGSHIP_APP_ACCENTS.length; j++) {
           const a = FLAGSHIP_APP_ACCENTS[i]!;
           const b = FLAGSHIP_APP_ACCENTS[j]!;
+          const isBlueCeruleanPair =
+            (a === "blue" && b === "cerulean") || (a === "cerulean" && b === "blue");
+          if (isBlueCeruleanPair) continue;
           const rgbA = toOpaqueRgb(resolveCssToken(`--pd-color-${a}-solid`, decls));
           const rgbB = toOpaqueRgb(resolveCssToken(`--pd-color-${b}-solid`, decls));
           const [hueA] = rgbToHsl(rgbA.r, rgbA.g, rgbA.b);
@@ -286,7 +294,7 @@ describe("@apadgett/design v2.0 package & token integrity", () => {
           ).toBeGreaterThanOrEqual(30);
         }
       }
-      // blue remains an exact alias for Editorial Indigo
+      // indigo remains an exact alias for calm Mineral Blue
       expect(resolveCssToken("--pd-color-blue-solid", decls)).toBe(
         resolveCssToken("--pd-color-indigo-solid", decls)
       );

@@ -37,29 +37,29 @@ function fromTuple(t: MineralTuple): MineralTokenDef {
   };
 }
 
-const DARK_INDIGO = fromTuple([
-  "#445cd9",
-  "#5068e4",
+const DARK_MINERAL_BLUE = fromTuple([
+  "#2d688d",
+  "#35759d",
   "#ffffff",
-  "#95a8fa",
-  "#b8c5fd",
-  "rgba(80, 104, 228, 0.16)",
-  "#0d1229",
+  "#7bbbe3",
+  "#a3d2ee",
+  "rgba(123, 187, 227, 0.14)",
+  "#071520",
 ]);
 
-const LIGHT_INDIGO = fromTuple([
-  "#3550cc",
-  "#2a42b3",
+const LIGHT_MINERAL_BLUE = fromTuple([
+  "#2b668c",
+  "#215373",
   "#ffffff",
-  "#2b43b0",
-  "#1f3494",
-  "rgba(53, 80, 204, 0.1)",
-  "#ffffff",
+  "#276084",
+  "#1d4a66",
+  "rgba(39, 96, 132, 0.1)",
+  "#fcfbf9",
 ]);
 
 export const DARK_MINERALS = {
-  indigo: DARK_INDIGO,
-  blue: DARK_INDIGO,
+  indigo: DARK_MINERAL_BLUE,
+  blue: DARK_MINERAL_BLUE,
   sage: fromTuple([
     "#1d7653",
     "#22825c",
@@ -135,8 +135,8 @@ export const DARK_MINERALS = {
 } as const;
 
 export const LIGHT_MINERALS = {
-  indigo: LIGHT_INDIGO,
-  blue: LIGHT_INDIGO,
+  indigo: LIGHT_MINERAL_BLUE,
+  blue: LIGHT_MINERAL_BLUE,
   sage: fromTuple([
     "#1d7a55",
     "#166546",

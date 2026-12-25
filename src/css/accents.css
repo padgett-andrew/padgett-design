@@ -1,6 +1,6 @@
 /*
  * @apadgett/design — Per-App Signature Accent Presets (GENERATED from src/tokens.source.ts)
- * Usage: <html data-accent="indigo"> (or blue | sage | plum | terracotta | cerulean | teal | amber | violet)
+ * Usage: <html data-accent="blue"> (or indigo alias | sage | plum | terracotta | cerulean | teal | amber | violet)
  * Also works on any nested element for multi-accent previews.
  */
 
@@ -26,13 +26,13 @@ html[data-accent="indigo"],
   --pd-color-accent-soft: var(--pd-color-indigo-soft);
   --pd-color-on-accent: var(--pd-color-on-indigo);
   --pd-color-on-accent-solid: var(--pd-color-on-indigo-solid);
-  --pd-glow-primary: rgba(80, 104, 228, 0.14);
+  --pd-glow-primary: rgba(123, 187, 227, 0.11);
   --pd-glow-secondary: rgba(34, 130, 92, 0.055);
 }
 
 html.light[data-accent="indigo"],
 html.light [data-accent="indigo"] {
-  --pd-glow-primary: rgba(53, 80, 204, 0.075);
+  --pd-glow-primary: rgba(39, 96, 132, 0.08);
   --pd-glow-secondary: rgba(29, 122, 85, 0.035);
 }
 
@@ -47,13 +47,13 @@ html[data-accent="blue"],
   --pd-color-accent-soft: var(--pd-color-blue-soft);
   --pd-color-on-accent: var(--pd-color-on-blue);
   --pd-color-on-accent-solid: var(--pd-color-on-blue-solid);
-  --pd-glow-primary: rgba(80, 104, 228, 0.14);
+  --pd-glow-primary: rgba(123, 187, 227, 0.11);
   --pd-glow-secondary: rgba(34, 130, 92, 0.055);
 }
 
 html.light[data-accent="blue"],
 html.light [data-accent="blue"] {
-  --pd-glow-primary: rgba(53, 80, 204, 0.075);
+  --pd-glow-primary: rgba(39, 96, 132, 0.08);
   --pd-glow-secondary: rgba(29, 122, 85, 0.035);
 }
 
@@ -69,7 +69,7 @@ html[data-accent="sage"],
   --pd-color-on-accent: var(--pd-color-on-sage);
   --pd-color-on-accent-solid: var(--pd-color-on-sage-solid);
   --pd-glow-primary: rgba(34, 130, 92, 0.13);
-  --pd-glow-secondary: rgba(80, 104, 228, 0.05);
+  --pd-glow-secondary: rgba(123, 187, 227, 0.05);
 }
 
 html.light[data-accent="sage"],
@@ -90,7 +90,7 @@ html[data-accent="plum"],
   --pd-color-on-accent: var(--pd-color-on-plum);
   --pd-color-on-accent-solid: var(--pd-color-on-plum-solid);
   --pd-glow-primary: rgba(177, 72, 150, 0.13);
-  --pd-glow-secondary: rgba(80, 104, 228, 0.05);
+  --pd-glow-secondary: rgba(123, 187, 227, 0.05);
 }
 
 html.light[data-accent="plum"],
@@ -195,11 +195,11 @@ html[data-accent="violet"],
   --pd-color-on-accent: var(--pd-color-on-violet);
   --pd-color-on-accent-solid: var(--pd-color-on-violet-solid);
   --pd-glow-primary: rgba(117, 93, 212, 0.13);
-  --pd-glow-secondary: rgba(80, 104, 228, 0.05);
+  --pd-glow-secondary: rgba(123, 187, 227, 0.05);
 }
 
 html.light[data-accent="violet"],
 html.light [data-accent="violet"] {
   --pd-glow-primary: rgba(99, 75, 194, 0.07);
-  --pd-glow-secondary: rgba(53, 80, 204, 0.035);
+  --pd-glow-secondary: rgba(39, 96, 132, 0.035);
 }

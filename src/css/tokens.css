@@ -26,12 +26,12 @@ html.dark {
   --pd-color-text-secondary: #c4beb4;
   --pd-color-muted: #a0998e;
   --pd-color-indigo: var(--pd-color-indigo-ink);
-  --pd-color-indigo-ink: #95a8fa;
-  --pd-color-indigo-solid: #445cd9;
-  --pd-color-indigo-solid-hover: #5068e4;
-  --pd-color-indigo-bright: #b8c5fd;
-  --pd-color-indigo-soft: rgba(80, 104, 228, 0.16);
-  --pd-color-on-indigo: #0d1229;
+  --pd-color-indigo-ink: #7bbbe3;
+  --pd-color-indigo-solid: #2d688d;
+  --pd-color-indigo-solid-hover: #35759d;
+  --pd-color-indigo-bright: #a3d2ee;
+  --pd-color-indigo-soft: rgba(123, 187, 227, 0.14);
+  --pd-color-on-indigo: #071520;
   --pd-color-on-indigo-solid: #ffffff;
   --pd-color-blue: var(--pd-color-indigo);
   --pd-color-blue-ink: var(--pd-color-indigo-ink);
@@ -137,7 +137,7 @@ html.dark {
   --pd-shadow-card-sm: 0 8px 24px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(245, 241, 234, 0.04);
   --pd-shadow-card-hover: 0 16px 38px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(245, 241, 234, 0.07);
   --pd-shadow-sheet: 0 28px 70px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(245, 241, 234, 0.07);
-  --pd-glow-primary: rgba(80, 104, 228, 0.14);
+  --pd-glow-primary: rgba(123, 187, 227, 0.11);
   --pd-glow-secondary: rgba(34, 130, 92, 0.055);
   --pd-font-display:
     "Newsreader Variable", "Newsreader Fallback", "New York", "Iowan Old Style",
@@ -348,12 +348,12 @@ html.light {
   --pd-color-text: #1a1917;
   --pd-color-text-secondary: #45423d;
   --pd-color-muted: #5b5750;
-  --pd-color-indigo-ink: #2b43b0;
-  --pd-color-indigo-solid: #3550cc;
-  --pd-color-indigo-solid-hover: #2a42b3;
-  --pd-color-indigo-bright: #1f3494;
-  --pd-color-indigo-soft: rgba(53, 80, 204, 0.1);
-  --pd-color-on-indigo: #ffffff;
+  --pd-color-indigo-ink: #276084;
+  --pd-color-indigo-solid: #2b668c;
+  --pd-color-indigo-solid-hover: #215373;
+  --pd-color-indigo-bright: #1d4a66;
+  --pd-color-indigo-soft: rgba(39, 96, 132, 0.1);
+  --pd-color-on-indigo: #fcfbf9;
   --pd-color-on-indigo-solid: #ffffff;
   --pd-color-sage-ink: #176345;
   --pd-color-sage-solid: #1d7a55;
@@ -429,7 +429,7 @@ html.light {
   --pd-shadow-card-sm: 0 4px 16px rgba(24, 22, 19, 0.04), 0 1px 2px rgba(24, 22, 19, 0.03);
   --pd-shadow-card-hover: 0 12px 28px rgba(24, 22, 19, 0.09), 0 2px 4px rgba(24, 22, 19, 0.04);
   --pd-shadow-sheet: 0 24px 60px rgba(24, 22, 19, 0.16), 0 2px 6px rgba(24, 22, 19, 0.07);
-  --pd-glow-primary: rgba(53, 80, 204, 0.075);
+  --pd-glow-primary: rgba(39, 96, 132, 0.08);
   --pd-glow-secondary: rgba(29, 122, 85, 0.035);
 }
 

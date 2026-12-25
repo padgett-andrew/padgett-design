@@ -64,7 +64,7 @@ function BrandMark() {
 
 function SpecimenApp() {
   const toast = useToast();
-  const [accent, setAccent] = createSignal<FlagshipAccentId>("indigo");
+  const [accent, setAccent] = createSignal<FlagshipAccentId>("blue");
   const [segment, setSegment] = createSignal<SectionId>("overview");
   const [sheetOpen, setSheetOpen] = createSignal(false);
 

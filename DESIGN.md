@@ -14,11 +14,11 @@ This document defines the shared visual language for `apadgett-com`, `padgett-ho
   - Architectural radii: `20px` hero (`--pd-radius-hero`), `16px` card (`--pd-radius-card`), `12px` inner tile (`--pd-radius-tile`), `10px` controls (`--pd-radius-control`), plus explicit `--pd-text-*`, `--pd-space-*`, `--pd-duration-*`, and `--pd-ease-*` scales.
 
 ## Per-App Signature Accents
-Set `data-accent` on `<html>`. All five flagship app accents are separated by `>= 30°` on the hue wheel:
+Set `data-accent` on `<html>` for each app's signature mineral accent:
 
 | App | `data-accent` | Dark Solid / Ink | Light Solid / Ink |
 |---|---|---|---|
-| `apadgett-com` | `indigo` (`blue` alias) | `#445cd9` / `#95a8fa` | `#3550cc` / `#2b43b0` |
+| `apadgett-com` | `blue` (`indigo` alias) | `#2d688d` / `#7bbbe3` | `#2b668c` / `#276084` |
 | `personal-finance` | `sage` | `#1d7653` / `#62c69c` | `#1d7a55` / `#176345` |
 | `padgett-home` / `decision-lab` | `plum` | `#a33f8a` / `#d992c7` | `#8e3176` / `#772562` |
 | `weather` | `cerulean` | `#0e7291` / `#5ec2e3` | `#0d7494` / `#0b5e79` |

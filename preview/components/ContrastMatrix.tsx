@@ -11,7 +11,7 @@ function ScopedContrastColumn(props: {
   readonly rows: readonly ContrastCheckRow[];
 }) {
   let colRef: HTMLDivElement | undefined;
-  const scopedAccent = (): AccentName => (props.mineral === "rose" ? "indigo" : props.mineral);
+  const scopedAccent = (): AccentName => (props.mineral === "rose" ? "blue" : props.mineral);
 
   createEffect(
     () => ({ mode: props.mode, accent: scopedAccent() }),

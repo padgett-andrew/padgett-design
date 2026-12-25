@@ -32,7 +32,7 @@ export declare const ALL_MINERAL_HUES: readonly [
 export type MineralHue = (typeof ALL_MINERAL_HUES)[number];
 
 export declare const APP_ACCENTS: {
-  readonly "apadgett-com": "indigo";
+  readonly "apadgett-com": "blue";
   readonly "personal-finance": "sage";
   readonly "padgett-home": "plum";
   readonly weather: "cerulean";

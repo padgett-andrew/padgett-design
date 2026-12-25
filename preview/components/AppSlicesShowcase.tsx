@@ -6,7 +6,7 @@ import { FLAGSHIP_APPS, type FlagshipAccentId } from "../lib/specimen-data";
 function AppSliceBody(props: { readonly id: FlagshipAccentId }) {
   return (
     <>
-      <Show when={props.id === "indigo"}>
+      <Show when={props.id === "blue"}>
         <div class="surface-tile flex flex-col gap-2.5 p-3.5">
           <div class="flex items-center justify-between gap-2 text-xs">
             <span class="label-micro">Essay</span>
@@ -120,8 +120,8 @@ export function AppSlicesShowcase(props: {
             Five Signature Mineral Accents
           </h2>
           <p class="mt-0.5 text-sm text-text-secondary">
-            Every product claims its own hue at least 30° apart, with separate fill and text roles.
-            Select any slice to re-theme this page live.
+            Five signature mineral accents with separate fill and text roles. Select any slice to
+            re-theme this page live.
           </p>
         </div>
       </div>

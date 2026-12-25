@@ -1,6 +1,6 @@
 import type { AccentName, MineralHue } from "../../src/tokens";
 
-export type FlagshipAccentId = "indigo" | "sage" | "cerulean" | "terracotta" | "plum";
+export type FlagshipAccentId = "blue" | "sage" | "cerulean" | "terracotta" | "plum";
 
 export interface FlagshipAppSpec {
   readonly id: FlagshipAccentId;
@@ -19,11 +19,11 @@ export interface FlagshipAppSpec {
 
 export const FLAGSHIP_APPS: readonly FlagshipAppSpec[] = [
   {
-    id: "indigo",
-    mineralLabel: "Editorial Indigo",
+    id: "blue",
+    mineralLabel: "Mineral Blue",
     appName: "Portfolio & Writing",
     domain: "apadgett.com",
-    hueDeg: 229,
+    hueDeg: 203,
     summary: "Long-form technical essays, interactive studies, and studio showcase",
     comparatorMetricLabel: "Published essays",
     comparatorMetricValue: "14 studies",
@@ -94,7 +94,7 @@ export const CONTRAST_MINERALS: readonly {
   readonly id: MineralHue;
   readonly label: string;
 }[] = [
-  { id: "indigo", label: "Indigo" },
+  { id: "blue", label: "Mineral Blue" },
   { id: "sage", label: "Sage" },
   { id: "cerulean", label: "Cerulean" },
   { id: "terracotta", label: "Terracotta" },
